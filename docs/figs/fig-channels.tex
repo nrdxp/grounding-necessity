@@ -1,0 +1,70 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  box/.style={
+    draw=black!75,
+    rounded corners=3pt,
+    minimum width=2.45cm,
+    minimum height=0.98cm,
+    align=center,
+    fill=white,
+    thick
+  },
+  world/.style={box, fill=blue!6, draw=blue!55!black},
+  input/.style={box, fill=gray!8, draw=black!70},
+  proc/.style={box, fill=amber!12, draw=orange!60!black},
+  ext/.style={box, fill=green!8, draw=green!45!black},
+  arr/.style={-{Stealth[length=2.4mm]}, thick, draw=black!80},
+  extarr/.style={-{Stealth[length=2.4mm]}, thick, draw=green!45!black},
+  note/.style={font=\sffamily\footnotesize, text=black!72, align=center}
+]
+\colorlet{amber}{orange!60!yellow}
+
+% --- Panel (a): Closed channel ---
+\node[font=\sffamily\bfseries\normalsize, anchor=west] (titleA) at (-0.25, 1.35)
+  {(a) Closed Channel: $X \to Y \to Z$ (Refinery, Not a Mine)};
+
+\node[world] (Xa) at (1.1, 0) {\textbf{Reality} $X$\\{\scriptsize unobserved state}};
+\node[input, right=1.85cm of Xa] (Ya) {\textbf{Inputs} $Y$\\{\scriptsize $Y_{\mathrm{train}} \!\to\! W,\; Y_{\mathrm{prompt}}$}};
+\node[proc, right=1.85cm of Ya] (Za) {\textbf{Output} $Z$\\{\scriptsize closed rule $K(z \mid y)$}};
+
+\draw[arr] (Xa) -- node[above=2pt, note] {lossy\\projection} (Ya);
+\draw[arr] (Ya) -- node[above=2pt, note] {compute,\\sampling $R$} (Za);
+
+\node[note, below=0.4cm of Ya] (boundA)
+  {$\mathbf{I(X; Z) \le I(X; Y)}$ \quad\textbullet\quad $I(X; Y, Z) = I(X; Y)$ \quad\textbullet\quad $H(X \mid Y) > 0 \implies P_e > 0$};
+
+\begin{scope}[on background layer]
+  \node[draw=black!25, dashed, rounded corners=5pt, inner sep=10pt,
+        fit=(titleA)(Xa)(Ya)(Za)(boundA), fill=gray!2] (frameA) {};
+\end{scope}
+
+% --- Panel (b): Grounded channel ---
+\node[font=\sffamily\bfseries\normalsize, anchor=west] (titleB) at (-0.25, -2.55)
+  {(b) Grounded Channel: $X \to (Y, E) \to Z$ (Side-Channel Conservation)};
+
+\node[world] (Xb) at (1.1, -4.45) {\textbf{Reality} $X$\\{\scriptsize unobserved state}};
+\node[input, right=1.85cm of Xb, yshift=0.72cm] (Yb) {\textbf{Inputs} $Y$\\{\scriptsize $Y_{\mathrm{train}} \!\to\! W,\; Y_{\mathrm{prompt}}$}};
+\node[ext, right=1.85cm of Xb, yshift=-0.78cm] (Eb) {\textbf{External Channel} $E$\\{\scriptsize human, sensors, verifiers}};
+\node[proc, right=1.85cm of Yb, yshift=-0.72cm] (Zb) {\textbf{Output} $Z$\\{\scriptsize rule $K(z \mid y, e)$}};
+
+\draw[arr] (Xb.east) -- ++(0.55,0) |- (Yb.west);
+\draw[extarr] (Xb.east) -- ++(0.55,0) |- (Eb.west);
+\node[note, text=green!40!black, anchor=north] at ($(Xb.east)+(0.95,-0.92)$) {fresh\\grounding};
+\draw[arr] (Yb.east) -- ++(0.55,0) |- ([yshift=5pt]Zb.west);
+\draw[extarr] (Eb.east) -- ++(0.55,0) |- ([yshift=-5pt]Zb.west);
+
+\node[note, below=0.55cm of Eb] (boundB)
+  {$\mathbf{I(X; Z) - I(X; Y) \le I(X; E \mid Y) \le \ln |E|}$ \quad\textbullet\quad strict gain requires $I(X; E \mid Y) > 0$};
+
+\begin{scope}[on background layer]
+  \node[draw=green!45!black!45, dashed, rounded corners=5pt, inner sep=10pt,
+        fit=(titleB)(Xb)(Yb)(Eb)(Zb)(boundB), fill=green!2] (frameB) {};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

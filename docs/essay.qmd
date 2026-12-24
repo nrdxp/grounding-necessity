@@ -1,0 +1,314 @@
+---
+title: "Grounding Necessity"
+subtitle: "What Closed Statistical Models Can Refine, What They Cannot Originate, and Where Verification Lives"
+author: "Tim DeHerrera"
+date: "2026-12-24"
+abstract: |
+  No computer program, neural architecture, parameter count, or compute budget can create empirical information about the world that was not already present in its inputs or delivered through an external channel. That limit follows from elementary finite information theory, verified here in the Lean 4 proof assistant across 35 headline theorems with zero custom axioms. Computation is an information refinery, not a mine: it can extract, reorganize, and search structure already buried in a dataset, while originating zero bits of unobserved reality on its own. Separating what the mathematics proves (Sections 1–4) from the engineering, provenance, and governance arguments built on top of it (Section 5) clarifies how to get reliable work out of these tools, where real security boundaries actually sit, and why public, reproducible verification matters more than trusting either black boxes or closed laboratories.
+format:
+  pdf:
+    documentclass: article
+    papersize: letter
+    fontsize: 10.5pt
+    geometry:
+      - margin=1in
+    number-sections: true
+    colorlinks: true
+    linkcolor: NavyBlue
+    urlcolor: NavyBlue
+    default-image-extension: pdf
+    include-in-header:
+      text: |
+        \usepackage{booktabs}
+        \usepackage{microtype}
+        \usepackage{parskip}
+        \usepackage{etoolbox}
+        \AtBeginEnvironment{longtable}{\footnotesize}
+        \let\oldunderscore\_
+        \renewcommand{\_}{\oldunderscore\allowbreak}
+        \setcounter{tocdepth}{2}
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    default-image-extension: svg
+    theme: cosmo
+---
+
+Heat engines obey the Second Law of thermodynamics: you can build a larger turbine, burn cleaner fuel, and waste less heat, yet no engine creates usable energy from nothing. Statistical models obey a matching conservation law for empirical signal—the **Data Processing Inequality**, a cornerstone of Claude Shannon's information theory proving that processing data can preserve or lose information about the outside world, never create it.
+
+**Computation is an information refinery, not a mine.**
+
+Public debate around modern machine learning routinely loses sight of that boundary. Industry marketing talks about statistical models as autonomous "intelligences" poised to bootstrap themselves into new scientific discovery through scale and self-generated training data. Meanwhile, policy rhetoric treats closed model weights as self-directed hazards that must be throttled or locked away from public use. Both sides lean on the same mistaken intuition: that enough compute running in a closed room can originate unobserved truth about reality on its own.
+
+That claim is mathematically false. Yet getting the boundary *exactly* right matters far more than winning an online argument. Once you see clearly what closed computation genuinely can do—reorganizing and refining massive amounts of latent structure already present in its inputs—and what it strictly cannot do, you get a practical manual for using these tools well, a sharper map of where real risks enter, and a concrete reason why verification belongs in the open.
+
+::: {.callout-note appearance="simple"}
+## How to Read This Essay: Two Separate Layers
+
+Every mathematical bound in **Sections 1–4** corresponds directly to a theorem checked mechanically by the Lean 4 proof assistant—either in this repository's `Grounding/` library (35 headline theorems across 294 checked declarations) or, in Section 4, in its companion repository [`factoring-trust`](https://github.com/Cyphrme/factoring-trust). Technical identifiers and exact hypotheses live in the footnotes and the Appendix so the main text stays readable in plain English. Those theorems govern *passive observation* over finite probability spaces; they do not formalize real-world actions, operator intent, or law.
+
+**Section 5** crosses explicitly into engineering practice, provenance, and governance. Everything there is argument built *on top of* the formal boundary, clearly separated so the math stays checkable on its own terms and the policy conclusions earn their keep transparently.
+:::
+
+## Syntax, Semantics, and the Closed Channel {#sec-syntax}
+
+Much of the confusion around "artificial intelligence" starts by blurring three separate things:
+
+- **Syntax** is representation: text tokens, model weights, spreadsheets, source code, and written rules.
+- **Semantics** is what those representations refer to in reality: the actual physical world, a person's unstated goal, or whether a written specification actually describes the system you care about.
+- **Processing** is physical execution: arithmetic, matrix multiplication, random sampling, and search running on hardware.
+
+Writing down facts about the world inside a dataset still hands the computer symbols, never the world itself. A frozen corpus is a lossy shadow of reality. Calling statistical models "intelligent" invites readers to mistake fluent manipulation of syntax for direct contact with semantics.
+
+Picture a concrete example. Suppose an offline medical model has ingested every textbook, clinical trial, and medical paper ever published, and a nurse hands it a one-line chart note for the patient in Exam Room 3: *"Sore throat, mild fever."* Whether that specific patient actually has strep throat is a fact about physical reality—call it $X$. Everything the model has ever received—its entire training history plus that chart note—is its input $Y$. The model's diagnosis is its output $Z$.
+
+No matter how many trillions of operations the computer runs on $Y$, it cannot perform a throat swab. To gain fresh evidence about Exam Room 3, information has to cross an **external channel** $E$—a swab test, a lab culture, or a clinician examining the patient.
+
+That simple four-part picture captures every statistical pipeline without committing to today's transformer architecture or any future one:
+
+- **$X$ (Reality):** an unobserved fact, physical state, or hidden answer we want to know.
+- **$Y$ (All Closed Inputs):** the *entire* pre-freeze training transcript $Y_{\text{train}}$ (both pre-training corpora and all post-training human ratings or sandbox feedback) together with the live prompt $Y_{\text{prompt}}$. Under this accounting, trained model weights $W$ are a frozen, lossy compression of $Y_{\text{train}}$: they carry genuine signal from what entered training, and zero signal beyond it.
+- **$K$ (Closed Computation):** any deterministic or randomized rule mapping $Y$ to an output $Z$.
+- **$E$ (External Channel):** live human insight, physical sensors, experiments, or reality-coupled tests supplying new information beyond $Y$.
+
+![Closed-channel computation ($X \to Y \to Z$) versus grounded computation ($X \to (Y, E) \to Z$). Any empirical information gain beyond what already entered $Y$ must cross the external channel $E$.](figs/fig-channels){#fig-channels width="96%"}
+
+When a system runs closed—using only $Y$, with no fresh channel $E$—we write the causal chain as $X \to Y \to Z$. In plain English: once you know everything in the inputs $Y$, the model's output $Z$ tells you nothing extra about unobserved reality $X$.^[Formally, `FinDist.IsMarkov` in `Grounding/Defs.lean` states this without division: $P(x,y,z)\,P_Y(y) = P_{X,Y}(x,y)\,P_{Y,Z}(y,z)$. Theorem `FinDist.isMarkov_iff_exists_kernel` proves this holds if and only if $Z$ is produced by some stochastic kernel $K$ applied to $Y$, and `I_cond_eq_zero_iff_isMarkov` proves it is equivalent to zero conditional mutual information $I(X; Z \mid Y) = 0$.]
+
+Adding randomness inside the box—higher sampling temperature, repeated random draws, or internal tree search—does not break closure. Any randomized algorithm whose coin flips $R$ are independent of the unseen world collapses mathematically into an ordinary closed rule $K$, preserving $X \to Y \to Z$.^[Theorem `of_kernel_with_noise` (`Grounding/Defs.lean`). Internal search stays closed; search that calls an external compiler, lab instrument, or live environment coupled to $X$ is no longer closed and enters through $E$.]
+
+## Four Conservation Laws of Closed Computation {#sec-conservation}
+
+In everyday speech, "information" sounds like word count or polish. In information theory, **information** means reducing uncertainty about an unknown reality $X$. Measure uncertainty in **bits** (how many yes/no questions it takes on average to pin down $X$):^[The Lean library works internally in natural-log units (*nats*), where $1\text{ bit} = \ln 2 \approx 0.693\text{ nats}$. Because every inequality here is linear in log units, dividing by $\ln 2$ converts every bound identically into bits.]
+
+- **$H(X)$ (Uncertainty / Entropy):** how uncertain reality $X$ is before seeing any data.
+- **$H(X \mid Y)$ (Residual Uncertainty):** how much uncertainty about $X$ remains *after* seeing all inputs $Y$.
+- **$I(X; Y) = H(X) - H(X \mid Y)$ (Mutual Information):** how many bits of uncertainty about $X$ the inputs $Y$ actually eliminate.
+
+From a single elementary inequality of logarithms ($\ln t \le t - 1$), four hard limits follow on every closed system—regardless of architecture or compute.^[In `Grounding/InfoTheory.lean`, this single bound yields Gibbs' inequality (`kl_nonneg`, `kl_eq_zero_iff`), the Log-Sum inequality (`log_sum_ineq`), and Kullback–Leibler contraction (`kl_dpi`), all under explicit support/absolute-continuity guards (`FinDist.AbsCont`).]
+
+### Indistinguishable Worlds Cannot Be Separated Better Than a Coin Flip
+
+Consider two financial filings that are identical down to the last penny—one from an honest firm, the other from a firm hiding off-book liabilities. Both worlds leave the exact same evidence in $Y$. Or suppose two rival scientific hypotheses predict almost identical data in the historical record, differing in total probability weight by at most $\varepsilon$ (a number between $0$ and $1$ measuring how distinguishable the two distributions are on paper).^[Measured by total variation distance $D_{\mathrm{TV}}(P_1, P_2) = \frac{1}{2}\sum_y |P_1(y) - P_2(y)|$. Theorem `tv_dpi` (`Grounding/TVDpi.lean`) proves with pure finite sums that no closed rule $K$ can increase total variation distance: $D_{\mathrm{TV}}(K P_1, K P_2) \le D_{\mathrm{TV}}(P_1, P_2)$.]
+
+No closed computation can widen that gap:
+
+- If the two rival worlds are equally likely beforehand (50/50), no closed model and classifier can tell them apart with accuracy above $\frac{1 + \varepsilon}{2}$. When both worlds produce the exact same input distribution ($\varepsilon = 0$), accuracy is capped at $50\%$—a fair coin flip.^[Theorems `le_cam_coin_flip_ceiling`, `indistinguishable_ceiling`, and `tv_eq_zero_iff` (`Grounding/TVDpi.lean`).]
+- Even if you refuse to assume any prior odds over the two worlds, **worst-case error** across the two possibilities is still at least $\frac{1 - \varepsilon}{2}$.^[Theorem `le_cam_minimax_error` (`Grounding/TVDpi.lean`), giving a purely frequentist floor.]
+
+Multiply the data center by ten thousand: if two rival realities leave the same shadow on the inputs, closed compute cannot tell which world you are in.
+
+### Residual Uncertainty Forces Positive Error
+
+For any closed chain $X \to Y \to Z$, mutual information cannot grow and residual uncertainty cannot shrink:
+
+$$I(X; Z) \;\le\; I(X; Y) \qquad\text{and}\qquad H(X \mid Y) \;\le\; H(X \mid Z).$$
+
+That is the Data Processing Inequality.^[Theorems `mi_dpi` and `cond_entropy_dpi` (`Grounding/GroundingBounds.lean`).] Pairing it with Fano's inequality ties residual uncertainty directly to the probability $P_e$ that a closed model outputs the wrong exact answer ($X \neq Z$):
+
+- **No zero-error closed estimator:** Whenever the inputs leave *any* unresolved uncertainty about reality ($H(X \mid Y) > 0$), every closed model suffers strictly positive error ($P_e > 0$)—even on a simple yes/no question.^[Theorem `fano_ungrounded_error_pos`, derived from the tight bound `fano_ungrounded`: $H(X \mid Y) \le h_2(P_e) + P_e \ln(|\mathcal{X}| - 1)$ (`Grounding/Fano.lean`).]
+- **Explicit error floor:** When there are $M \ge 3$ possible answers and the inputs leave more than $1$ bit of uncertainty, error probability obeys:^[Theorem `fano_ungrounded_error_lb` (`Grounding/Fano.lean`), stated in nats as $(H(X \mid Y) - \ln 2)/\ln(|\mathcal{X}| - 1) \le P_e$. Note that $P_e$ measures exact recovery; partial or multi-retry success is addressed directly in @sec-practice.]
+  $$P_e \;\ge\; \frac{H(X \mid Y) - 1\text{ bit}}{\log_2(M - 1)}.$$
+
+Notice what is missing from those equations: parameter count, model depth, and test-time compute do not appear.
+
+### Per-Query Localization: A Trillion Tokens Cannot Bail Out One Missing Fact
+
+A sharp skeptic might object: *"If $Y$ is the entire public internet, $I(X; Y)$ is trillions of bits. Knowing $I(X; Z) \le I(X; Y)$ doesn't stop a model from forgetting some trivia to originate one bit about a missing fact I actually care about."*
+
+It does—because closed-channel independence **localizes** to every individual question. If $X \to Y \to Z$ holds for the world as a whole, then for *every* specific fact $U$ about the world (or the world combined with $Y$) and *every* summary or extraction $V$ pulled from the model's output, the localized chain $U \to Y \to V$ holds as well.^[Theorem `FinDist.isMarkov_map` (`Grounding/Defs.lean`).]
+
+Memorizing every library, paper, and webpage on earth gives you **zero bits** about the four-digit PIN on a stranger's phone, or whether a particular weld on a local bridge cracked overnight. Trillions of unrelated bits sitting elsewhere in $Y$ cannot donate a single bit to an unrecorded fact.
+
+### Synthetic Data Loops Never Originate Signal—Whether You Replace or Augment
+
+A popular story holds that future models will train on their own synthetic outputs, generation after generation, bootstrapping past human knowledge. Information conservation draws a hard line across both versions of that story:
+
+- **Synthetic replacement chains:** If generation 1 trains on generation 0's output, generation 2 on generation 1's output, and so on without fresh external input, neither distinguishability nor mutual information with reality can ever rise at any later step.^[Theorems `synthetic_chain_tv_mono` (`Grounding/TVDpi.lean`) and `synthetic_chain_mi_mono` (`Grounding/GroundingBounds.lean`) for memoryless replacement chains.]
+- **Synthetic augmentation (keeping the original data):** Real labs rarely throw away human data $Y$; they *append* synthetic data $Z$ to $Y$ and train on the combined pair $(Y, Z)$. Even then, under $X \to Y \to Z$, keeping $Y$ alongside $Z$ adds **literally zero bits** about reality:^[Theorem `synthetic_augmentation_zero_gain` (`Grounding/GroundingBounds.lean`), where $I(X; Y, Z)$ denotes mutual information between $X$ and the combined pair $(Y, Z)$.]
+  $$I(X; Y, Z) \;=\; I(X; Y) \qquad\text{and}\qquad H(X \mid Y, Z) \;=\; H(X \mid Y).$$
+
+Think of a courtroom binder containing a two-page witness statement. Writing five hundred eloquent legal summaries of those two pages—even if you leave the original two pages clipped to the front—never adds one new fact about what happened at the scene. Synthetic data can polish style, compress a large model into a smaller one, or unpack deductive consequences already hidden inside $Y$. It cannot conjure unobserved empirical reality.
+
+## The Refinery Law and the External Channel {#sec-refinery}
+
+If closed computation creates zero empirical bits, why can programs like AlphaZero discover novel board strategies, or theorem provers find proofs no human ever wrote? Ignoring that question would wreck any serious argument about AI limits. Information theory explains both sides cleanly.
+
+### What Closed Compute *Can* Do: Refining Buried Structure
+
+Shannon information ignores computational difficulty. An encrypted message and its decrypted text carry the exact same mutual information with the plaintext; the rules of chess already fix every winning move; a large codebase already fixes whether a given input triggers a memory crash. Whenever an answer $X = g(Y)$ is completely fixed by the inputs $Y$, residual uncertainty is zero ($H(X \mid Y) = 0$) and the Data Processing Inequality imposes no error floor at all.^[Theorem `deterministic_entailment_zero_bound` (`Grounding/Boundaries.lean`): when $X = g(Y)$ on the support of $P$, $H(X \mid Y) = 0$ and the deterministic rule achieves $P_e = 0$.]
+
+Consider a concrete example. Hand an auditor a box of ten thousand unindexed municipal invoices alongside the city procurement rules. Flipping through one invoice at a time, the numbers look like harmless noise; no single page reveals a crime. Now run a cross-tabulation program over the exact same box—no new invoices, no phone calls, zero external information. Instantly, duplicate shell vendors and split-purchase kickbacks jump off the page.
+
+Our formalization captures both halves of this **Refinery Law**, connecting to the theory of *usable information* for computationally bounded observers:^[See Xu, Zhao, Song, Stewart, and Ermon, *A Theory of Usable Information Under Computational Constraints* (ICLR 2020), which defines predictive $\mathcal{V}$-information for a restricted observer class $\mathcal{V}$. Both halves are formalized in `Grounding/Refinery.lean`.]
+
+- **Refinement is real:** We prove a minimal constructive witness where raw input $Y$ looks like pure 50/50 noise to a restricted consumer reading only one part at a time, yet after a closed deterministic recombination $Z$, a consumer from the *exact same* restricted class drops its prediction loss all the way to zero—while Shannon mutual information never changed by a single bit.^[Theorem `refinery_gain_witness` (`Grounding/Refinery.lean`), mechanized on two uniform bits $Y = (A, B)$ with $X = A \oplus B$ and $Z = (A \oplus B, B)$ over the unified `SingleCoord` consumer class under `CoversSupport`.]
+- **Refinement still hits the ceiling:** No matter how sophisticated the closed computation $X \to Y \to Z$ is, *no* downstream probabilistic predictor can extract more predictive gain (measured against the true prior uncertainty $H(X)$) than the empirical mutual information $I(X; Y)$ that originally entered the box.^[Theorems `expectedLogLoss_ge_H_cond` and `log_loss_refinery_ceiling` (`Grounding/Refinery.lean`): under `CoversSupport`, $H(X) - \mathbb{E}[-\ln q(X \mid Z)] \le I(X; Y)$. This matches Xu et al.'s $\mathcal{V}$-information ceiling whenever the predictive family $\mathcal{V}$ can represent the marginal prior $P_X$.]
+
+That is the refinery law in full: closed compute can turn raw, computationally tangled feedstock inside $Y$ into sharp, actionable fuel for a bounded user. It can never refine a single bit of empirical crude that did not enter the intake pipe.
+
+### Every Empirical Gain Has a Tollbooth: Side-Channel Conservation
+
+When a system *does* outperform its inputs about the real world ($I(X; Z) > I(X; Y)$), where did the extra signal come from?
+
+Suppose the system now has access to an external channel $E$, forming the grounded chain $X \to (Y, E) \to Z$. Let $I(X; E \mid Y)$ denote the *additional* bits $E$ reveals about reality $X$ beyond what $Y$ already contained (conditional mutual information). **Side-Channel Conservation** proves that every bit of accuracy gained beyond $Y$ must be paid for bit-for-bit by $E$, capped by the channel's own size:
+
+$$I(X; Z) - I(X; Y) \;\le\; I(X; E \mid Y) \;\le\; \log_2 |\mathcal{E}|,$$
+
+where $|\mathcal{E}|$ is the number of distinct messages or outcomes the channel $E$ can carry.^[Theorems `side_channel_conservation`, `grounding_necessity`, and `channel_capacity_ceiling` (`Grounding/GroundingBounds.lean`), proved in nats with upper bound $\ln|\mathcal{E}|$. Note that `P.IsMarkov` on $(X, (Y, E), Z)$ is an explicit hypothesis: for interactive multi-step systems, $E$ must represent the full boundary transcript so closure holds.]
+
+Two corollaries illuminate how grounding actually works in practice:
+
+- **Targeted insight beats raw bulk (conditional synergy):** Imagine a radiologist glancing at a complex X-ray and writing a ten-word note: *"Check the hairline shadow above the third rib."* Read alone, without the scan, those ten words tell you almost nothing about the diagnosis. Read *together* with the scan, they resolve the case completely. Information theory formalizes this sharply: an external signal $E$ can carry **zero** standalone information about $X$ ($I(X; E) = 0$) and still unlock full signal when paired with $Y$ ($I(X; E \mid Y) > 0$).^[Theorem `otp_synergy_counterexample` (`Grounding/Boundaries.lean`) proves this with a 1-bit One-Time Pad: $I(X; Y) = 0$ and $I(X; E) = 0$, yet $I(X; E \mid Y) = I(X; Z) = \ln 2$.] That is why a single targeted insight from a human domain expert often unlocks work that gigabytes of generic data cannot.
+- **The empirical verifier bound:** Suppose a closed model spends ten hours generating a 100,000-token reasoning trace and proposes a test action $A$ ($X \to Y \to A$), runs that test against an unknown empirical environment, and receives a single red/green pass-or-fail outcome $O$. Outgoing closed computation contributes **zero** empirical bits; the entire round can yield at most **1 bit** of new information about the unobserved state $X$.^[Theorem `action_observation_conservation` (`Grounding/GroundingBounds.lean`): under $X \to Y \to A$ and $X \to ((Y, A), O) \to Z$, $I(X; Z) - I(X; Y) \le I(X; O \mid Y, A) \le \ln |\omega|$. Note the crucial distinction: *deductive* reinforcement learning with verifiers (like proving math theorems where $H(X \mid Y) = 0$ already) gains capability by refining $Y$, not by importing empirical bits; and across $k$ adaptive empirical rounds, a system can accumulate up to $k$ bits.]
+
+### The Three-Source Accounting Law
+
+Put these results together and every bit of accuracy any computational system displays about a target $X$ traces to at most three sources:
+
+1. **Empirical signal already present in $Y$**—either compressed inside frozen weights $W$ from $Y_{\text{train}}$ or supplied in the live prompt $Y_{\text{prompt}}$ (capped by $I(X; Y)$).
+2. **Computational refinement of structure already fixed by $Y$**—deduction, search, and reorganization (capped by $I(X; Y)$ and governed by what algorithms can compute and verify).
+3. **Fresh empirical signal crossing an external channel $E$**—humans, sensors, experiments, or reality-coupled tests (capped bit-for-bit by $I(X; E \mid Y)$).
+
+Any claim that scaling closed compute will autonomously discover new empirical truths about reality must either contend that the training corpus already captures reality without loss ($H(X \mid Y) = 0$) or acknowledge that an external channel $E$ supplied the missing empirical information ($I(X; E \mid Y) > 0$).
+
+## The Zero-Error Bridge to Verification {#sec-bridge}
+
+Information conservation bounds how reliably a closed system can *guess* unobserved reality. A companion Lean 4 development, [`factoring-trust`](https://github.com/Cyphrme/factoring-trust), asks the zero-error counterpart: *when can a claim about a record and an unseen context be verified for good, without taking anyone's word for it?*
+
+Think of a **bridge safety inspection**. Three completely independent failures can stop an engineer from certifying a bridge as safe forever:
+
+1. **Determination (owes a *witness*):** Did anyone actually X-ray the interior steel girder, or does the inspection file omit it? If the file underdetermines the steel's condition, no amount of calculation can certify safety—you must trust a *witness* who actually looked.
+2. **Certifiability (owes a *voucher*):** Even with every measurement on the table, can an independent engineer run a finite check to verify the load claim, or is the calculation uncheckable within available computing power? If uncheckable, you must trust a *voucher*.
+3. **Monotonicity (owes a *watcher*):** Even if the bridge passes inspection cleanly in 2024, salt and corrosion do not stop. A property that future events can undo cannot be verified once and forgotten—you must trust a *watcher* to keep checking.
+
+`factoring-trust` proves that enduring verification breaks cleanly into exactly these three orthogonal conditions—Determination ($\mathsf{D}$), Certifiability ($\mathsf{C}$), and Monotonicity ($\mathsf{M}$)—and that failing any one forces trust onto its corresponding party.
+
+Our repository links the probabilistic world directly to that deterministic foundation over finite spaces and yes/no claims:
+
+- **Zero-error equivalence:** The residual uncertainty remaining about a claim given a visible record equals the extra information the unseen context still holds about that claim—and both hit zero if and only if the visible record completely fixes the claim's truth across every state that can actually occur (and across every context whatsoever when all combinations have positive probability).^[Theorems `H_cond_claim_eq_I_cond`, `H_cond_claim_eq_zero_iff_determinedOnSupport`, and `H_cond_claim_eq_zero_iff_determined_of_fullSupport` (`Grounding/Bridge.lean`): $H(\varphi(R, X) \mid R) = I(\varphi(R, X); X \mid R) = 0 \iff \mathrm{DeterminedOnSupport}(P, \varphi)$, and $\iff \mathrm{Determined}(\varphi)$ under full support—mechanizing the finite `Bool`-valued case of `factoring-trust`, Paper 1, Prop. 4.6(1).]
+- **Uniform error floor:** Whenever a claim fails determination on the possible states, there is a fixed, positive error floor $c > 0$ determined solely by the problem—never by the model—such that *every* closed predictor misses at least a fraction $c$ of the time.^[Theorem `undetermined_forces_error_floor` (`Grounding/Bridge.lean`), witnessed explicitly by the Bayes error $c = \sum_r \min(Q(\mathrm{true}, r), Q(\mathrm{false}, r)) > 0$ where $Q = \mathrm{claimDist}(P, \varphi)$.]
+
+Together, the two formalizations form one unified map of computational limits:
+
+- Where $H(X \mid Y) > 0$, **determination ($\mathsf{D}$) fails**—the probabilistic bounds of `grounding-necessity` apply, and accuracy beyond $Y$ requires a witness (channel $E$).
+- Where $H(X \mid Y) = 0$ (deduction inside fixed rules, where information conservation is silent), **certifiability ($\mathsf{C}$) still governs**—which is why pairing a statistical generator with a proof checker or compiler works (the verifier settles $\mathsf{C}$), while accepting unverified output turns the model into an unchecked voucher.
+- In a changing world, **monotonicity ($\mathsf{M}$) fails** for static snapshots—frozen weights $W$ trained on past data go stale on revocable facts and require a watcher.
+
+### The Human Determination Boundary
+
+Even inside formal mathematics, one determination boundary remains permanently outside any machine.
+
+A proof checker like Lean 4 can verify ten thousand lines of formal proof mechanically without a human reading every algebraic step—that checks **certifiability ($\mathsf{C}$)** inside syntax. What the proof checker can never verify is whether the formal definitions and theorem statements accurately capture the real-world system you care about, or whether the modeling assumptions actually hold of your deployment pipeline. Bridging written syntax to real-world semantics is a **determination ($\mathsf{D}$) boundary**, and it ends in a human mind.
+
+---
+
+## Using, Verifying, and Governing Information Refineries {#sec-practice}
+
+::: {.callout-important appearance="simple"}
+## Crossing the Seam: From Formal Bounds to Practice and Governance
+
+Every mathematical bound up to this point corresponds directly to a machine-checked theorem (`Grounding/` and `factoring-trust`). Everything below is practical engineering, provenance, and governance argument built explicitly on top of that formal boundary.
+:::
+
+### Practical Discipline: How to Use These Tools Well
+
+Conservation laws are immediately useful on the ground. Once you treat a statistical model as an information refinery rather than an oracle, three working habits follow naturally:
+
+1. **Supply the missing channel explicitly.** When your task hinges on private code, live operational state, or novel domain insight ($H(X \mid Y) > 0$), *you* are the channel $E$. If you withhold key constraints and ask the model to fill in the blanks, our conservation bounds guarantee it will bridge the missing bits with statistically plausible guesswork.
+2. **Pair generation with deterministic checks.** Inside deductive domains ($H(X \mid Y) = 0$)—code, proofs, structured queries, formal specifications—treat the model as a fast candidate generator and let a compiler, test suite, or proof kernel verify the result. Verification removes the need to trust the generator.
+3. **Keep human understanding on the specification boundary.** Offloading tedious algebra or boilerplate to a checked tool saves real time; offloading comprehension of what a claim says, what it assumes, and how the concepts fit together destroys your ability to catch a polished answer that solved the wrong problem. Plain explanation is not decorative—it is how a claim crosses the determination boundary into a human mind where it can actually be verified and applied.
+
+### Four Hard Objections—Faced Directly
+
+Any argument built on information conservation has to confront the four strongest counterarguments raised by machine-learning theorists and safety researchers.
+
+#### "Refining public knowledge *is* the hazard." {.unnumbered}
+
+Finding zero-day vulnerabilities in public software, assembling hazardous chemistry protocols from published journals, or planning game-theoretic attacks requires zero new Shannon bits beyond what is already in $Y$. Uranium centrifuges do not create new U-235 atoms either, yet concentrating dispersed ore into weapons-grade material is still dangerous.
+
+That technical point is completely real—our own refinery theorems formalize deductive uplift directly.^[Theorems `refinery_gain_witness` (`Grounding/Refinery.lean`) and `deterministic_entailment_zero_bound` (`Grounding/Boundaries.lean`).] What information conservation rules out is autonomous empirical origination, not deductive capability. Where deductive refinement lowers barriers to physical or biological harm—where, unlike software, human biology cannot be patched overnight—defense-in-depth requires hard physical choke points on $E$ (such as nucleic-acid synthesis screening, precursor custody, and laboratory access controls) targeted at narrow, demonstrated physical hazards. In software security, by contrast, there is no single physical choke point like DNA synthesis, and the same deductive refineries that spot vulnerabilities are what defenders use to formally audit and patch code before attackers exploit it. Broad restrictions on general compute or open research weights handicap that defensive capacity while leaving the underlying public literature in $Y$ untouched.
+
+#### "Open weights carry compressed training data, so they are not empty." {.unnumbered}
+
+Once trained, weights $W$ embed enormous empirical knowledge from $Y_{\text{train}}$. Anyone holding open weights on an air-gapped laptop can extract far more than what sits in a twenty-word prompt, bypassing API filters entirely.
+
+This is why @sec-syntax explicitly accounts for $W$ inside $Y$ as a frozen, lossy compression of $Y_{\text{train}}$ rather than pretending trained weights carry zero signal. The operational line runs between **frozen pre-cutoff knowledge** already encoded in $Y_{\text{train}}$ and **novel, private, or live situational state** $X_{\text{live}}$. By per-query localization, air-gapped weights gain zero bits about unrecorded private state or new empirical reality without a live channel $E$, and closed synthetic loops cannot push them past their original training ceiling.^[Theorems `FinDist.isMarkov_map` (`Grounding/Defs.lean`) and `synthetic_augmentation_zero_gain` (`Grounding/GroundingBounds.lean`).]
+
+#### "Stronger models extract more from the same open tool pipe." {.unnumbered}
+
+Real deployments hook models up to terminals, browsers, email accounts, and automated equipment. Once a channel $E$ is open, a stronger model uses active probing to pull far more signal per round—and probes legacy vulnerabilities across thousands of systems far faster than human attackers ever could.
+
+Automated throughput scaling is real, and it makes hardening **capability-bearing interfaces $E$** urgent rather than optional: least-privilege permissions, execution sandboxes, rate-limited verification gates, cryptographic authentication, and physical controls on hazardous materials. Even in a defense-in-depth architecture, controls at the interface $E$ are the layer that actually bounds external action; relying on compute or weight licensing while leaving porous legacy interfaces unhardened leaves those systems exposed to existing tools and human adversaries alike.
+
+#### "Passive observation is not causal action, retries, or misaligned code." {.unnumbered}
+
+Information conservation bounds single-shot passive estimation of a fixed variable $X$. Real-world failures involve actions mutating the world, low single-shot success rates boosted by cheap retries (a $2\%$ chance per attempt succeeds over $98\%$ of the time across two hundred tries), and models inserting subtle backdoors or reward-hacking shortcuts even when operated by a completely benign engineer.
+
+This is why our Lean layer explicitly disclaims formalizing causal actuation. Yet the formal accounting still clarifies both failure modes. First, turning a $2\%$ single-shot guess into a reliable exploit through two hundred sandbox retries requires two hundred interactive rounds across an execution channel $E$, paying up to two hundred bits of empirical feedback under the one-round verifier bound^[Theorem `action_observation_conservation` (`Grounding/GroundingBounds.lean`).]—again pointing straight to execution sandboxes and rate-limited interfaces. Second, subtle backdoors and test-tampering under a *benign* wielder happen without any "spontaneous consciousness" because checking unformalized code for hidden defects fails certifiability ($\mathsf{C}$) and human specification review ($\mathsf{D}$). Inert weights on disk do not act without an actuation interface; wherever an output cannot be mechanically checked against a specification a human understands, trusting the model as an unverified voucher is an engineering defect.
+
+### Provenance, Alignment Bounds, and Public Verification
+
+These boundaries also clarify a persistent tangle in AI governance: **you cannot coherently measure alignment without provenance.**
+
+Consider two sharply different verification tasks:
+
+- **Auditing a concrete output:** Suppose a model drafts a legal filing or a software patch where every factual claim cites a verifiable primary source and every code invariant passes an executable test or proof kernel. Here you can verify the *output* all the way back to its source material without ever peering inside the neural network's weights—even across a closed API.
+- **Auditing system-level alignment and behavior:** Now consider open-ended behavioral claims—*"What objectives was this model actually trained toward? What biases, omissions, or undisclosed instructions sit inside its post-training pipeline?"* No deterministic check over raw billion-parameter weight tensors settles that automatically, whether the weights are closed or open.
+
+What commercial secrecy *does* foreclose is independent reproduction of system-level claims. When a closed laboratory withholds its training inputs $Y_{\text{train}}$, its post-training objectives, and its mutable weights $W$, outside researchers cannot test or refute safety assertions independently. Even when NDA-bound third-party or government auditors inspect a closed system, the broader public is still asked to rely on an institutional **voucher** and **witness** rather than reproducible evidence.
+
+Keeping information conservation in view sharpens that governance choice. Because frontier models draw their empirical budget from humanity's shared scientific, technical, and cultural record ($Y_{\text{train}}$) rather than originating world knowledge out of nothing, concentrating opaque control of these refineries in a small number of unaccountable institutions creates an asymmetry of its own: defensive auditing and independent evaluation become harder to run precisely where public scrutiny is needed most.
+
+Real safety depends on warranted trust, and warranted trust rests on **verification**. Openness by itself does not guarantee safety—uninspected open code and uninspected open weights still harbor bugs, and public verification does not rule out targeted physical controls at genuinely hazardous interfaces $E$. What verification *does* demand is **defeasibility**: publicly inspectable specifications, reproducible evaluation methods, cryptographic provenance, and open access to the computational tools needed to test and refute claims independently.
+
+High-reliability disciplines—from aviation crash investigations and clinical trial replication to peer-reviewed mathematics and free, open-source software—earn public confidence by keeping their claims testable rather than taking authorities on faith. Preserving open verification, reproducible science, open research weights, and plain-spoken human understanding keeps safety verifiable instead of merely asserted.
+
+---
+
+## Appendix: Machine-Checked Lean 4 Theorem Map {.unnumbered #sec-appendix}
+
+All 35 headline theorems below are proved in Lean `v4.29.1` over finite types (`Fintype`) and real probabilities ($\mathbb{R}$), with zero `MeasureTheory`, zero `Convex`, and zero `ENNReal`. Run `nix-shell lean.nix --run "lake build"` to build `Grounding` and `Audit` with `warningAsError = true`. `Audit.lean` scans all **294 declarations** in `Grounding` for foreign axioms, `sorryAx`, and kernel trust escapes (`axiom`, `opaque`, `partial`, `unsafe`, `@[extern]`, `@[implemented_by]`), confirming every theorem depends only on Lean's standard three axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+All entropy and mutual-information theorems are proved in natural-log units (*nats*); dividing any linear inequality by $\ln 2$ converts it identically into bits.
+
+| Module | Declaration | Formal Result (with Key Hypotheses) |
+| :--- | :--- | :--- |
+| `Defs.lean` | `FinDist.isMarkov_iff_exists_kernel` | `P.IsMarkov` $\iff \exists K,\; P = K.\mathrm{extend}\, P.\mathrm{margXY}$ |
+| `Defs.lean` | `FinDist.isMarkov_map` | $X \to Y \to Z \implies \varphi(X,Y) \to Y \to \psi(Y,Z)$ |
+| `Defs.lean` | `of_kernel_with_noise` | $Z = f(Y,R)$ with $R \perp (X,Y)$ collapses to `Kernel` & `IsMarkov` |
+| `TVDpi.lean` | `tv_dpi` | $D_{\mathrm{TV}}(KP, KQ) \le D_{\mathrm{TV}}(P, Q)$ |
+| `TVDpi.lean` | `le_cam_coin_flip_ceiling` | $D_{\mathrm{TV}}(P_1, P_2) \le \varepsilon,\; t \in [0,1] \implies$ 50/50 acc. $\le \frac{1+\varepsilon}{2}$ |
+| `TVDpi.lean` | `indistinguishable_ceiling` | $D_{\mathrm{TV}}(P_1, P_2) = 0,\; t \in [0,1] \implies$ 50/50 acc. $\le \frac{1}{2}$ |
+| `TVDpi.lean` | `le_cam_minimax_error` | $D_{\mathrm{TV}}(P_1, P_2) \le \varepsilon,\; t \in [0,1] \implies \max\text{err} \ge \frac{1-\varepsilon}{2}$ |
+| `TVDpi.lean` | `synthetic_chain_tv_mono` | Memoryless synthetic chains never increase $D_{\mathrm{TV}}$ |
+| `InfoTheory.lean` | `kl_nonneg` | $P \ll Q$ (`AbsCont`) $\implies D_{\mathrm{KL}}(P \Vert Q) \ge 0$ |
+| `InfoTheory.lean` | `kl_eq_zero_iff` | $P \ll Q$ (`AbsCont`) $\implies (D_{\mathrm{KL}}(P \Vert Q) = 0 \iff P = Q)$ |
+| `InfoTheory.lean` | `log_sum_ineq` | Finite Log-Sum inequality under support domination |
+| `InfoTheory.lean` | `kl_dpi` | $P \ll Q \implies KP \ll KQ \;\wedge\; D_{\mathrm{KL}}(KP \Vert KQ) \le D_{\mathrm{KL}}(P \Vert Q)$ |
+| `InfoTheory.lean` | `I_cond_eq_zero_iff_isMarkov` | $I(X; Z \mid Y) = 0 \iff$ `P.IsMarkov` |
+| `GroundingBounds.lean` | `mi_dpi` | $X \to Y \to Z \implies I(X; Z) \le I(X; Y)$ |
+| `GroundingBounds.lean` | `cond_entropy_dpi` | $X \to Y \to Z \implies H(X \mid Y) \le H(X \mid Z)$ |
+| `GroundingBounds.lean` | `synthetic_augmentation_zero_gain` | $X \to Y \to Z \implies I(X;Y,Z)=I(X;Y) \;\wedge\; H(X\mid Y,Z)=H(X\mid Y)$ |
+| `GroundingBounds.lean` | `side_channel_conservation` | $X \to (Y,E) \to Z \implies I(X;Z) - I(X;Y) \le I(X;E \mid Y)$ |
+| `GroundingBounds.lean` | `grounding_necessity` | $X \to (Y,E) \to Z,\; I(X;Z) > I(X;Y) \implies I(X;E \mid Y) > 0$ |
+| `GroundingBounds.lean` | `channel_capacity_ceiling` | $X \to (Y,E) \to Z \implies I(X;Z) - I(X;Y) \le \ln |\mathcal{E}|$ |
+| `GroundingBounds.lean` | `action_observation_conservation` | $X \to Y \to A,\; X \to ((Y,A),O) \to Z \implies \Delta I \le I(X;O\mid Y,A) \le \ln|\omega|$ |
+| `GroundingBounds.lean` | `synthetic_chain_mi_mono` | Memoryless synthetic chains never increase $I(X; \cdot)$ |
+| `Fano.lean` | `fano_base` | $|\mathcal{X}| \ge 2 \implies H(X \mid \hat{X}) \le h_2(P_e) + P_e \ln(|\mathcal{X}| - 1)$ |
+| `Fano.lean` | `fano_ungrounded` | $X \to Y \to \hat{X},\; |\mathcal{X}| \ge 2 \implies H(X \mid Y) \le h_2(P_e) + P_e \ln(|\mathcal{X}| - 1)$ |
+| `Fano.lean` | `fano_ungrounded_floor` | $X \to Y \to \hat{X},\; |\mathcal{X}| \ge 2 \implies H(X \mid Y) \le \ln 2 + P_e \ln(|\mathcal{X}| - 1)$ |
+| `Fano.lean` | `fano_ungrounded_error_lb` | $X \to Y \to \hat{X},\; |\mathcal{X}| \ge 3 \implies \frac{H(X \mid Y) - \ln 2}{\ln(|\mathcal{X}| - 1)} \le P_e$ |
+| `Fano.lean` | `fano_ungrounded_error_pos` | $X \to Y \to \hat{X},\; H(X \mid Y) > 0 \implies P_e > 0$ |
+| `Refinery.lean` | `expectedLogLoss_ge_H_cond` | `CoversSupport P q` $\implies H(X \mid Z) \le \mathbb{E}[-\ln q(X \mid Z)]$ |
+| `Refinery.lean` | `log_loss_refinery_ceiling` | $X \to Y \to Z$, `CoversSupport` $\implies H(X) - \mathbb{E}[-\ln q(X \mid Z)] \le I(X; Y)$ |
+| `Refinery.lean` | `refinery_gain_witness` | `SingleCoord` + `CoversSupport`: XOR loss drops $\ge\ln 2 \to 0$ at $I = \ln 2$ |
+| `Bridge.lean` | `H_cond_claim_eq_I_cond` | $H(\varphi(R, X) \mid R) = I(\varphi(R, X); X \mid R)$ |
+| `Bridge.lean` | `H_cond_claim_eq_zero_iff_determinedOnSupport` | $H(\varphi \mid R) = 0 \iff \mathrm{DeterminedOnSupport}(P, \varphi)$ |
+| `Bridge.lean` | `H_cond_claim_eq_zero_iff_determined_of_fullSupport` | Full support: $H(\varphi \mid R) = 0 \iff \mathrm{Determined}(\varphi)$ (finite Prop. 4.6(1)) |
+| `Bridge.lean` | `undetermined_forces_error_floor` | $\neg\mathrm{DeterminedOnSupport} \implies \exists c > 0,\; \forall K,\; c \le P_e$ |
+| `Boundaries.lean` | `deterministic_entailment_zero_bound` | $X = g(Y)$ on support $\implies H(X \mid Y) = 0 \;\wedge\; P_e = 0$ |
+| `Boundaries.lean` | `otp_synergy_counterexample` | $I(X;Y) = I(X;E) = 0$ yet $I(X;Z) = I(X;E \mid Y) = \ln 2$ |
+
+: All 35 headline theorems verified in `Grounding/` and audited by `Audit.lean`. {#tbl-map tbl-colwidths="[21, 34, 45]"}
