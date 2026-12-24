@@ -1,0 +1,17 @@
+/.lake/
+/build/
+/.direnv/
+/.worktrees/
+
+# Working notes, not part of the artifact
+/.ledger/
+/.scratch/
+
+# Generated figure and Quarto intermediate outputs (root PDF is tracked)
+/docs/figs/*.aux
+/docs/figs/*.log
+/docs/figs/*.pdf
+/docs/figs/*.svg
+/docs/essay.pdf
+/docs/essay.html
+/docs/essay_files/
