@@ -40,9 +40,11 @@ independent so each artifact keeps a minimal trusted base and sharp scope.
   inequality (and equality characterization), Log-Sum inequality, KL-DPI,
   `I_cond_eq_zero_iff_isMarkov`.
 - `Grounding/GroundingBounds.lean` — MI-DPI, conditional entropy DPI,
-  `synthetic_augmentation_zero_gain`, side-channel conservation
-  (`I(X; Z) - I(X; Y) ≤ I(X; E | Y)`), grounding necessity, channel capacity
-  ceiling, 1-round action-observation conservation, synthetic MI non-expansion.
+  `synthetic_augmentation_zero_gain`, side-channel budget
+  (`I(X; Z) - I(X; Y) ≤ I(X; E | Y)`), grounding necessity, noiseless alphabet
+  ceiling, 1-round and `n`-round adaptive action-observation conservation
+  (`action_observation_conservation`, `multi_round_action_observation_conservation`),
+  synthetic MI non-expansion.
 - `Grounding/Fano.lean` — Fano's inequality, tight and relaxed ungrounded
   bounds, explicit error lower bound (`|α| ≥ 3`), no zero-error estimator.
 - `Grounding/Refinery.lean` — expected log-loss refinery ceiling and unified
@@ -65,6 +67,6 @@ independent so each artifact keeps a minimal trusted base and sharp scope.
   `@[implemented_by]`).
 - Essay/PDF renders cleanly via `nix-shell shell.nix` (Quarto + TeXLive).
 
-## Open boundary decisions (signposted — resolve with nrd at Stage 5)
-- Final coined non-anthropomorphic terminology (e.g., *learned transducer*,
-  *information refinery*, *information forge*).
+## Locked Terminology
+- Formal engineering term: **learned transducer**.
+- Operational analogy: **information refinery** (not a mine).
