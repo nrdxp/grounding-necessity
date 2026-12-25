@@ -107,6 +107,7 @@ elab "#grounding_trust_escape_scan" : command => do
 #print axioms Grounding.action_observation_conservation
 #print axioms Grounding.multi_round_action_observation_conservation
 #print axioms Grounding.synthetic_chain_mi_mono
+#print axioms Grounding.of_kernel_with_cond_indep_noise
 #print axioms Grounding.fano_base
 #print axioms Grounding.fano_ungrounded
 #print axioms Grounding.fano_ungrounded_floor
@@ -119,6 +120,8 @@ elab "#grounding_trust_escape_scan" : command => do
 #print axioms Grounding.H_cond_claim_eq_zero_iff_determinedOnSupport
 #print axioms Grounding.H_cond_claim_eq_zero_iff_determined_of_fullSupport
 #print axioms Grounding.undetermined_forces_error_floor
+#print axioms Grounding.selective_error_abstain_tradeoff
+#print axioms Grounding.undetermined_zero_error_forces_abstain
 #print axioms Grounding.deterministic_entailment_zero_bound
 #print axioms Grounding.otp_synergy_counterexample
 

@@ -20,6 +20,12 @@ verification framework of `factoring-trust`:
 * `undetermined_forces_error_floor` establishes an explicit, kernel-independent
   Bayes error floor `c > 0` depending only on `(P, φ)` such that every
   ungrounded predictor `K : Kernel R Bool` suffers error at least `c`.
+* `selective_error_abstain_tradeoff` and `undetermined_zero_error_forces_abstain`
+  extend the floor to selective predictors `K : Kernel R (Option Bool)` with an
+  explicit abstention outcome (`none`): no ungrounded selective predictor can
+  simultaneously eliminate committed error and abstention on an undetermined
+  claim, and zero committed error forces abstention with probability `1` on
+  every ambiguous record.
 -/
 
 namespace Grounding
@@ -195,6 +201,155 @@ theorem undetermined_forces_error_floor
         min (Q.prob (true, r)) (Q.prob (false, r)) * (K.trans r false + K.trans r true) := by
       rw [hKsum, mul_one]
     linarith
+
+/-- Committed error probability of a selective predictor `K : Kernel R (Option Bool)`
+    (where `none` denotes abstention and `some b` denotes committing to `b`). -/
+def selectiveErr (P : FinDist (R × X)) (φ : R → X → Bool)
+    (K : Kernel R (Option Bool)) : ℝ :=
+  let Q := claimDist P φ
+  ∑ r : R, (Q.prob (true, r) * K.trans r (some false) +
+    Q.prob (false, r) * K.trans r (some true))
+
+/-- Abstention probability `P(Z = none)` of a selective predictor
+    `K : Kernel R (Option Bool)`. -/
+def abstainProb (P : FinDist (R × X)) (K : Kernel R (Option Bool)) : ℝ :=
+  ∑ r : R, P.fst.prob r * K.trans r none
+
+private theorem claimDist_true_add_false (P : FinDist (R × X)) (φ : R → X → Bool) (r : R) :
+    (claimDist P φ).prob (true, r) + (claimDist P φ).prob (false, r) = P.fst.prob r := by
+  classical
+  have hsnd : (claimDist P φ).snd.prob r =
+      (claimDist P φ).prob (true, r) + (claimDist P φ).prob (false, r) := by
+    change ∑ b : Bool, (claimDist P φ).prob (b, r) = _
+    rw [Fintype.sum_bool, add_comm]
+  rw [← hsnd]
+  simp only [claimDist, FinDist.snd, FinDist.fst, FinDist.map, Fintype.sum_prod_type,
+    Prod.mk.injEq]
+  rw [Finset.sum_comm]
+  trans ∑ r' : R, if r' = r then ∑ x : X, P.prob (r', x) else 0
+  · apply Finset.sum_congr rfl; intro r' _
+    rw [Finset.sum_comm]
+    by_cases hr : r' = r
+    · simp only [hr, and_true, ↓reduceIte]
+      apply Finset.sum_congr rfl; intro x _
+      simp
+    · simp [hr]
+  · simp
+
+private theorem kernel_option_bool_sum (K : Kernel R (Option Bool)) (r : R) :
+    K.trans r none + K.trans r (some false) + K.trans r (some true) = 1 := by
+  have h := K.sum_eq_one r
+  rw [Fintype.sum_option, Fintype.sum_bool] at h
+  linarith
+
+/-- **Error–abstention tradeoff for selective predictors:** if `φ` is not
+    determined on the support of `P`, there exists a strictly positive constant
+    `c > 0` depending only on `(P, φ)` (the Bayes error floor) such that every
+    ungrounded selective predictor `K : Kernel R (Option Bool)` obeys
+    `c ≤ selectiveErr P φ K + (1 / 2) * abstainProb P K`. Adding an abstain
+    option lets a predictor trade error for abstention, never eliminate both. -/
+theorem selective_error_abstain_tradeoff
+    (P : FinDist (R × X)) (φ : R → X → Bool) (hnd : ¬ DeterminedOnSupport P φ) :
+    ∃ c > 0, ∀ K : Kernel R (Option Bool),
+      c ≤ selectiveErr P φ K + (1 / 2 : ℝ) * abstainProb P K := by
+  classical
+  let Q := claimDist P φ
+  refine ⟨∑ r : R, min (Q.prob (true, r)) (Q.prob (false, r)), ?_, ?_⟩
+  · simp only [DeterminedOnSupport, not_forall] at hnd
+    rcases hnd with ⟨r₀, x₁, x₂, hx₁, hx₂, hne⟩
+    have hboth : 0 < Q.prob (true, r₀) ∧ 0 < Q.prob (false, r₀) := by
+      cases h₁ : φ r₀ x₁ <;> cases h₂ : φ r₀ x₂
+      · exact absurd (h₁.trans h₂.symm) hne
+      · exact ⟨(claimDist_prob_pos_iff P φ true r₀).mpr ⟨x₂, hx₂, h₂⟩,
+          (claimDist_prob_pos_iff P φ false r₀).mpr ⟨x₁, hx₁, h₁⟩⟩
+      · exact ⟨(claimDist_prob_pos_iff P φ true r₀).mpr ⟨x₁, hx₁, h₁⟩,
+          (claimDist_prob_pos_iff P φ false r₀).mpr ⟨x₂, hx₂, h₂⟩⟩
+      · exact absurd (h₁.trans h₂.symm) hne
+    exact lt_of_lt_of_le (lt_min hboth.1 hboth.2)
+      (Finset.single_le_sum (fun r _ => le_min (Q.nonneg (true, r)) (Q.nonneg (false, r)))
+        (Finset.mem_univ r₀))
+  · intro K
+    unfold selectiveErr abstainProb
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun r _ => ?_
+    have hsumQ : Q.prob (true, r) + Q.prob (false, r) = P.fst.prob r :=
+      claimDist_true_add_false P φ r
+    have hKsum := kernel_option_bool_sum K r
+    have hmin_half : min (Q.prob (true, r)) (Q.prob (false, r)) ≤ (1 / 2 : ℝ) * P.fst.prob r := by
+      have h1 := min_le_left (Q.prob (true, r)) (Q.prob (false, r))
+      have h2 := min_le_right (Q.prob (true, r)) (Q.prob (false, r))
+      linarith
+    have h1 := mul_le_mul_of_nonneg_right (min_le_left (Q.prob (true, r)) (Q.prob (false, r)))
+      (K.nonneg r (some false))
+    have h2 := mul_le_mul_of_nonneg_right (min_le_right (Q.prob (true, r)) (Q.prob (false, r)))
+      (K.nonneg r (some true))
+    have h3 := mul_le_mul_of_nonneg_right hmin_half (K.nonneg r none)
+    have h4 : min (Q.prob (true, r)) (Q.prob (false, r)) =
+        min (Q.prob (true, r)) (Q.prob (false, r)) *
+          (K.trans r none + K.trans r (some false) + K.trans r (some true)) := by
+      rw [hKsum, mul_one]
+    linarith
+
+/-- **Zero committed error forces abstention on every ambiguous record:** if `φ`
+    is not determined on the support of `P`, there exists a strictly positive
+    floor `c > 0` depending only on `(P, φ)` (the total probability mass of
+    ambiguous records) such that every selective predictor
+    `K : Kernel R (Option Bool)` with zero committed error
+    (`selectiveErr P φ K = 0`) abstains with probability `1` on every ambiguous
+    record and satisfies `c ≤ abstainProb P K`. -/
+theorem undetermined_zero_error_forces_abstain
+    (P : FinDist (R × X)) (φ : R → X → Bool) (hnd : ¬ DeterminedOnSupport P φ) :
+    ∃ c > 0, ∀ K : Kernel R (Option Bool), selectiveErr P φ K = 0 →
+      (∀ r, 0 < (claimDist P φ).prob (true, r) → 0 < (claimDist P φ).prob (false, r) →
+        K.trans r none = 1) ∧ c ≤ abstainProb P K := by
+  classical
+  let Q := claimDist P φ
+  let ambig (r : R) : Prop := 0 < Q.prob (true, r) ∧ 0 < Q.prob (false, r)
+  refine ⟨∑ r : R, if ambig r then P.fst.prob r else 0, ?_, ?_⟩
+  · simp only [DeterminedOnSupport, not_forall] at hnd
+    rcases hnd with ⟨r₀, x₁, x₂, hx₁, hx₂, hne⟩
+    have hboth : ambig r₀ := by
+      cases h₁ : φ r₀ x₁ <;> cases h₂ : φ r₀ x₂
+      · exact absurd (h₁.trans h₂.symm) hne
+      · exact ⟨(claimDist_prob_pos_iff P φ true r₀).mpr ⟨x₂, hx₂, h₂⟩,
+          (claimDist_prob_pos_iff P φ false r₀).mpr ⟨x₁, hx₁, h₁⟩⟩
+      · exact ⟨(claimDist_prob_pos_iff P φ true r₀).mpr ⟨x₁, hx₁, h₁⟩,
+          (claimDist_prob_pos_iff P φ false r₀).mpr ⟨x₂, hx₂, h₂⟩⟩
+      · exact absurd (h₁.trans h₂.symm) hne
+    have hr₀ : 0 < P.fst.prob r₀ := by
+      rw [← claimDist_true_add_false P φ r₀]
+      linarith [hboth.1, hboth.2]
+    have hle : (if ambig r₀ then P.fst.prob r₀ else 0) ≤
+        ∑ r : R, if ambig r then P.fst.prob r else 0 :=
+      Finset.single_le_sum (f := fun r => if ambig r then P.fst.prob r else 0)
+        (fun r _ => by dsimp only; split_ifs; exact P.fst.nonneg r; exact le_rfl)
+        (Finset.mem_univ r₀)
+    rw [if_pos hboth] at hle
+    exact lt_of_lt_of_le hr₀ hle
+  · intro K hzero
+    have hall : ∀ r ∈ Finset.univ,
+        Q.prob (true, r) * K.trans r (some false) +
+          Q.prob (false, r) * K.trans r (some true) = 0 :=
+      (Finset.sum_eq_zero_iff_of_nonneg fun r _ =>
+        add_nonneg (mul_nonneg (Q.nonneg (true, r)) (K.nonneg r (some false)))
+          (mul_nonneg (Q.nonneg (false, r)) (K.nonneg r (some true)))).mp hzero
+    have habst : ∀ r, ambig r → K.trans r none = 1 := by
+      intro r ⟨ht, hf⟩
+      have hsum0 := hall r (Finset.mem_univ r)
+      have h1nn := mul_nonneg (Q.nonneg (true, r)) (K.nonneg r (some false))
+      have h2nn := mul_nonneg (Q.nonneg (false, r)) (K.nonneg r (some true))
+      have h1 : Q.prob (true, r) * K.trans r (some false) = 0 := by linarith
+      have h2 : Q.prob (false, r) * K.trans r (some true) = 0 := by linarith
+      have hkF : K.trans r (some false) = 0 := (mul_eq_zero.mp h1).resolve_left ht.ne'
+      have hkT : K.trans r (some true) = 0 := (mul_eq_zero.mp h2).resolve_left hf.ne'
+      have hKsum := kernel_option_bool_sum K r
+      linarith
+    refine ⟨fun r ht hf => habst r ⟨ht, hf⟩, ?_⟩
+    unfold abstainProb
+    refine Finset.sum_le_sum fun r _ => ?_
+    split_ifs with ha
+    · rw [habst r ha, mul_one]
+    · exact mul_nonneg (P.fst.nonneg r) (K.nonneg r none)
 
 end
 

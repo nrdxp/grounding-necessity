@@ -7,6 +7,9 @@ The core information-conservation bounds on closed statistical models (in nats;
 all linear inequalities scale identically in bits):
 
 * `mi_dpi` — if `X → Y → Z`, then `I(X; Z) ≤ I(X; Y)`.
+* `of_kernel_with_cond_indep_noise` — generalizes `of_kernel_with_noise` from
+  joint independence `R ⊥ (X, Y)` to conditional closure `I(X; R | Y) = 0`,
+  collapsing `Z = f(Y, R)` into a stochastic kernel `K : Kernel β γ`.
 * `cond_entropy_dpi` — equivalently, `H(X | Y) ≤ H(X | Z)`.
 * `synthetic_augmentation_zero_gain` — if `X → Y → Z`, retaining `Y` alongside
   synthetic output `Z` adds zero mutual information: `I(X; Y, Z) = I(X; Y)` and
@@ -266,6 +269,47 @@ theorem synthetic_chain_mi_mono (P₀ : FinDist (α × β)) (Ks₁ Ks₂ : List 
     I (chainExtend P₀ (Ks₁ ++ Ks₂)) ≤ I (chainExtend P₀ Ks₁) := by
   rw [chainExtend_append]
   exact chainExtend_mi_le (chainExtend P₀ Ks₁) Ks₂
+
+/-- **Conditional-independence randomness factoring:** any deterministic map
+    `Z = f(Y, R)` driven by internal randomness `R` conditionally independent of
+    `X` given `Y` (`I(X; R | Y) = 0`, allowing prompt-dependent noise where
+    `I(Y; R) > 0`, such as GPU batching jitter) collapses into a stochastic
+    kernel `K : Kernel β γ` applied to `Y`, and the induced triple `(X, Y, Z)`
+    satisfies `X → Y → Z`. Generalizes `of_kernel_with_noise` from joint
+    independence `R ⊥ (X, Y)` to conditional closure `I(X; R | Y) = 0`. -/
+theorem of_kernel_with_cond_indep_noise {ρ : Type*} [Fintype ρ]
+    (P : FinDist (α × β × ρ)) (h : I_cond P = 0) (f : β → ρ → γ) :
+    ∃ K : Kernel β γ,
+      P.map (fun (x, y, r) => (x, y, f y r)) = K.extend P.margXY ∧
+      (P.map (fun (x, y, r) => (x, y, f y r))).IsMarkov := by
+  have hP : P.IsMarkov := (I_cond_eq_zero_iff_isMarkov P).mp h
+  let Q := P.map (fun (x, y, r) => (x, y, f y r))
+  have hQ : Q.IsMarkov := P.isMarkov_map hP (fun x _ => x) f
+  have hmarg : Q.margXY = P.margXY := by
+    classical
+    ext ⟨x, y⟩
+    simp only [Q, FinDist.margXY, FinDist.map, Fintype.sum_prod_type, Prod.mk.injEq]
+    rw [Finset.sum_comm]
+    trans ∑ x' : α, ∑ y' : β, ∑ r : ρ,
+        if x' = x ∧ y' = y then P.prob (x', y', r) else 0
+    · apply Finset.sum_congr rfl; intro x' _
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl; intro y' _
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl; intro r _
+      by_cases hx : x' = x <;> by_cases hy : y' = y <;> simp [hx, hy]
+    · trans ∑ x' : α, if x' = x then
+          (∑ y' : β, if y' = y then ∑ r : ρ, P.prob (x', y', r) else 0) else 0
+      · apply Finset.sum_congr rfl; intro x' _
+        by_cases hx : x' = x
+        · simp only [hx, true_and, ↓reduceIte]
+          apply Finset.sum_congr rfl; intro y' _
+          by_cases hy : y' = y <;> simp [hy]
+        · simp [hx]
+      · simp
+  obtain ⟨K, hK⟩ := Q.isMarkov_iff_exists_kernel.mp hQ
+  rw [hmarg] at hK
+  exact ⟨K, hK, hQ⟩
 
 end
 
