@@ -82,6 +82,8 @@ That four-part accounting covers every statistical pipeline without committing t
 
 ![Closed-channel computation ($X \to Y \to Z$) versus grounded computation ($X \to (Y, E) \to Z$), with quantities in bits. Any empirical information gain beyond what already entered $Y$ must cross the external channel $E$.](figs/fig-channels){#fig-channels width="96%"}
 
+Throughout this paper, **grounding** carries the strict operational meaning pictured in @fig-channels—how internal symbols couple to unobserved reality, not the marketing shorthand of bolting web search onto a chatbot. A computation is *grounded* with respect to $X$ when an external channel $E$ supplies fresh empirical signal about $X$ beyond what was already in $Y$; **grounding necessity** is the one-way requirement proved in @sec-refinery that any strict empirical gain beyond $Y$ must cross such a channel $E$ (necessary for new signal, never sufficient on its own without sound interpretation and verification).
+
 When a system runs closed—using only $Y$, with no fresh channel $E$—we write the **Markov chain** as $X \to Y \to Z$ (which also covers common-cause settings where past data $Y$ and future state $X$ share an underlying physical cause without backward causation). In plain English: once you know everything in the inputs $Y$, the output $Z$ tells you nothing extra about unobserved reality $X$.^[Formally, division-free Markov closure $P(x,y,z)\,P_Y(y) = P_{X,Y}(x,y)\,P_{Y,Z}(y,z)$ holds if and only if $Z$ is produced by a stochastic kernel $K$ on $Y$ ([Appendix A](#sec-appendix), A1), equivalently $I(X; Z \mid Y) = 0$ (A13).]
 
 Adding randomness inside the box—higher sampling temperature, hardware entropy, repeated random draws, or internal tree search—does not break closure. Any randomized algorithm whose coin flips $R$ are independent of both the inputs and the unseen world (or conditionally independent of reality given the inputs, $I(X; R \mid Y) = 0$) collapses mathematically into an ordinary closed rule $K$, preserving $X \to Y \to Z$.^[Verified for finite joint independence $R \perp (X, Y)$ in A3, and for general conditional closure $I(X; R \mid Y) = 0$ (covering prompt-dependent GPU batching jitter where $I(Y; R) > 0$) via A13, A2, and A1. Marginal independence $R \perp X$ alone is insufficient (A36); conversely, hardware jitter correlated with $X$ given $Y$ (e.g., multi-tenant GPU timing leakage) acts as a physical side-channel $E$.]
@@ -171,7 +173,7 @@ Suppose the system now has access to an external channel $E$, forming the ground
 
 $$I(X; Z) - I(X; Y) \;\le\; I(X; E \mid Y) \;\le\; \log_2 |\mathcal{E}|,$$
 
-where $|\mathcal{E}|$ is the number of distinct messages or outcomes the channel $E$ can carry (the noiseless ceiling; noisy or biased sensors yield strictly less, discounted directly by the middle term $I(X; E \mid Y)$).^[Verified in nats as A17–A19 in [Appendix A](#sec-appendix), under explicit Markov closure $X \to (Y, E) \to Z$.]
+where $|\mathcal{E}|$ is the number of distinct messages or outcomes the channel $E$ can carry (the noiseless ceiling; noisy or biased sensors yield strictly less, discounted directly by the middle term $I(X; E \mid Y)$). In particular, strictly surpassing the inputs ($I(X; Z) > I(X; Y)$) forces $I(X; E \mid Y) > 0$—*grounding necessity* (A18).^[Verified in nats as A17–A19 in [Appendix A](#sec-appendix), under explicit Markov closure $X \to (Y, E) \to Z$.]
 
 Two results show how grounding operates in practice:
 

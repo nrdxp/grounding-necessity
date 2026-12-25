@@ -16,6 +16,15 @@ This repository grew out of intuitions about alignment and "AI" systems that kep
 
 ---
 
+## What "Grounding" Means Here
+
+In modern machine-learning marketing, "grounding" is often used loosely to mean bolting web search or retrieval onto a chatbot. Here the phrase **grounding necessity** carries an exact information-theoretic meaning—a quantitative form of the classical *symbol grounding* question of how internal representations connect to external reality:
+
+- **Grounding** is empirical coupling to an unobserved reality $X$ across an external channel $E$ (sensors, experiments, reality-coupled verifiers, or live human contact) that supplies fresh signal beyond the closed inputs $Y$: $I(X; E \mid Y) > 0$.
+- **Necessity** is the one-way logical direction of the theorem `grounding_necessity`: producing an output $Z$ with strictly more empirical signal about $X$ than $Y$ already held ($I(X; Z) > I(X; Y)$) *requires* an informative external channel ($I(X; E \mid Y) > 0$). Grounding is necessary for empirical gain, not automatically sufficient—an external signal still has to be interpreted and verified—but without it, closed computation originates zero new bits about $X$.
+
+---
+
 ## Core Result
 
 Let $X$ be an unobserved state of reality, $Y = (Y_{\text{train}}, Y_{\text{prompt}})$ the complete empirical input reaching a closed pipeline (pre-training corpora, post-training ratings and verifiable-reward answer keys, and the inference prompt—so learned parameters $W$, even under prompt-conditioned test-time updates, are a lossy compression of $Y$), $E$ an external grounding channel (human insight, sensors, experiments, or reality-coupled verifiers), and $Z$ the output.
