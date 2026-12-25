@@ -105,6 +105,7 @@ elab "#grounding_trust_escape_scan" : command => do
 #print axioms Grounding.grounding_necessity
 #print axioms Grounding.channel_capacity_ceiling
 #print axioms Grounding.action_observation_conservation
+#print axioms Grounding.multi_round_action_observation_conservation
 #print axioms Grounding.synthetic_chain_mi_mono
 #print axioms Grounding.fano_base
 #print axioms Grounding.fano_ungrounded
