@@ -1,5 +1,5 @@
 \documentclass[tikz,border=10pt]{standalone}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath,amssymb,bm}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
 
 \begin{document}
@@ -36,7 +36,7 @@
 \draw[arr] (Ya) -- node[above=2pt, note] {compute,\\sampling $R$} (Za);
 
 \node[note, below=0.4cm of Ya] (boundA)
-  {$\mathbf{I(X; Z) \le I(X; Y)}$ \quad\textbullet\quad $I(X; Y, Z) = I(X; Y)$ \quad\textbullet\quad $H(X \mid Y) > 0 \implies P_e > 0$};
+  {$\bm{I(X; Z) \le I(X; Y)}$ \quad\textbullet\quad $I(X; Y, Z) = I(X; Y)$ \quad\textbullet\quad $H(X \mid Y) > 0 \implies \Pr(\hat{X} \neq X) > 0$};
 
 \begin{scope}[on background layer]
   \node[draw=black!25, dashed, rounded corners=5pt, inner sep=10pt,
@@ -45,7 +45,7 @@
 
 % --- Panel (b): Grounded channel ---
 \node[font=\sffamily\bfseries\normalsize, anchor=west] (titleB) at (-0.25, -2.55)
-  {(b) Grounded Channel: $X \to (Y, E) \to Z$ (Side-Channel Conservation)};
+  {(b) Grounded Channel: $X \to (Y, E) \to Z$ (Side-Channel Budget)};
 
 \node[world] (Xb) at (1.1, -4.45) {\textbf{Reality} $X$\\{\scriptsize unobserved state}};
 \node[input, right=1.85cm of Xb, yshift=0.72cm] (Yb) {\textbf{Inputs} $Y$\\{\scriptsize $Y_{\mathrm{train}} \!\to\! W,\; Y_{\mathrm{prompt}}$}};
@@ -59,7 +59,7 @@
 \draw[extarr] (Eb.east) -- ++(0.55,0) |- ([yshift=-5pt]Zb.west);
 
 \node[note, below=0.55cm of Eb] (boundB)
-  {$\mathbf{I(X; Z) - I(X; Y) \le I(X; E \mid Y) \le \ln |E|}$ \quad\textbullet\quad strict gain requires $I(X; E \mid Y) > 0$};
+  {$\bm{I(X; Z) - I(X; Y) \le I(X; E \mid Y) \le \log_2 |\mathcal{E}|}$ \quad\textbullet\quad strict gain requires $I(X; E \mid Y) > 0$};
 
 \begin{scope}[on background layer]
   \node[draw=green!45!black!45, dashed, rounded corners=5pt, inner sep=10pt,
