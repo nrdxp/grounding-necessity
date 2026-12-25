@@ -221,9 +221,9 @@ Yet even inside formal mathematics, one determination boundary remains permanent
 
 The November 2026 Lean 4 proof of the Riemann Hypothesis—developed by Levent Alpöge with Claude across roughly 17 million lines of code (later compressed to around 300,000 lines) and independently kernel-verified by the Lean FRO and the Mathlib Initiative against Mathlib's formal statement—illustrates both halves of this boundary in real time. Machine checking settled syntactic validity ($\mathsf{C}$) rapidly and decisively; yet translating millions of machine-checked lines into human intuition, reusable concepts, and conceptual mastery remains an active, open human bottleneck. Distilling a massive proof certificate into human-digestible concepts is a bounded-observer refinement bottleneck (@sec-refinery), while checking whether formal definitions match intended meaning or physical reality sits on the **determination ($\mathsf{D}$) boundary**: no syntactic record alone determines whether an external target satisfies it. Closing that gap requires empirical contact and fallible human judgment, which is why assumptions, specifications, and explanations must stay legible enough to be understood, tested, and challenged by others.
 
-### The Technical Thesis
+### The Grounding Thesis
 
-Before crossing from formal bounds into engineering and governance, Sections 1–4 yield a standalone technical thesis:
+Before crossing from formal bounds into engineering and governance, Sections 1–4 converge on a single formal principle—the **orthogonality of signal, refinement, and verification**:
 
 > **Empirical signal acquisition, computational refinement, and enduring verification are mathematically distinct resources governed by orthogonal laws.** Closed computation can dramatically improve the usability of structure already fixed by its inputs, yet originates zero empirical bits beyond $Y$; every gain past $Y$ pays bit-for-bit across an external channel $E$ (A17–A21), and every enduring zero-error guarantee requires independently discharging determination ($\mathsf{D}$), certifiability ($\mathsf{C}$), and monotonicity ($\mathsf{M}$)—with real-world model adequacy and human comprehension remaining permanently outside pure syntax.
 
