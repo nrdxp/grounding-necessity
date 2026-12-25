@@ -223,7 +223,7 @@ The November 2026 Lean 4 proof of the Riemann Hypothesis—developed by Levent A
 
 ### The Grounding Thesis
 
-Before crossing from formal bounds into engineering and governance, Sections 1–4 converge on a single formal principle—the **orthogonality of signal, refinement, and verification**:
+Before crossing from formal bounds into engineering and governance, Sections 1–4 converge on a single formal principle—the *orthogonality of signal, refinement, and verification*:
 
 > **Empirical signal acquisition, computational refinement, and enduring verification are mathematically distinct resources governed by orthogonal laws.** Closed computation can dramatically improve the usability of structure already fixed by its inputs, yet originates zero empirical bits beyond $Y$; every gain past $Y$ pays bit-for-bit across an external channel $E$ (A17–A21), and every enduring zero-error guarantee requires independently discharging determination ($\mathsf{D}$), certifiability ($\mathsf{C}$), and monotonicity ($\mathsf{M}$)—with real-world model adequacy and human comprehension remaining permanently outside pure syntax.
 
