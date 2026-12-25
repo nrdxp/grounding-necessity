@@ -1,4 +1,4 @@
-# Essay / PDF rendering shell (Quarto + TeXLive).
+# Paper / PDF rendering shell (Quarto + TeXLive).
 # The Lean formalization builds separately via `nix-shell lean.nix --run "lake build"`.
 let
   pkgs = import (builtins.fetchTarball {

@@ -12,6 +12,6 @@
 /docs/figs/*.log
 /docs/figs/*.pdf
 /docs/figs/*.svg
-/docs/essay.pdf
-/docs/essay.html
-/docs/essay_files/
+/docs/paper.pdf
+/docs/paper.html
+/docs/paper_files/

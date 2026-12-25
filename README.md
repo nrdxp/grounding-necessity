@@ -6,7 +6,7 @@
 >
 > These systems are not artificial intelligences; they are learned transducers—and in operation, information refineries, not mines.
 
-Read the plain-English public whitepaper: **[grounding-necessity.pdf](grounding-necessity.pdf)** (source: [docs/essay.qmd](docs/essay.qmd), bibliography: [docs/references.bib](docs/references.bib)).
+Read the plain-English public whitepaper: **[grounding-necessity.pdf](grounding-necessity.pdf)** (source: [docs/paper.qmd](docs/paper.qmd), bibliography: [docs/references.bib](docs/references.bib)).
 
 ---
 
@@ -55,7 +55,7 @@ All definitions live over `[Fintype α]` and `ℝ` (no `MeasureTheory`, no `Conv
 This repository enforces a strict separation between two layers:
 
 1. **Formal layer (`Grounding/` + `Audit.lean`):** proves finite passive observational information bounds (monotonicity under closed processing and open-channel budgets across 1 and $n$ adaptive rounds), deductive refinery limits, and the zero-error bridge to determination. It does **not** prove that computation cannot discover new proofs, code exploits, or strategies already entailed by $Y$ (`deterministic_entailment_zero_bound`, `refinery_gain_witness`), and it does **not** formalize causal actuation or operator governance.
-2. **Exposition layer ([docs/essay.qmd](docs/essay.qmd) → [grounding-necessity.pdf](grounding-necessity.pdf)):** translates the checked theorems into plain English and builds practical engineering, alignment, and governance guidance *explicitly on top of* that formal boundary—linking every mathematical claim back to its exact Lean declaration in Appendix A and walking through modern architectures (agentic coding stacks, synthetic distillation, TTT, and JEPAs) in Appendix B.
+2. **Exposition layer ([docs/paper.qmd](docs/paper.qmd) → [grounding-necessity.pdf](grounding-necessity.pdf)):** translates the checked theorems into plain English and builds practical engineering, alignment, and governance guidance *explicitly on top of* that formal boundary—linking every mathematical claim back to its exact Lean declaration in Appendix A and walking through modern architectures (agentic coding stacks, synthetic distillation, TTT, and JEPAs) in Appendix B.
 
 ---
 

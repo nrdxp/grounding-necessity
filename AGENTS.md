@@ -22,7 +22,7 @@ independent so each artifact keeps a minimal trusted base and sharp scope.
    `Refinery`). It does *not* formalize causal actuation, operator governance,
    or regulatory policy; modeling assumptions (such as `Y = (Y_train, Y_prompt)`,
    with frozen weights `W` compressing `Y_train`) are stated explicitly.
-2. **Exposition layer (`README.md` and plain-English public essay/PDF):**
+2. **Exposition layer (`README.md` and plain-English public paper/PDF):**
    accessible to a lay reader, policymakers, and engineers; every mathematical
    claim points directly to its checked Lean declaration, and systems-security
    / governance arguments (tool vs. wielder, actuation interfaces, concentration
@@ -65,7 +65,7 @@ independent so each artifact keeps a minimal trusted base and sharp scope.
   custom axioms (only `propext`, `Classical.choice`, `Quot.sound`), and zero
   trust escapes (`axiom`, `opaque`, `partial`, `unsafe`, `@[extern]`,
   `@[implemented_by]`).
-- Essay/PDF renders cleanly via `nix-shell shell.nix` (Quarto + TeXLive).
+- Paper/PDF renders cleanly via `nix-shell shell.nix` (Quarto + TeXLive).
 
 ## Locked Terminology
 - Formal engineering term: **learned transducer**.

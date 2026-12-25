@@ -14,13 +14,13 @@ docs/figs/fig-channels.svg: docs/figs/fig-channels.pdf
 	dvisvgm --pdf --no-fonts -o $@ $<
 
 pdf: docs/figs/fig-channels.pdf
-	quarto render docs/essay.qmd --to pdf
-	cp docs/essay.pdf grounding-necessity.pdf
+	quarto render docs/paper.qmd --to pdf
+	cp docs/paper.pdf grounding-necessity.pdf
 
 html: docs/figs/fig-channels.svg
-	quarto render docs/essay.qmd --to html
+	quarto render docs/paper.qmd --to html
 
 clean:
 	rm -f docs/figs/fig-channels.aux docs/figs/fig-channels.log docs/figs/fig-channels.pdf docs/figs/fig-channels.svg
-	rm -f docs/essay.pdf docs/essay.html grounding-necessity.pdf
-	rm -rf docs/essay_files
+	rm -f docs/paper.pdf docs/paper.html grounding-necessity.pdf
+	rm -rf docs/paper_files

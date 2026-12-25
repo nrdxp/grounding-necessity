@@ -52,7 +52,7 @@ Both sides lean on a mathematically false premise. To keep the mechanism exact f
 Getting that boundary exact matters far more than winning an online argument. Once you separate what closed computation genuinely can refine from what it strictly cannot originate, you get a practical discipline for using these tools well, a sharper map of where real security risks enter, and a rigorous account of the conditions alignment requires.
 
 ::: {.callout-note appearance="simple"}
-## How to Read This Essay: Two Separate Layers
+## How to Read This Paper: Two Separate Layers
 
 Every mathematical bound in **Sections 1–3** is checked mechanically in the Lean 4 proof assistant [@demoura2021lean4] inside this repository's `Grounding/` library (36 headline theorems across 339 audited declarations, standing completely independently of any external manuscript). **Section 4** extends that foundation to the zero-error boundary by connecting to a companion Lean 4 development, [`factoring-trust`](https://github.com/Cyphrme/factoring-trust) [@deherrera2026factoring]. Exact Lean declarations and hypotheses are indexed as **A1–A36** in [Appendix A](#sec-appendix) so the main text stays clean and readable; [Appendix B](#sec-appendix-arch) traces concrete 2025–2026 architectures under the same accounting. Those theorems govern *passive observation* over finite probability spaces; they do not formalize physical actuation, operator intent, or law.
 
