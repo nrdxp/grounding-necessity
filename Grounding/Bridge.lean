@@ -160,6 +160,20 @@ theorem H_cond_claim_eq_zero_iff_determined_of_fullSupport
   exact ⟨fun h r x₁ x₂ => h r x₁ x₂ (hfull (r, x₁)) (hfull (r, x₂)),
     fun h r x₁ x₂ _ _ => h r x₁ x₂⟩
 
+private theorem exists_ambig_of_not_determinedOnSupport
+    (P : FinDist (R × X)) (φ : R → X → Bool) (hnd : ¬ DeterminedOnSupport P φ) :
+    ∃ r₀, 0 < (claimDist P φ).prob (true, r₀) ∧ 0 < (claimDist P φ).prob (false, r₀) := by
+  simp only [DeterminedOnSupport, not_forall] at hnd
+  rcases hnd with ⟨r₀, x₁, x₂, hx₁, hx₂, hne⟩
+  refine ⟨r₀, ?_⟩
+  cases h₁ : φ r₀ x₁ <;> cases h₂ : φ r₀ x₂
+  · exact absurd (h₁.trans h₂.symm) hne
+  · exact ⟨(claimDist_prob_pos_iff P φ true r₀).mpr ⟨x₂, hx₂, h₂⟩,
+      (claimDist_prob_pos_iff P φ false r₀).mpr ⟨x₁, hx₁, h₁⟩⟩
+  · exact ⟨(claimDist_prob_pos_iff P φ true r₀).mpr ⟨x₁, hx₁, h₁⟩,
+      (claimDist_prob_pos_iff P φ false r₀).mpr ⟨x₂, hx₂, h₂⟩⟩
+  · exact absurd (h₁.trans h₂.symm) hne
+
 /-- **Undetermined claims force a uniform positive error floor:** if `φ` is not
     determined on the support of `P`, there exists a strictly positive constant
     `c > 0` depending only on `(P, φ)` (namely the Bayes error
@@ -171,17 +185,8 @@ theorem undetermined_forces_error_floor
   classical
   let Q := claimDist P φ
   refine ⟨∑ r : R, min (Q.prob (true, r)) (Q.prob (false, r)), ?_, ?_⟩
-  · simp only [DeterminedOnSupport, not_forall] at hnd
-    rcases hnd with ⟨r₀, x₁, x₂, hx₁, hx₂, hne⟩
-    have hboth : 0 < Q.prob (true, r₀) ∧ 0 < Q.prob (false, r₀) := by
-      cases h₁ : φ r₀ x₁ <;> cases h₂ : φ r₀ x₂
-      · exact absurd (h₁.trans h₂.symm) hne
-      · exact ⟨(claimDist_prob_pos_iff P φ true r₀).mpr ⟨x₂, hx₂, h₂⟩,
-          (claimDist_prob_pos_iff P φ false r₀).mpr ⟨x₁, hx₁, h₁⟩⟩
-      · exact ⟨(claimDist_prob_pos_iff P φ true r₀).mpr ⟨x₁, hx₁, h₁⟩,
-          (claimDist_prob_pos_iff P φ false r₀).mpr ⟨x₂, hx₂, h₂⟩⟩
-      · exact absurd (h₁.trans h₂.symm) hne
-    exact lt_of_lt_of_le (lt_min hboth.1 hboth.2)
+  · obtain ⟨r₀, ht, hf⟩ := exists_ambig_of_not_determinedOnSupport P φ hnd
+    exact lt_of_lt_of_le (lt_min ht hf)
       (Finset.single_le_sum (fun r _ => le_min (Q.nonneg (true, r)) (Q.nonneg (false, r)))
         (Finset.mem_univ r₀))
   · intro K
@@ -255,17 +260,8 @@ theorem selective_error_abstain_tradeoff
   classical
   let Q := claimDist P φ
   refine ⟨∑ r : R, min (Q.prob (true, r)) (Q.prob (false, r)), ?_, ?_⟩
-  · simp only [DeterminedOnSupport, not_forall] at hnd
-    rcases hnd with ⟨r₀, x₁, x₂, hx₁, hx₂, hne⟩
-    have hboth : 0 < Q.prob (true, r₀) ∧ 0 < Q.prob (false, r₀) := by
-      cases h₁ : φ r₀ x₁ <;> cases h₂ : φ r₀ x₂
-      · exact absurd (h₁.trans h₂.symm) hne
-      · exact ⟨(claimDist_prob_pos_iff P φ true r₀).mpr ⟨x₂, hx₂, h₂⟩,
-          (claimDist_prob_pos_iff P φ false r₀).mpr ⟨x₁, hx₁, h₁⟩⟩
-      · exact ⟨(claimDist_prob_pos_iff P φ true r₀).mpr ⟨x₁, hx₁, h₁⟩,
-          (claimDist_prob_pos_iff P φ false r₀).mpr ⟨x₂, hx₂, h₂⟩⟩
-      · exact absurd (h₁.trans h₂.symm) hne
-    exact lt_of_lt_of_le (lt_min hboth.1 hboth.2)
+  · obtain ⟨r₀, ht, hf⟩ := exists_ambig_of_not_determinedOnSupport P φ hnd
+    exact lt_of_lt_of_le (lt_min ht hf)
       (Finset.single_le_sum (fun r _ => le_min (Q.nonneg (true, r)) (Q.nonneg (false, r)))
         (Finset.mem_univ r₀))
   · intro K
@@ -306,16 +302,8 @@ theorem undetermined_zero_error_forces_abstain
   let Q := claimDist P φ
   let ambig (r : R) : Prop := 0 < Q.prob (true, r) ∧ 0 < Q.prob (false, r)
   refine ⟨∑ r : R, if ambig r then P.fst.prob r else 0, ?_, ?_⟩
-  · simp only [DeterminedOnSupport, not_forall] at hnd
-    rcases hnd with ⟨r₀, x₁, x₂, hx₁, hx₂, hne⟩
-    have hboth : ambig r₀ := by
-      cases h₁ : φ r₀ x₁ <;> cases h₂ : φ r₀ x₂
-      · exact absurd (h₁.trans h₂.symm) hne
-      · exact ⟨(claimDist_prob_pos_iff P φ true r₀).mpr ⟨x₂, hx₂, h₂⟩,
-          (claimDist_prob_pos_iff P φ false r₀).mpr ⟨x₁, hx₁, h₁⟩⟩
-      · exact ⟨(claimDist_prob_pos_iff P φ true r₀).mpr ⟨x₁, hx₁, h₁⟩,
-          (claimDist_prob_pos_iff P φ false r₀).mpr ⟨x₂, hx₂, h₂⟩⟩
-      · exact absurd (h₁.trans h₂.symm) hne
+  · obtain ⟨r₀, ht, hf⟩ := exists_ambig_of_not_determinedOnSupport P φ hnd
+    have hboth : ambig r₀ := ⟨ht, hf⟩
     have hr₀ : 0 < P.fst.prob r₀ := by
       rw [← claimDist_true_add_false P φ r₀]
       linarith [hboth.1, hboth.2]
