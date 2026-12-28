@@ -1,18 +1,18 @@
 import Grounding.GroundingBounds
 
 /-!
-# Grounding.Refinery — "Computation Is a Refinery, Not a Mine"
+# Grounding.Refinery — The Refinery Law: Bounded-Observer Gain Under a Hard Ceiling
 
 Formalizes both halves of the refinery law (connected to Xu et al., ICLR 2020,
 *A Theory of Usable Information Under Computational Constraints*):
 
-1. **Not a mine (`log_loss_refinery_ceiling`):** for any ungrounded computation
+1. **The ceiling (`log_loss_refinery_ceiling`):** for any ungrounded computation
    `X → Y → Z` and any downstream probabilistic predictor `q(x | z)` covering
    the support of `(X, Z)`, expected log-loss is bounded below by `H(X | Y)`.
    The ceiling benchmarks against the true marginal prior `H(X)`, matching
    Xu et al.'s $\mathcal{V}$-information when the predictive family
    $\mathcal{V}$ contains the marginal prior $P_X$.
-2. **Is a refinery (`refinery_gain_witness`):** a 4-state XOR witness over a
+2. **Refinement gain (`refinery_gain_witness`):** a 4-state XOR witness over a
    single unified representation space `Bool × Bool` with a single-coordinate
    observability restriction (`SingleCoord`) proves deterministic computation
    `Z = (xor Y.1 Y.2, Y.2)` strictly reduces log-loss for downstream
@@ -84,7 +84,7 @@ theorem expectedLogLoss_ge_H_cond (P : FinDist (α × γ)) (q : Kernel γ α)
     ring
   linarith
 
-/-- **The Refinery Ceiling ("Not a Mine"):** for any ungrounded system
+/-- **The Refinery Ceiling:** for any ungrounded system
     `X → Y → Z` and any downstream predictor `q(x | z)` covering the support of
     `(X, Z)`, expected log-loss is at least `H(X | Y)`, and usable log-score
     gain over the marginal prior `H(X)` never exceeds `I(X; Y)`. -/
