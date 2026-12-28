@@ -22,9 +22,13 @@ routing clue `E` before `Z`):
 * `ctr_capacity_ceiling`, `ctr_log_loss_floor`, `ctr_fano_floor` — non-uniform
   Compress-Then-Route ceilings governed by `max_i P_S(i) = e^{-H_∞(S)}`.
 * `rtc_achievability` — given `emb : α ↪ γ`, Route-Then-Compress achieves zero
-  residual entropy, zero log-loss, and zero Fano error for arbitrary breadth `|ι|`.
-* `bucket_routing_tightness` — exact equality `I(X_S; Z | S) = (|ε| / |ι|) * ln |γ|`
-  for intermediate `m`-bucket routing over `m * r` independent uniform targets.
+  `Z`-only residual entropy `H(X_S | Z) = 0`, zero expected log-loss, and zero
+  Fano error with a `Z`-only decoder `D : Kernel γ α`, for arbitrary breadth `|ι|`.
+* `bucket_routing_tightness` — exact equality
+  `I(X_S; Z | S) = min (ln |α|, (|ε| / |ι|) * ln |γ|)` for `m`-bucket routing
+  over `m * r` independent uniform targets through a `c`-slot bottleneck
+  `γ = Fin c → α` (`C = c * ln |α|`), achieving both the `2^b` ramp (`c ≤ r`)
+  and the exact saturation knee (`c ≥ r`).
 * `non_commutation_gap` — parametric uniform-independent witness proving strict
   separation `≥ (1 - 1 / |ι|) * ln |α| > 0` between Route-Then-Compress and
   every Compress-Then-Route encoder of matched bottleneck size `γ = α`.
@@ -744,19 +748,21 @@ private theorem routedTriple_det_prob
 /-- **Route-Then-Compress achievability:** when the active selector `S` is
     provided upstream of the bottleneck (`E = S`, lossless bulk `Y = X`) and
     `emb : α ↪ γ` (i.e. `|γ| ≥ |α|`, independent of breadth `|ι|`), there exist
-    an encoder `K : Kernel ((ι → α) × ι) γ` and decoder `D : Kernel (ι × γ) α`
-    achieving zero conditional entropy, zero expected log-loss, and zero Fano
-    error. -/
+    an encoder `K : Kernel ((ι → α) × ι) γ` and a purely `Z`-only decoder
+    `D : Kernel γ α` achieving zero conditional entropy `H(X_S | Z) = 0` (and
+    hence `H(X_S | S, Z) = 0`), full mutual information `I(X_S; Z | S) = H(X_S | S)`,
+    zero expected log-loss, and zero Fano error. -/
 theorem rtc_achievability
     (P_X : FinDist (ι → α)) (P_S : FinDist ι) (emb : α ↪ γ) :
     let P_XY : FinDist ((ι → α) × (ι → α)) := P_X.map (fun x => (x, x))
     let P_SE : FinDist (ι × ι) := P_S.map (fun s => (s, s))
-    ∃ (K : Kernel ((ι → α) × ι) γ) (D : Kernel (ι × γ) α),
-      H_cond (routedTriple P_XY P_SE K) = 0 ∧
+    ∃ (K : Kernel ((ι → α) × ι) γ) (D : Kernel γ α),
+      H_cond (routedTriple P_XY P_SE K).margXZ = 0 ∧
+        H_cond (routedTriple P_XY P_SE K) = 0 ∧
         I_cond (routedTriple P_XY P_SE K) = H_cond (routedTriple P_XY P_SE K).margXY ∧
-        CoversSupport (routedTriple P_XY P_SE K) D ∧
-        expectedLogLoss (routedTriple P_XY P_SE K) D = 0 ∧
-        Pe (D.extend (routedTriple P_XY P_SE K)).margXZ = 0 := by
+        CoversSupport (routedTriple P_XY P_SE K).margXZ D ∧
+        expectedLogLoss (routedTriple P_XY P_SE K).margXZ D = 0 ∧
+        Pe (D.extend (routedTriple P_XY P_SE K).margXZ).margXZ = 0 := by
   classical
   dsimp only
   obtain ⟨x₀⟩ := P_X.nonempty
@@ -764,7 +770,7 @@ theorem rtc_achievability
   let a₀ : α := x₀ s₀
   let K : Kernel ((ι → α) × ι) γ := Kernel.deterministic (fun (x, s) => emb (x s))
   let dec : γ → α := fun z => if h : ∃ a : α, emb a = z then h.choose else a₀
-  let D : Kernel (ι × γ) α := Kernel.deterministic (fun (_, z) => dec z)
+  let D : Kernel γ α := Kernel.deterministic dec
   have hdec : ∀ a : α, dec (emb a) = a := fun a => by
     have h : ∃ a' : α, emb a' = emb a := ⟨a, rfl⟩
     simp only [dec, dif_pos h]
@@ -780,6 +786,16 @@ theorem rtc_achievability
     refine Finset.sum_eq_zero fun x _ => ?_
     refine if_neg fun ⟨h1, h2⟩ => hne ?_
     rw [← h1, ← h2]
+  have hsuppXZ : ∀ a z, z ≠ emb a → Q.margXZ.prob (a, z) = 0 := fun a z hne =>
+    Finset.sum_eq_zero fun s _ => hsupp a s z hne
+  have hHXZ : H_cond Q.margXZ = 0 := by
+    rw [H_cond_eq_zero_iff]
+    intro z _
+    refine ⟨dec z, fun a hpa => ?_⟩
+    have hz : z = emb a := by
+      by_contra hne
+      exact hpa.ne' (hsuppXZ a z hne)
+    rw [hz, hdec a]
   have hH : H_cond Q = 0 := by
     rw [H_cond_eq_zero_iff]
     intro ⟨s, z⟩ _
@@ -790,33 +806,30 @@ theorem rtc_achievability
     rw [hz, hdec a]
   have hI : I_cond Q = H_cond Q.margXY := by
     rw [I_cond_eq_H_cond_sub_H_cond, hH, sub_zero]
-  have hcov : CoversSupport Q D := by
-    intro a ⟨s, z⟩ hD
-    refine hsupp a s z fun hz => ?_
+  have hcov : CoversSupport Q.margXZ D := by
+    intro a z hD
+    refine hsuppXZ a z fun hz => ?_
     simp only [D, Kernel.deterministic, hz, hdec a, ↓reduceIte] at hD
     norm_num at hD
-  have hloss : expectedLogLoss Q D = 0 := by
+  have hloss : expectedLogLoss Q.margXZ D = 0 := by
     unfold expectedLogLoss
     rw [neg_eq_zero]
-    refine Finset.sum_eq_zero fun a _ => ?_
-    rw [Fintype.sum_prod_type]
-    refine Finset.sum_eq_zero fun s _ => Finset.sum_eq_zero fun z _ => ?_
+    refine Finset.sum_eq_zero fun a _ => Finset.sum_eq_zero fun z _ => ?_
     by_cases hz : z = emb a
     · simp [D, Kernel.deterministic, hz, hdec a]
-    · simp [hsupp a s z hz]
-  have hPe : Pe (D.extend Q).margXZ = 0 := by
+    · simp [hsuppXZ a z hz]
+  have hPe : Pe (D.extend Q.margXZ).margXZ = 0 := by
     unfold Pe
     refine Finset.sum_eq_zero fun ⟨a, a'⟩ _ => ?_
     by_cases haa' : a ≠ a'
     · rw [if_pos haa']
-      change ∑ p : ι × γ, Q.prob (a, p) * D.trans p a' = 0
-      rw [Fintype.sum_prod_type]
-      refine Finset.sum_eq_zero fun s _ => Finset.sum_eq_zero fun z _ => ?_
+      change ∑ z : γ, Q.margXZ.prob (a, z) * D.trans z a' = 0
+      refine Finset.sum_eq_zero fun z _ => ?_
       by_cases hz : z = emb a
       · simp [D, Kernel.deterministic, hz, hdec a, haa']
-      · simp [hsupp a s z hz]
+      · simp [hsuppXZ a z hz]
     · exact if_neg haa'
-  exact ⟨K, D, hH, hI, hcov, hloss, hPe⟩
+  exact ⟨K, D, hHXZ, hH, hI, hcov, hloss, hPe⟩
 
 private theorem H_uniformOn_univ [Nonempty α] :
     H (FinDist.uniformOn (Finset.univ : Finset α) Finset.univ_nonempty) =
@@ -858,53 +871,53 @@ private theorem uniform_pi_coord [Nonempty α] (i : ι) :
   rw [hQa]
   simp [FinDist.uniformOn]
 
-private theorem uniform_pi_pair_ne [Nonempty α] {i₁ i₂ : ι} (hne : i₁ ≠ i₂) :
+private theorem uniform_pi_coord_indep_vec {σ : Type*} [Fintype σ] [DecidableEq σ] [Nonempty α]
+    (i₀ : ι) (idx : σ → ι) (hdisj : ∀ t : σ, idx t ≠ i₀) :
     (FinDist.uniformOn (Finset.univ : Finset (ι → α)) Finset.univ_nonempty).map
-        (fun f => (f i₁, f i₂)) =
-      (FinDist.uniformOn (Finset.univ : Finset α) Finset.univ_nonempty).prod
-        (FinDist.uniformOn (Finset.univ : Finset α) Finset.univ_nonempty) := by
+        (fun f => (f i₀, fun t : σ => f (idx t))) =
+      ((FinDist.uniformOn (Finset.univ : Finset (ι → α)) Finset.univ_nonempty).map
+        (fun f => (f i₀, fun t : σ => f (idx t)))).fst.prod
+      ((FinDist.uniformOn (Finset.univ : Finset (ι → α)) Finset.univ_nonempty).map
+        (fun f => (f i₀, fun t : σ => f (idx t)))).snd := by
   classical
-  let Q := (FinDist.uniformOn (Finset.univ : Finset (ι → α)) Finset.univ_nonempty).map
-    (fun f => (f i₁, f i₂))
-  have hconst : ∀ p q : α × α, Q.prob p = Q.prob q := by
-    rintro ⟨a₁, a₂⟩ ⟨b₁, b₂⟩
+  set Q := (FinDist.uniformOn (Finset.univ : Finset (ι → α)) Finset.univ_nonempty).map
+    (fun f => (f i₀, fun t : σ => f (idx t)))
+  have hswap : ∀ (a₁ a₂ : α) (v : σ → α), Q.prob (a₁, v) = Q.prob (a₂, v) := by
+    intro a₁ a₂ v
     let e : (ι → α) ≃ (ι → α) :=
-      Equiv.piCongrRight (fun k =>
-        if k = i₁ then Equiv.swap a₁ b₁
-        else if k = i₂ then Equiv.swap a₂ b₂
-        else Equiv.refl α)
+      Equiv.piCongrRight (fun k => if k = i₀ then Equiv.swap a₁ a₂ else Equiv.refl α)
     simp only [Q, FinDist.map, FinDist.uniformOn, Finset.mem_univ, ↓reduceIte, Prod.mk.injEq]
     refine Fintype.sum_equiv e _ _ fun f => ?_
-    have h1 : f i₁ = a₁ ↔ e f i₁ = b₁ := by
+    have h1 : f i₀ = a₁ ↔ e f i₀ = a₂ := by
       simp only [e, Equiv.piCongrRight_apply, Pi.map_apply, ↓reduceIte]
       constructor
       · intro h; rw [h, Equiv.swap_apply_left]
       · intro h
-        have := congrArg (Equiv.swap a₁ b₁) h
+        have := congrArg (Equiv.swap a₁ a₂) h
         simpa using this
-    have h2 : f i₂ = a₂ ↔ e f i₂ = b₂ := by
-      simp only [e, Equiv.piCongrRight_apply, Pi.map_apply, if_neg hne.symm, ↓reduceIte]
-      constructor
-      · intro h; rw [h, Equiv.swap_apply_left]
-      · intro h
-        have := congrArg (Equiv.swap a₂ b₂) h
-        simpa using this
-    by_cases hc : f i₁ = a₁ ∧ f i₂ = a₂
-    · rw [if_pos hc, if_pos ⟨h1.mp hc.1, h2.mp hc.2⟩]
-    · rw [if_neg hc, if_neg (fun h' => hc ⟨h1.mpr h'.1, h2.mpr h'.2⟩)]
-  ext ⟨a₁, a₂⟩
-  have hsum : (Fintype.card (α × α) : ℝ) * Q.prob (a₁, a₂) = 1 := by
-    calc
-      (Fintype.card (α × α) : ℝ) * Q.prob (a₁, a₂) = ∑ _p : α × α, Q.prob (a₁, a₂) := by
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-      _ = ∑ p : α × α, Q.prob p := Finset.sum_congr rfl fun p _ => hconst (a₁, a₂) p
-      _ = 1 := Q.sum_eq_one
-  have hQp : Q.prob (a₁, a₂) = ((Fintype.card α : ℝ) * (Fintype.card α : ℝ))⁻¹ := by
-    apply eq_inv_of_mul_eq_one_right
-    simpa [Fintype.card_prod] using hsum
-  change Q.prob (a₁, a₂) = _
-  rw [hQp, mul_inv]
-  simp [FinDist.prod, FinDist.uniformOn]
+    have h2 : (fun t : σ => e f (idx t)) = (fun t : σ => f (idx t)) := by
+      funext t
+      simp only [e, Equiv.piCongrRight_apply, Pi.map_apply, if_neg (hdisj t), Equiv.refl_apply]
+    rw [h2]
+    by_cases hc : f i₀ = a₁ ∧ (fun t : σ => f (idx t)) = v
+    · rw [if_pos hc, if_pos ⟨h1.mp hc.1, hc.2⟩]
+    · rw [if_neg hc, if_neg (fun h' => hc ⟨h1.mpr h'.1, h'.2⟩)]
+  have hcard_ne : (Fintype.card α : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_pos.ne'
+  have hrow : ∀ (a : α) (v : σ → α), Q.prob (a, v) = (Fintype.card α : ℝ)⁻¹ * Q.snd.prob v := by
+    intro a v
+    have hsum : (Fintype.card α : ℝ) * Q.prob (a, v) = Q.snd.prob v := by
+      calc
+        (Fintype.card α : ℝ) * Q.prob (a, v) = ∑ _a' : α, Q.prob (a, v) := by
+          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+        _ = ∑ a' : α, Q.prob (a', v) := Finset.sum_congr rfl fun a' _ => hswap a a' v
+        _ = Q.snd.prob v := rfl
+    rw [← hsum, inv_mul_cancel_left₀ hcard_ne]
+  ext ⟨a, v⟩
+  change Q.prob (a, v) = Q.fst.prob a * Q.snd.prob v
+  have hfst : Q.fst.prob a = (Fintype.card α : ℝ)⁻¹ := by
+    change ∑ v' : σ → α, Q.prob (a, v') = (Fintype.card α : ℝ)⁻¹
+    simp_rw [hrow a, ← Finset.mul_sum, Q.snd.sum_eq_one, mul_one]
+  rw [hrow a v, hfst]
 
 private theorem TC_uniform_pi [Nonempty α] :
     TC (FinDist.uniformOn (Finset.univ : Finset (ι → α)) Finset.univ_nonempty) = 0 := by
@@ -915,31 +928,37 @@ private theorem TC_uniform_pi [Nonempty α] :
   simp only [FinDist.uniformOn, Finset.mem_univ, ↓reduceIte,
     Finset.card_univ, Finset.prod_const, Fintype.card_fun, Nat.cast_pow, inv_pow]
 
-private theorem H_cond_diag_eq_zero (P : FinDist α) :
-    H_cond (P.map (fun a => (a, a))) = 0 := by
+private theorem H_cond_factor_eq_zero {τ : Type*} [Fintype τ]
+    (P : FinDist τ) (f : τ → α) (g : τ → γ) (h : γ → α) (hfg : ∀ t, h (g t) = f t) :
+    H_cond (P.map (fun t => (f t, g t))) = 0 := by
   classical
   rw [H_cond_eq_zero_iff]
   intro z _
-  refine ⟨z, fun a hpa => ?_⟩
+  refine ⟨h z, fun a hpa => ?_⟩
   by_contra hne
-  have h0 : (P.map (fun a => (a, a))).prob (a, z) = 0 := by
+  have h0 : (P.map (fun t => (f t, g t))).prob (a, z) = 0 := by
     simp only [FinDist.map, Prod.mk.injEq]
-    exact Finset.sum_eq_zero fun x _ => if_neg fun ⟨h1, h2⟩ => hne (h1.symm.trans h2)
+    exact Finset.sum_eq_zero fun t _ => if_neg fun ⟨h1, h2⟩ => hne (by rw [← h2, hfg, h1])
   exact hpa.ne' h0
 
 private theorem I_diag (P : FinDist α) :
     I (P.map (fun a => (a, a))) = H P := by
-  rw [I_eq_H_sub_H_cond, map_pair_fst, map_id, H_cond_diag_eq_zero, sub_zero]
+  rw [I_eq_H_sub_H_cond, map_pair_fst, map_id,
+    H_cond_factor_eq_zero P (fun a => a) (fun a => a) (fun a => a) (fun _ => rfl), sub_zero]
 
-/-- **Bucket-routing tightness (exact sharpness of the `(|ε| / |ι|) * ln |γ|`
-    multiplicative lever):** for `m * r` uniform independent `α`-valued targets
-    (`ι = Fin m × Fin r`), a router `E : Fin m` revealing only the bucket of `S`,
-    and bottleneck `γ = α`, there exists an encoder achieving exact equality
-    `I(X_S; Z | S) = (m / (m * r)) * ln |α| = (|ε| / |ι|) * ln |γ|`. -/
-theorem bucket_routing_tightness {m r : ℕ} (hm : 0 < m) (hr : 0 < r)
+/-- **Multi-slot bucket-routing tightness (exact sharpness of the `2^b` ramp and
+    saturation knee):** for `m * r` uniform independent `α`-valued targets
+    (`ι = Fin m × Fin r`, target entropy `h = ln |α|`), a router `E : Fin m`
+    revealing only the bucket of `S`, and a `c`-slot bottleneck `γ = Fin c → α`
+    (`C = ln |γ| = c * h`), there exists an encoder achieving exact equality
+    `I(X_S; Z | S) = min (ln |α|, (|ε| / |ι|) * ln |γ|)`—matching both the
+    multiplicative lever `(|ε| / |ι|) * C` for `c ≤ r` (`h ≤ C`, including
+    `c ≥ 4`) and exact lossless saturation `ln |α|` for `c ≥ r`. -/
+theorem bucket_routing_tightness {m r c : ℕ} (hm : 0 < m) (hr : 0 < r) (hc : 0 < c)
     [Nonempty α] :
     letI : NeZero m := ⟨hm.ne'⟩
     letI : NeZero r := ⟨hr.ne'⟩
+    letI : NeZero c := ⟨hc.ne'⟩
     let P_X : FinDist ((Fin m × Fin r) → α) :=
       FinDist.uniformOn Finset.univ Finset.univ_nonempty
     let P_XY : FinDist (((Fin m × Fin r) → α) × ((Fin m × Fin r) → α)) :=
@@ -948,16 +967,20 @@ theorem bucket_routing_tightness {m r : ℕ} (hm : 0 < m) (hr : 0 < r)
       FinDist.uniformOn Finset.univ Finset.univ_nonempty
     let P_SE : FinDist ((Fin m × Fin r) × Fin m) :=
       P_S.map (fun s => (s, s.1))
-    ∃ K : Kernel (((Fin m × Fin r) → α) × Fin m) α,
+    ∃ K : Kernel (((Fin m × Fin r) → α) × Fin m) (Fin c → α),
       TC P_X = 0 ∧
         pGuess P_SE =
           (Fintype.card (Fin m) : ℝ) / (Fintype.card (Fin m × Fin r) : ℝ) ∧
+        Real.log (Fintype.card (Fin c → α) : ℝ) =
+          (c : ℝ) * Real.log (Fintype.card α : ℝ) ∧
         I_cond (routedTriple P_XY P_SE K) =
-          ((Fintype.card (Fin m) : ℝ) / (Fintype.card (Fin m × Fin r) : ℝ)) *
-            Real.log (Fintype.card α : ℝ) := by
+          min (Real.log (Fintype.card α : ℝ))
+            (((Fintype.card (Fin m) : ℝ) / (Fintype.card (Fin m × Fin r) : ℝ)) *
+              Real.log (Fintype.card (Fin c → α) : ℝ)) := by
   classical
   letI : NeZero m := ⟨hm.ne'⟩
   letI : NeZero r := ⟨hr.ne'⟩
+  letI : NeZero c := ⟨hc.ne'⟩
   dsimp only
   set P_X : FinDist ((Fin m × Fin r) → α) :=
     FinDist.uniformOn Finset.univ Finset.univ_nonempty
@@ -968,9 +991,14 @@ theorem bucket_routing_tightness {m r : ℕ} (hm : 0 < m) (hr : 0 < r)
   set P_SE : FinDist ((Fin m × Fin r) × Fin m) :=
     P_S.map (fun s => (s, s.1))
   let j₀ : Fin r := ⟨0, hr⟩
-  let K : Kernel (((Fin m × Fin r) → α) × Fin m) α :=
-    Kernel.deterministic (fun (x, b) => x (b, j₀))
-  refine ⟨K, TC_uniform_pi, ?_, ?_⟩
+  let enc : (((Fin m × Fin r) → α) × Fin m) → (Fin c → α) :=
+    fun (x, b) t => if h : t.1 < r then x (b, ⟨t.1, h⟩) else x (b, j₀)
+  let K : Kernel (((Fin m × Fin r) → α) × Fin m) (Fin c → α) :=
+    Kernel.deterministic enc
+  have hlog_card : Real.log (Fintype.card (Fin c → α) : ℝ) =
+      (c : ℝ) * Real.log (Fintype.card α : ℝ) := by
+    rw [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Real.log_pow]
+  refine ⟨K, TC_uniform_pi, ?_, hlog_card, ?_⟩
   · have hSE : ∀ (s : Fin m × Fin r) (e : Fin m),
         P_SE.prob (s, e) = if s.1 = e then (Fintype.card (Fin m × Fin r) : ℝ)⁻¹ else 0 := by
       intro s e
@@ -999,42 +1027,87 @@ theorem bucket_routing_tightness {m r : ℕ} (hm : 0 < m) (hr : 0 < r)
     · exact Finset.sum_congr rfl fun e _ => hsup e
     · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, div_eq_mul_inv]
   · have hmix := I_cond_mixture (routedTriple P_XY P_SE K) P_S
-      (fun s => P_X.map (fun x => (x s, x (s.1, j₀))))
-      (routedTriple_det_prob P_X P_S Prod.fst (fun (x, b) => x (b, j₀)))
+      (fun s => P_X.map (fun x => (x s, enc (x, s.1))))
+      (routedTriple_det_prob P_X P_S Prod.fst enc)
     rw [hmix, Fintype.sum_prod_type]
     have hterm : ∀ (b : Fin m) (j : Fin r),
-        I (P_X.map (fun x => (x (b, j), x (b, j₀)))) =
-          if j = j₀ then Real.log (Fintype.card α : ℝ) else 0 := by
+        I (P_X.map (fun x => (x (b, j), enc (x, b)))) =
+          if j.1 < c then Real.log (Fintype.card α : ℝ) else 0 := by
       intro b j
-      by_cases hj : j = j₀
-      · subst hj
-        rw [if_pos rfl]
-        have hcomp : P_X.map (fun x => (x (b, j₀), x (b, j₀))) =
-            (P_X.map (fun x => x (b, j₀))).map (fun a => (a, a)) := by
-          rw [map_comp]; rfl
-        rw [hcomp, I_diag, uniform_pi_coord, H_uniformOn_univ]
+      by_cases hj : j.1 < c
+      · rw [if_pos hj]
+        have hproj : ∀ x : (Fin m × Fin r) → α,
+            (enc (x, b)) ⟨j.1, hj⟩ = x (b, j) := fun x => by
+          simp only [enc, j.isLt, ↓reduceDIte]
+        rw [I_eq_H_sub_H_cond, map_pair_fst,
+          H_cond_factor_eq_zero P_X (fun x => x (b, j)) (fun x => enc (x, b))
+            (fun v => v ⟨j.1, hj⟩) hproj, sub_zero, uniform_pi_coord, H_uniformOn_univ]
       · rw [if_neg hj]
-        have hne : (b, j) ≠ (b, j₀) := fun h => hj (Prod.mk.inj h).2
-        let U := FinDist.uniformOn (Finset.univ : Finset α) Finset.univ_nonempty
-        have hprod : P_X.map (fun x => (x (b, j), x (b, j₀))) = U.prod U :=
-          uniform_pi_pair_ne hne
-        rw [I_eq_zero_iff_eq_prod, hprod]
-        have hfst : (U.prod U).fst = U := by
-          ext a; simp [FinDist.fst, FinDist.prod, ← Finset.mul_sum, U.sum_eq_one]
-        have hsnd : (U.prod U).snd = U := by
-          ext a; simp [FinDist.snd, FinDist.prod, ← Finset.sum_mul, U.sum_eq_one]
-        rw [hfst, hsnd]
+        have hcr : c < r := lt_of_le_of_lt (not_lt.mp hj) j.isLt
+        let idx : Fin c → Fin m × Fin r := fun t => (b, ⟨t.1, lt_trans t.isLt hcr⟩)
+        have henc : ∀ x : (Fin m × Fin r) → α,
+            enc (x, b) = (fun t : Fin c => x (idx t)) := fun x => by
+          funext t
+          simp only [enc, idx, lt_trans t.isLt hcr, ↓reduceDIte]
+        have hdisj : ∀ t : Fin c, idx t ≠ (b, j) := by
+          intro t h
+          have hval : t.1 = j.1 := congrArg Fin.val (Prod.mk.inj h).2
+          exact hj (hval ▸ t.isLt)
+        simp_rw [henc]
+        rw [I_eq_zero_iff_eq_prod]
+        exact uniform_pi_coord_indep_vec (b, j) idx hdisj
     simp_rw [hterm]
-    trans ∑ _b : Fin m,
-        (Fintype.card (Fin m × Fin r) : ℝ)⁻¹ * Real.log (Fintype.card α : ℝ)
-    · refine Finset.sum_congr rfl fun b _ => ?_
-      simp only [P_S, FinDist.uniformOn, Finset.mem_univ, ↓reduceIte, Finset.card_univ]
-      trans ∑ j : Fin r, if j = j₀ then
-          (Fintype.card (Fin m × Fin r) : ℝ)⁻¹ * Real.log (Fintype.card α : ℝ) else 0
+    have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+    have hr_ne : (r : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hr.ne'
+    have hlog_nn : 0 ≤ Real.log (Fintype.card α : ℝ) :=
+      Real.log_nonneg (by exact_mod_cast Fintype.card_pos (α := α))
+    have hcard_filter :
+        ((Finset.univ : Finset (Fin r)).filter (fun j : Fin r => j.1 < c)).card = min c r := by
+      rw [← Fintype.card_fin (min c r), ← Finset.card_univ]
+      symm
+      refine Finset.card_bij (fun (t : Fin (min c r)) _ =>
+          (⟨t.1, lt_of_lt_of_le t.isLt (Nat.min_le_right c r)⟩ : Fin r)) ?_ ?_ ?_
+      · intro t _
+        simp [lt_of_lt_of_le t.isLt (Nat.min_le_left c r)]
+      · intro t₁ _ t₂ _ h
+        exact Fin.ext (congrArg (Fin.val : Fin r → ℕ) h)
+      · intro j hj
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
+        exact ⟨⟨j.1, lt_min hj j.isLt⟩, Finset.mem_univ _, Fin.ext rfl⟩
+    have hinner : ∀ b : Fin m,
+        (∑ j : Fin r, P_S.prob (b, j) *
+            (if j.1 < c then Real.log (Fintype.card α : ℝ) else 0)) =
+          ((min c r : ℕ) : ℝ) *
+            (((m : ℝ) * (r : ℝ))⁻¹ * Real.log (Fintype.card α : ℝ)) := by
+      intro b
+      simp only [P_S, FinDist.uniformOn, Finset.mem_univ, ↓reduceIte, Finset.card_univ,
+        Fintype.card_prod, Fintype.card_fin, Nat.cast_mul]
+      trans ∑ j : Fin r, if j.1 < c then
+          (((m : ℝ) * (r : ℝ))⁻¹ * Real.log (Fintype.card α : ℝ)) else 0
       · refine Finset.sum_congr rfl fun j _ => ?_
         split_ifs <;> simp
-      · simp
-    · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← mul_assoc, div_eq_mul_inv]
+      · rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const,
+          hcard_filter, nsmul_eq_mul]
+    simp_rw [hinner, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    rw [hlog_card, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, Nat.cast_mul]
+    have hrhs_eq :
+        ((m : ℝ) / ((m : ℝ) * (r : ℝ))) * ((c : ℝ) * Real.log (Fintype.card α : ℝ)) =
+          ((c : ℝ) / (r : ℝ)) * Real.log (Fintype.card α : ℝ) := by
+      field_simp [hm_ne, hr_ne]
+    have hlhs_eq :
+        (m : ℝ) * (((min c r : ℕ) : ℝ) * (((m : ℝ) * (r : ℝ))⁻¹ *
+            Real.log (Fintype.card α : ℝ))) =
+          (((min c r : ℕ) : ℝ) / (r : ℝ)) * Real.log (Fintype.card α : ℝ) := by
+      field_simp [hm_ne, hr_ne]
+    rw [hlhs_eq, hrhs_eq]
+    by_cases hcr : c ≤ r
+    · rw [Nat.min_eq_left hcr, eq_comm, min_eq_right]
+      have hle : (c : ℝ) / (r : ℝ) ≤ 1 := (div_le_one (by positivity)).mpr (by exact_mod_cast hcr)
+      nlinarith
+    · have hrc : r ≤ c := le_of_not_ge hcr
+      rw [Nat.min_eq_right hrc, div_self hr_ne, one_mul, eq_comm, min_eq_left]
+      have hge : 1 ≤ (c : ℝ) / (r : ℝ) := (one_le_div (by positivity)).mpr (by exact_mod_cast hrc)
+      nlinarith
 
 /-- **Exact non-commutation gap (parametric uniform witness):** for `k = |ι| ≥ 2`
     independent uniform targets over `α` (`|α| ≥ 2`), uniform `S`, and matched
@@ -1058,7 +1131,7 @@ theorem non_commutation_gap [Nonempty ι] [Nonempty α]
   set P_S : FinDist ι := FinDist.uniformOn Finset.univ Finset.univ_nonempty
   set P_XY : FinDist ((ι → α) × (ι → α)) := P_X.map (fun x => (x, x))
   set P_SE : FinDist (ι × ι) := P_S.map (fun s => (s, s))
-  obtain ⟨K_rtc, _, _, hI_rtc, _, _, _⟩ :=
+  obtain ⟨K_rtc, _, _, _, hI_rtc, _, _, _⟩ :=
     rtc_achievability P_X P_S (Function.Embedding.refl α)
   have hpos : 0 < (1 - 1 / (Fintype.card ι : ℝ)) * Real.log (Fintype.card α : ℝ) := by
     have hk' : (2 : ℝ) ≤ (Fintype.card ι : ℝ) := by exact_mod_cast hk
