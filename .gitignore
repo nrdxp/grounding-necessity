@@ -7,7 +7,7 @@
 /.ledger/
 /.scratch/
 
-# Generated figure and Quarto intermediate outputs (root PDF is tracked)
+# Generated figure, Quarto, and LaTeX intermediate outputs (root PDFs are tracked)
 /docs/figs/*.aux
 /docs/figs/*.log
 /docs/figs/*.pdf
@@ -15,3 +15,9 @@
 /docs/paper.pdf
 /docs/paper.html
 /docs/paper_files/
+/docs/routing-compression.aux
+/docs/routing-compression.bbl
+/docs/routing-compression.blg
+/docs/routing-compression.log
+/docs/routing-compression.out
+/docs/routing-compression.pdf
