@@ -65,7 +65,7 @@ elab "#complementarity_trust_escape_scan" : command => do
       | .axiomInfo _ => offenders := offenders.push (n, "axiom")
       | .opaqueInfo _ => offenders := offenders.push (n, "opaque/partial")
       | .defnInfo d =>
-        if d.safety matches .unsafe then offenders := offenders.push (n, "unsafe")
+        if !(d.safety matches .safe) then offenders := offenders.push (n, "unsafe/partial")
       | .inductInfo i =>
         if i.isUnsafe then offenders := offenders.push (n, "unsafe inductive")
       | _ => pure ()
