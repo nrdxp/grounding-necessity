@@ -49,7 +49,7 @@ $$I(X_S; Z \mid S) \le \min\!\Big(C,\; P_{\mathrm{guess}}(S \mid E)\,\big(C + \m
 | Conservation Law | Paper & Library | What $E$ Carries | Return on $b = \log_2 |\mathcal{E}|$ Bits |
 | :--- | :--- | :--- | :--- |
 | **Additive Empirical Tollbooth** | *Grounding Necessity* (`Grounding/`) | Empirical signal about $X$ | At most $+b$ additive bits ($+b \ln 2$ nats) |
-| **Multiplicative Routing Lever** | *Routing Compression* (`Complementarity/`) | Routing clue about $S$ ($(X, Y) \perp (S, E)$) | Up to $\times 2^b$ of query-blind CTR ceiling (saturating at $C$) |
+| **Multiplicative Routing Lever** | *Routing Compression* (`Complementarity/`) | Routing clue about $S$ ($(X, Y) \perp (S, E)$) | Linear in $|\mathcal{E}| = 2^b$ (up to $\times 2^b$ of CTR ceiling, saturating at $\min(H(X_S \mid S), C)$) |
 
 This repository is the probabilistic, quantitative companion to [factoring-trust](https://github.com/Cyphrme/factoring-trust) (Tim DeHerrera & Zach Collier), whose determination face ($\mathsf{D}$) corresponds on finite, full-support spaces and `Bool`-valued claims to the zero-error limit $H(\varphi(R, X) \mid R) = 0$ (`Bridge.lean`).
 
