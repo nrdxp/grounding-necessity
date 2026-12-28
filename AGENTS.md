@@ -74,7 +74,7 @@ independent so each artifact keeps a minimal trusted base and sharp scope.
 - `Audit.lean` — `#print axioms` (`A1`–`A39`), `#grounding_axiom_scan`, and
   `#grounding_trust_escape_scan`.
 
-### Paper 2 (`Complementarity/` + `AuditComplementarity.lean` — 32 headline theorems, 191 declarations)
+### Paper 2 (`Complementarity/` + `AuditComplementarity.lean` — 32 headline theorems, 197 declarations)
 - `Complementarity/TotalCorrelation.lean` — `prodMarginals`, `TC`, `TC_cond`,
   `sum_I_eq`, `capacity_conservation`, `sum_H_cond_ge`, `exists_I_le_avg`,
   `exists_H_cond_pos_and_fano` (`B1`–`B13`).
