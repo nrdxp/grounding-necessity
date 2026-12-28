@@ -76,7 +76,7 @@ Under a finite-capacity bottleneck, selecting what matters and compressing what 
 \[
   I(X_S; Z \mid S) \;\le\; \min\!\big(C,\; \Pguess(S \mid E)\,(C + \TC(X))\big),
 \]
-where $\TC(X) = \sum_i H(X_i) - H(X)$ is Watanabe's total correlation and $\Pguess(S \mid E) := \sum_{e \in \mathcal{E}} \max_{i \in \mathcal{I}} P_{S,E}(i, e) \le |\mathcal{E}| \max_{i \in \mathcal{I}} P_S(i)$. In contrast to the \emph{Additive Empirical Tollbooth} of \citet{deherrera2026grounding}, where $b$ bits ($b \ln 2$ nats) of empirical signal add at most $+b$ bits of information, $b = \log_2 |\mathcal{E}|$ pre-bottleneck routing bits act as a \emph{Multiplicative Routing Lever}, raising the query-blind Compress-Then-Route ceiling by up to a factor of $2^b$ (saturating at $C$), with exact achievability for uniform $S$ and $\TC(X) = 0$. Alongside this bottleneck ceiling, we prove two complementary finite results for uncompressed bulk: an Orlitsky--Roche one-shot floor showing that zero-error recovery of $X_S$ from $(Y, E)$ alone (with $S$ withheld from the decoder) on pairwise distinguishable targets forces $H(E) \ge H(S)$ even when $Y = X$, and a self-tagged $N$-slot clutter witness separating constant Shannon information from growing fixed-slot log-loss. All 32 headline theorems (191 audited declarations) are machine-checked in Lean~4 with zero custom axioms. We keep the formal bounds (Sections~2--4) strictly separated from architectural scope boundaries and four falsifiable empirical predictions across sequence models, context engineering, and human--model workflows (Sections~5--6).
+where $\TC(X) = \sum_i H(X_i) - H(X)$ is Watanabe's total correlation and $\Pguess(S \mid E) := \sum_{e \in \mathcal{E}} \max_{i \in \mathcal{I}} P_{S,E}(i, e) \le |\mathcal{E}| \max_{i \in \mathcal{I}} P_S(i)$. In contrast to the \emph{Additive Empirical Tollbooth} of \citet{deherrera2026grounding}, where $b$ bits ($b \ln 2$ nats) of empirical signal add at most $+b$ bits of information, $b = \log_2 |\mathcal{E}|$ pre-bottleneck routing bits act as a \emph{Multiplicative Routing Lever}, raising the query-blind Compress-Then-Route ceiling by up to a factor of $2^b$ (saturating at $C$), with exact achievability on uniform independent targets of entropy $C$ under lossless bulk $Y = X$. Alongside this bottleneck ceiling, we prove two complementary finite results for uncompressed bulk: an Orlitsky--Roche one-shot floor showing that zero-error recovery of $X_S$ from $(Y, E)$ alone (with $S$ withheld from the decoder and $E$ blind to $(X, Y)$) on pairwise distinguishable targets forces $H(E) \ge H(S)$ even when $Y = X$, and a self-tagged $N$-slot clutter witness separating constant Shannon information from growing fixed-slot log-loss. All 32 headline theorems (191 audited declarations) are machine-checked in Lean~4 with zero custom axioms. We keep the formal bounds (Sections~2--4) strictly separated from architectural scope boundaries and four falsifiable empirical predictions across sequence models, context engineering, and human--model workflows (Sections~5--6).
 \end{abstract}
 
 % ============================================================
@@ -93,12 +93,12 @@ Finite-capacity information processing obeys the exact discrete counterpart of t
   \underbrace{(Y, S) \xrightarrow{\;\text{select \& compress}\;} Z \xrightarrow{\;\text{decode}\;} \hat{X}_S}_{\text{Route-Then-Compress (RTC)}}.
   \label{eq:pipelines}
 \end{equation}
-Because finite-capacity compression is lossy whenever $H(X) > C$, selection and compression do not commute, and the asymmetry is one-way. Under \textbf{Compress-Then-Route} (CTR) with $(X, Y) \perp S$, the query-blind bottleneck $Z$ must hedge across every candidate coordinate in $X$; when the $k$ targets are mutually independent and $S$ is uniform, the bottleneck delivers at most $C / k$ nats \emph{on average} across queries. Under \textbf{Route-Then-Compress} (RTC) with lossless bulk ($Y = X$) and $k \ge 1$, the encoder projects directly onto $X_S$ through any injection $\phi : \mathcal{A} \hookrightarrow \mathcal{Z}$ whenever $|\mathcal{Z}| \ge |\mathcal{A}|$, achieving zero error for any $k$. Between those two poles lies a continuous lever: supplying a pre-bottleneck \textbf{routing clue} $E \in \mathcal{E}$ with $|\mathcal{E}| = 2^b$ states under $(X, Y) \perp (S, E)$---carrying literally \emph{zero} empirical information about $X$---raises the CTR ceiling by up to a factor of $2^b$, saturating at $C$, with exact tightness on uniform $S$ and independent targets (Figure~\ref{fig:routing}).
+Because finite-capacity compression is lossy whenever $H(X) > C$, selection and compression do not commute, and the asymmetry is one-way. Under \textbf{Compress-Then-Route} (CTR) with $(X, Y) \perp S$, the query-blind bottleneck $Z$ must hedge across every candidate coordinate in $X$; when the $k$ targets are mutually independent and $S$ is uniform, the bottleneck delivers at most $C / k$ nats \emph{on average} across queries. Under \textbf{Route-Then-Compress} (RTC) with lossless bulk ($Y = X$) and $k \ge 1$, the encoder projects directly onto $X_S$ through any injection $\phi : \mathcal{A} \hookrightarrow \mathcal{Z}$ whenever $|\mathcal{Z}| \ge |\mathcal{A}|$, achieving zero error for any $k$. Between those two poles lies a continuous lever: supplying a pre-bottleneck \textbf{routing clue} $E \in \mathcal{E}$ with $|\mathcal{E}| = 2^b$ states under $(X, Y) \perp (S, E)$---carrying literally \emph{zero} empirical information about $X$---raises the CTR ceiling by up to a factor of $2^b$, saturating at $C$, with exact tightness on uniform independent targets of entropy $C$ under lossless bulk $Y = X$ (Figure~\ref{fig:routing}).
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figs/fig-routing.pdf}
-  \caption{Asymmetric non-commutation of selection and compression across a finite bottleneck $Z \in \mathcal{Z}$ ($C = \ln |\mathcal{Z}|$ nats). \textbf{(a)}~Query-blind Compress-Then-Route (CTR, $(X,Y) \perp S$) dilutes capacity across targets by $\max_i P_S(i)$ ($1/k$ on average under uniform $S$), mitigated only by input redundancy $\TC(X)$ (\thmtag{B19}). \textbf{(b)}~Partial pre-routing passes a clue $E \in \mathcal{E}$ ($|\mathcal{E}| = 2^b$) generated via any channel $P(E \mid S)$ before $Z$ under $(X,Y) \perp (S,E)$ (zero empirical bits about $X$), raising the CTR ceiling via $\Pguess(S \mid E)$ by up to $2^b\times$ (\thmtag{B20}, \thmtag{B24}). \textbf{(c)}~Route-Then-Compress (RTC, $E = S$, lossless bulk $Y = X$) encodes $X_S$ directly through an injection $\phi : \mathcal{A} \hookrightarrow \mathcal{Z}$, letting the decoder recover $X_S$ from $Z$ alone with zero error for any $k \ge 1$ whenever $|\mathcal{Z}| \ge |\mathcal{A}|$ (\thmtag{B23}, \thmtag{B25}).}
+  \caption{Asymmetric non-commutation of selection and compression across a finite bottleneck $Z \in \mathcal{Z}$ ($C = \ln |\mathcal{Z}|$ nats). \textbf{(a)}~Query-blind Compress-Then-Route (CTR, $(X,Y) \perp S$) dilutes capacity across targets by $\max_i P_S(i)$ ($1/k$ on average under uniform $S$), mitigated only by input redundancy $\TC(X)$ (\thmtag{B19}). \textbf{(b)}~Partial pre-routing passes a clue $E \in \mathcal{E}$ ($|\mathcal{E}| = 2^b$) generated via any channel $P(E \mid S)$ before $Z$ under $(X,Y) \perp (S,E)$ (zero empirical bits about $X$), raising the CTR ceiling via $\Pguess(S \mid E)$ by up to $2^b\times$ (\thmtag{B20}, \thmtag{B24}). \textbf{(c)}~Route-Then-Compress (RTC, $E = S$, lossless bulk $Y = X$) encodes $X_S$ directly through an injection $\phi : \mathcal{A} \hookrightarrow \mathcal{Z}$ with a decoder constructed as a function of $Z$ alone, achieving zero error for any $k \ge 1$ whenever $|\mathcal{Z}| \ge |\mathcal{A}|$ (\thmtag{B23}; parametric gap over CTR in \thmtag{B25}).}
   \label{fig:routing}
 \end{figure}
 
@@ -113,7 +113,7 @@ Following \citet{deherrera2026grounding}, we refer to a parameterized statistica
   \item \textbf{Human--AI complementarity asymmetry.} Across 106 experimental studies, \citet{vaccaro2024} find that human--AI combinations underperform the best individual alone on average ($g = -0.23$), with net losses on closed \emph{decision} tasks and net gains on \emph{creation} tasks. Explaining why adding a human partner helps in some task structures while hurting in others requires separating what a narrow human signal can unlock from when post-hoc overrides add noise.
 \end{enumerate}
 
-These three findings do not share one single mechanism, and conflating them invites false claims about uncompressed self-attention. Instead, they partition cleanly across two formal regimes established in this paper: \emph{finite-capacity bottlenecks} (Sections~2--3), where query-blind compression dilutes independent targets and pre-bottleneck routing acts as an exponential lever (Puzzles~2 and bottlenecked settings of Puzzle~3); and \emph{uncompressed bulk under blind selection or fixed read budgets} (Section~4), where raw Shannon presence ($H(X \mid Y) = 0$) still fails without situated selection or routed slot access (illuminating Puzzle~1 and frozen-weight decoding in Puzzle~3).
+These three findings do not share one single mechanism, and conflating them invites false claims about uncompressed self-attention. Instead, they partition cleanly across two formal regimes established in this paper: \emph{finite-capacity bottlenecks} (Sections~\ref{sec:tc}--\ref{sec:routing}), where query-blind compression dilutes independent targets and pre-bottleneck routing acts as an exponential lever (Puzzles~2 and bottlenecked settings of Puzzle~3); and \emph{uncompressed bulk under blind selection or fixed read budgets} (Section~\ref{sec:beyond}), where lossless presence of the active target ($H(X_S \mid Y) = 0$) still fails without situated selection or routed slot access (illuminating Puzzle~1 and frozen-weight decoding in Puzzle~3).
 
 \subsection{From Additive Tollbooth to Multiplicative Routing Lever}
 \label{sec:duality}
@@ -128,7 +128,7 @@ In practice, however, a few dozen well-chosen words from a domain specialist---c
 The formal bounds identify two distinct mechanisms depending on \emph{where} the prompt arrives relative to the compression bottleneck:
 \begin{itemize}[leftmargin=1.5em]
   \item \textbf{Before an inference-time bottleneck (Multiplicative Routing Lever).} When bulk inputs (a large repository, long conversation history, or streaming cache $Y$) must pass through an inference-time bottleneck $Z \in \mathcal{Z}$---such as context compaction, KV-cache eviction, a fixed-state SSM, or bi-encoder retrieval---a narrow pre-bottleneck clue $E$ with $(X, Y) \perp (S, E)$ carries zero empirical bits about $X$ yet raises the CTR capacity ceiling on $X_S$ by up to $2^b\times$ (saturating at $C$).
-  \item \textbf{After pretraining compression (Blind-Selector Resolution).} Relative to frozen pretraining weights $W$ compressed from $Y_{\mathrm{train}}$, an inference-time prompt arrives \emph{after} compression and cannot retroactively route pretraining. Instead, on shared structure already retained inside $W$ via $\TC(X)$, the prompt supplies the missing selector $S$ at decoding: as Section~4 proves, zero-error recovery of $X_S$ without seeing $S$ on pairwise distinguishable coordinates forces $H(E) \ge H(S)$ even when $Y = X$ is completely lossless.
+  \item \textbf{After pretraining compression (Blind-Selector Resolution).} Relative to frozen pretraining weights $W$ compressed from $Y_{\mathrm{train}}$, an inference-time prompt arrives \emph{after} compression and cannot retroactively route pretraining. Instead, when distinct task readouts $X_i = g_i(U)$ derive from shared latent structure retained inside $W$ via $\TC(X)$ (so targets remain pairwise distinguishable even at low joint entropy $H(X) \le H(U)$), the prompt supplies the missing selector $S$ at decoding: as Section~\ref{sec:beyond} proves, zero-error recovery of $X_S$ without seeing $S$ on pairwise distinguishable coordinates forces $H(E) \ge H(S)$ even when $Y = X$ is completely lossless.
 \end{itemize}
 
 Table~\ref{tab:duality} contrasts the Additive Empirical Tollbooth of \citet{deherrera2026grounding} against the Multiplicative Routing Lever formalized here.
@@ -146,7 +146,7 @@ Table~\ref{tab:duality} contrasts the Additive Empirical Tollbooth of \citet{deh
     \addlinespace[3pt]
     Core inequality & $I(X; \hat{Z}) - I(X; Y) \le I(X; E \mid Y) \le b \ln 2$ & $I(X_S; Z \mid S) \le \min\big(C,\; {\Pguess(S \mid E)}(C + \TC(X))\big)$ \\
     \addlinespace[3pt]
-    Return on $b$ bits & At most $+b$ bits ($+b \ln 2$ nats) & Up to $\times 2^b$ of CTR ceiling (saturating at $C$; exact on uniform $S$, $\TC(X)=0$) \\
+    Return on $b$ bits & At most $+b$ bits ($+b \ln 2$ nats) & Up to $\times 2^b$ of CTR ceiling (saturating at $C$; exact on uniform independent targets of entropy $C$, $Y = X$) \\
     \addlinespace[3pt]
     Where $E$ must act & Anywhere upstream of output $\hat{Z}$ & Strictly \emph{before} finite bottleneck $Z$ \\
     \addlinespace[3pt]
@@ -161,13 +161,13 @@ Table~\ref{tab:duality} contrasts the Additive Empirical Tollbooth of \citet{deh
 While classical finite identities such as Watanabe's total correlation decomposition \citep{watanabe1960} and Fano's inequality are well known individually, combining multi-target conservation, partial pre-routing, blind-selector floors, and bounded-access witnesses in one framework introduces subtle hypothesis traps---especially around support coverage, non-uniform selectors, and independence conditions. To guarantee mechanical hypothesis hygiene across every claim, we formalize the entire finite theory in the Lean~4 proof assistant \citep{demoura2021lean4}, building an independent \texttt{Complementarity} library directly atop the frozen \texttt{Grounding} base of \citet{deherrera2026grounding} with a dedicated audit gate (\texttt{AuditComplementarity.lean}):
 
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Total-correlation capacity conservation (Section~2, \thmtag{B1}--\thmtag{B13}).} Exact finite Watanabe decomposition $\sum_i I(X_i; Z) = I(X; Z) + \TC(X) - \TC(X \mid Z)$, isolating $\TC(X)$ as the sole term allowing one bottleneck to serve many targets simultaneously, together with independence-free residual uncertainty and positive-error floors.
-  \item \textbf{Non-commutation and the Multiplicative Routing Lever (Section~3, \thmtag{B14}--\thmtag{B26}).} Exact characterization of query-blindness independence, the one-shot $\Pguess(S \mid E)$ conservation ceiling, matching CTR log-loss and Fano floors, RTC zero-error achievability, exact $2^b$ bucket-routing tightness, parametric uniform separation, and the shared-latent zero-breadth-penalty witness.
-  \item \textbf{Uncompressed-bulk blind-selector floor and access-bounded clutter witness (Section~4, \thmtag{B27}--\thmtag{B32}).} An Orlitsky--Roche one-shot floor forcing $H(E) \ge H(S)$ for zero-error recovery of $X_S$ alone on distinguishable targets even when $Y = X$, a quantitative collision-entropy floor on $H(X_S \mid Y)$, and a self-tagged $N$-slot clutter witness contrasting constant Shannon information against growing fixed-slot log-loss and single-slot routed recovery.
+  \item \textbf{Total-correlation capacity conservation (Section~\ref{sec:tc}, \thmtag{B1}--\thmtag{B13}).} Exact finite Watanabe decomposition $\sum_i I(X_i; Z) = I(X; Z) + \TC(X) - \TC(X \mid Z)$, isolating $\TC(X)$ as the sole term allowing one bottleneck to serve many targets simultaneously, together with independence-free residual uncertainty and positive-error floors.
+  \item \textbf{Non-commutation and the Multiplicative Routing Lever (Section~\ref{sec:routing}, \thmtag{B14}--\thmtag{B26}).} Exact characterization of query-blindness independence, the one-shot $\Pguess(S \mid E)$ conservation ceiling, matching CTR log-loss and Fano floors, RTC zero-error achievability, exact $2^b$ bucket-routing tightness, parametric uniform separation, and the shared-latent zero-breadth-penalty witness.
+  \item \textbf{Uncompressed-bulk blind-selector floor and access-bounded clutter witness (Section~\ref{sec:beyond}, \thmtag{B27}--\thmtag{B32}).} An Orlitsky--Roche one-shot floor forcing $H(E) \ge H(S)$ for zero-error recovery of $X_S$ alone on distinguishable targets even when $Y = X$, a quantitative collision-entropy floor on $H(X_S \mid Y)$, and a self-tagged $N$-slot clutter witness contrasting constant Shannon information against growing fixed-slot log-loss and single-slot routed recovery.
   \item \textbf{Architectural boundaries and four falsifiable predictions (Sections~5--6).} An explicit boundary separating bottlenecked model classes (frozen weights, SSMs, compacted KV caches, bi-encoder retrieval) from uncompressed $O(N)$ lookup, positioning against classical and 2024--2026 theory, and four testable experimental predictions.
 \end{itemize}
 
-All \textbf{32 headline theorems} across \textbf{191 audited declarations} in \texttt{Complementarity} compile cleanly under Lean~4 (\texttt{v4.29.1}) with \texttt{warningAsError = true}, zero \texttt{sorry}, zero trust escapes (\texttt{axiom}, \texttt{opaque}, \texttt{partial}, \texttt{unsafe}, \texttt{@[extern]}, \texttt{@[implemented\_by]}), and depend solely on Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Every theorem in Sections~2--4 carries a bracketed tag \thmtag{B1}--\thmtag{B32}; Appendix~A provides the complete notation translation and 1-to-1 declaration map to Lean~4. Source code and audit scripts are available at \url{https://github.com/nrdxp/grounding-necessity}.
+All \textbf{32 headline theorems} across \textbf{191 audited declarations} in \texttt{Complementarity} compile cleanly under Lean~4 (\texttt{v4.29.1}) with \texttt{warningAsError = true}, zero \texttt{sorry}, zero trust escapes (\texttt{axiom}, \texttt{opaque}, \texttt{partial}, \texttt{unsafe}, \texttt{@[extern]}, \texttt{@[implemented\_by]}), and depend solely on Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Every theorem in Sections~2--4 carries a bracketed tag \thmtag{B1}--\thmtag{B32} matching the sequential audit order in \texttt{AuditComplementarity.lean}; Appendix~A provides the complete notation translation and 1-to-1 declaration map to Lean~4. Source code and audit scripts are available at \url{https://github.com/nrdxp/grounding-necessity}.
 
 \begin{layerbox}{Two Separate Layers in This Paper}
   \textbf{Formal layer (Sections~2--4 and Appendix~A):} Machine-checked finite information theory over finite sets and $\mathbb{R}$. Every inequality states its exact probabilistic hypotheses and links via \thmtag{B1}--\thmtag{B32} to its checked Lean~4 proof.\\
@@ -184,7 +184,7 @@ Before comparing selection orders, we pin down what a single finite bottleneck c
 \subsection{Finite Probabilistic Setup and Conventions}
 \label{sec:setup}
 
-All alphabets---the target index set $\mathcal{I}$ (with $k = |\mathcal{I}|$), per-target answer alphabet $\mathcal{A}$, bulk input alphabet $\mathcal{Y}$, bottleneck alphabet $\mathcal{Z}$, and routing-clue alphabet $\mathcal{E}$---are finite sets. We write $\Delta(\mathcal{A})$ for the set of probability distributions on $\mathcal{A}$, and $K : \mathcal{Y} \to \Delta(\mathcal{Z})$ for a stochastic kernel assigning a distribution $K(\cdot \mid y)$ to each $y \in \mathcal{Y}$. For a distribution $P \in \Delta(\mathcal{A})$, its support is $\supp(P) := \{a \in \mathcal{A} : P(a) > 0\}$. A distribution $P$ is \textbf{absolutely continuous} with respect to $Q$ (written $P \ll Q$) if $Q(a) = 0 \implies P(a) = 0$ for all $a$. For a joint law $P$ on $\mathcal{A} \times \mathcal{Z}$, we write $P_X$ and $P_Z$ for its marginals, $P_X \otimes P_Z$ for their product, and $P_{X \mid Z = z}$ for the conditional law on each $z \in \supp(P_Z)$.
+All alphabets---the target index set $\mathcal{I}$ (with $k = |\mathcal{I}|$), per-target answer alphabet $\mathcal{A}$, bulk input alphabet $\mathcal{Y}$, bottleneck alphabet $\mathcal{Z}$, and routing-clue alphabet $\mathcal{E}$---are finite sets. We write $\Delta(\mathcal{A})$ for the set of probability distributions on $\mathcal{A}$, and $K : \mathcal{Y} \to \Delta(\mathcal{Z})$ for a stochastic kernel assigning a distribution $K(\cdot \mid y)$ to each $y \in \mathcal{Y}$. For a distribution $P \in \Delta(\mathcal{A})$, its support is $\supp(P) := \{a \in \mathcal{A} : P(a) > 0\}$. A distribution $P$ is \textbf{absolutely continuous} with respect to $Q$ (written $P \ll Q$) if $Q(a) = 0 \implies P(a) = 0$ for all $a$. For a joint law $P$ on $\mathcal{A} \times \mathcal{Z}$, we write $P_X$ and $P_Z$ for its marginals, $P_X \otimes P_Z$ for their product, and $P_{X \mid Z = z}$ for the conditional law on each $z \in \supp(P_Z)$. Two random variables are \textbf{independent} (written $U \perp V$) when $P_{U,V} = P_U \otimes P_V$, and \textbf{conditionally independent given $S$} (written $U \perp V \mid S$) when $P_{U,V \mid S=s} = P_{U \mid S=s} \otimes P_{V \mid S=s}$ for every $s \in \supp(P_S)$. A triple $(U, V, W)$ forms a \textbf{Markov chain} ($U - V - W$) if it satisfies the division-free factorization $P(u, v, w)\,P_V(v) = P_{U,V}(u, v)\,P_{V,W}(v, w)$ for all $(u, v, w)$ (matching \citealt{deherrera2026grounding}).
 
 All information quantities are measured in natural logarithms (\textbf{nats}, $\ln$), with $0 \ln 0 := 0$:
 \begin{gather*}
@@ -290,7 +290,216 @@ Averaging Eqs.~\eqref{eq:cap-conservation} and \eqref{eq:sum-h-cond} across coor
 
 \begin{remark}[What Escapes the Breadth Ceiling]
   \label{rem:tc-escape}
-  Theorem~\ref{thm:capacity-conservation} does \emph{not} claim that finite-capacity models fail to generalize across many tasks. Whenever $k$ targets are determined by a shared rule or low-dimensional latent variable $U \in \mathcal{A}$, their joint entropy $H(X) = H(U)$ stays constant while $\TC(X) = (k - 1)H(U)$ grows linearly in $k$. In that regime, Eq.~\eqref{eq:cap-conservation} permits $\sum_i I(X_i; Z) = k H(U)$ at bottleneck entropy $H(Z) = H(U)$ inside a fixed alphabet $|\mathcal{Z}| = |\mathcal{A}|$ (capacity $C = \ln |\mathcal{A}|$, independent of $k$; formalized explicitly in Section~3, \thmtag{B26}). The conservation bound bites where targets carry \emph{independent specifics}---project conventions, user-local intent, arbitrary database bindings, or idiosyncratic edge cases---whose joint entropy exceeds $\ln |\mathcal{Z}|$. Because a fixed bottleneck cannot store all independent specifics at once, performance turns on whether selection happens before or after compression.
+  Theorem~\ref{thm:capacity-conservation} does \emph{not} claim that finite-capacity models fail to generalize across many tasks. Whenever $k$ targets are determined by a shared rule or low-dimensional latent variable $U \in \mathcal{A}$, their joint entropy $H(X) = H(U)$ stays constant while $\TC(X) = (k - 1)H(U)$ grows linearly in $k$. In that regime, Eq.~\eqref{eq:cap-conservation} permits $\sum_i I(X_i; Z) = k H(U)$ at bottleneck entropy $H(Z) = H(U)$ inside a fixed alphabet $|\mathcal{Z}| = |\mathcal{A}|$ (capacity $C = \ln |\mathcal{A}|$, independent of $k$; formalized explicitly in Section~\ref{sec:routing}, \thmtag{B26}). The conservation bound bites where targets carry \emph{independent specifics}---project conventions, user-local intent, arbitrary database bindings, or idiosyncratic edge cases---whose joint entropy exceeds $\ln |\mathcal{Z}|$. Because a fixed bottleneck cannot store all independent specifics at once, performance turns on whether selection happens before or after compression.
+\end{remark}
+
+% ============================================================
+\section{Non-Commutation and the Multiplicative Routing Lever}
+\label{sec:routing}
+% ============================================================
+
+Section~\ref{sec:tc} bounded how much total signal a single bottleneck $Z \in \mathcal{Z}$ can hold across all $k$ coordinates simultaneously. We now introduce an active-target selector $S \in \mathcal{I}$ and compare compressing before selection (CTR), routing partially before compression via a clue $E \in \mathcal{E}$, and selecting before compression (RTC).
+
+\subsection{What Query-Blindness Actually Requires}
+\label{sec:blindness}
+
+Saying that an encoder never sees the query $S$ is not enough by itself to keep the bottleneck $Z$ independent of $S$. If the input corpus $Y$ (or target bank $X$) already reveals which task $S$ will be requested---for instance, in modular language models where a domain-trained autoencoder's reconstruction error distinguishes Python code from Wikipedia prose as an intrinsic domain fingerprint \citep{tang2025routing}---then a query-blind encoder $Z = f(Y)$ can infer $S$ from $Y$ alone. The exact independence condition needed for Compress-Then-Route combines two separate hypotheses: encoder blindness (a Markov chain) and an exogenous selector.
+
+\begin{lemma}[Exact Factorization of Query-Blind Independence; \thmtag{B14}]
+  \label{lem:indep-markov}
+  For every finite joint distribution on a triple $(U, V, W)$,
+  \[
+    U \perp (V, W) \;\iff\; U \perp V \;\land\; \big(U - V - W \text{ is Markov}\big).
+  \]
+\end{lemma}
+
+Applied to $(U, V, W) = (S, X, Z)$ or $(S, (X, Y), Z)$, Lemma~\ref{lem:indep-markov} separates two regimes cleanly:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Input-determined routing ($S \not\perp Y$):} when $Y$ announces its own task or domain, encoder blindness alone does not force $S \perp (X, Z)$, and an autoencoder's reconstruction residuals on $Y$ can route without an external channel \citep{tang2025routing}.
+  \item \textbf{Exogenous routing ($(X, Y) \perp S$):} when the same bulk $Y$ can be queried for an exogenous goal $S$, any query-blind encoder $K(z \mid y)$ satisfies $S - (X, Y) - Z$ and therefore $S \perp (X, Z)$---placing the pipeline strictly inside the CTR ceiling below.
+\end{itemize}
+
+\subsection{The Query-Blind Compress-Then-Route Ceiling}
+\label{sec:ctr}
+
+Under Compress-Then-Route, the joint law on $(X, Z) \in \mathcal{A}^{\mathcal{I}} \times \mathcal{Z}$ is independent of the active selector $S \in \mathcal{I}$ (inducing the triple $(X_S, S, Z)$ with $P(a, s, z) = P_S(s)\,\Pr(X_s = a, Z = z)$ for $a \in \mathcal{A}$). The decoder observes both $Z$ and the full selector $S$ \emph{after} the bottleneck. Even for arbitrary non-uniform query priors $P_S$, recoverable target information, expected log-loss, and classification error are all governed by the peak query probability $\max_{i \in \mathcal{I}} P_S(i)$.
+
+\begin{theorem}[Non-Uniform CTR Ceiling, Log-Loss Floor, and Fano Error Floor; \thmtag{B18}, \thmtag{B19}, \thmtag{B21}, \thmtag{B22}]
+  \label{thm:ctr}
+  Let $(X, Z) \in \mathcal{A}^{\mathcal{I}} \times \mathcal{Z}$ be independent of $S \in \mathcal{I}$, and let $M \in \mathbb{R}$ satisfy $P_S(i) \le M$ for every $i \in \mathcal{I}$ (for uniform $S$ over $k \ge 1$ targets, $M = 1/k$). Then:
+  \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+    \item \textnormal{\textbf{Exact weighted-sum identity}} \thmtag{B18}:
+    \[
+      I(X_S; Z \mid S) \;=\; \sum_{i \in \mathcal{I}} P_S(i)\, I(X_i; Z).
+    \]
+    \item \textnormal{\textbf{Capacity ceiling}} \thmtag{B19}:
+    \begin{equation}
+      I(X_S; Z \mid S) \;\le\; M\,\big(I(X; Z) + \TC(X)\big) \;\le\; M\,\big(\ln |\mathcal{Z}| + \TC(X)\big).
+      \label{eq:ctr-ceiling}
+    \end{equation}
+    \item \textnormal{\textbf{Expected log-loss floor}} \thmtag{B21}: Every predictive kernel $q : \mathcal{I} \times \mathcal{Z} \to \Delta(\mathcal{A})$ covering the support of $(X_S, (S, Z))$ satisfies
+    \[
+      \mathbb{E}\!\left[-\ln q(X_S \mid S, Z)\right] \;\ge\; H(X_S \mid S) - M\,\big(\ln |\mathcal{Z}| + \TC(X)\big).
+    \]
+    \item \textnormal{\textbf{Fano error floor}} \thmtag{B22}: Whenever $M\,(\ln |\mathcal{Z}| + \TC(X)) < H(X_S \mid S)$, every decoder $D : \mathcal{I} \times \mathcal{Z} \to \Delta(\mathcal{A})$ suffers strictly positive classification error $\Pe > 0$.
+  \end{enumerate}
+\end{theorem}
+
+The proof of Eq.~\eqref{eq:ctr-ceiling} is immediate from Theorem~\ref{thm:capacity-conservation}: bounding each $P_S(i)$ by $M$ pulls $M$ outside $\sum_i I(X_i; Z) \le \ln |\mathcal{Z}| + \TC(X)$. On $k$ independent targets ($\TC(X) = 0$) with equal per-target entropy $h = H(X_i)$ and uniform $S$ ($M = 1/k$), any query-blind bottleneck of capacity $C = \ln |\mathcal{Z}| < k h$ leaves expected log-loss at least $h - C / k > 0$ and forces $\Pe > 0$ for every downstream decoder.
+
+\subsection{Partial Pre-Routing: The Multiplicative Routing Lever}
+\label{sec:lever}
+
+Now allow a narrow routing clue $E \in \mathcal{E}$ to arrive \emph{before} the bottleneck $Z$. Specifically, let bulk $(X, Y) \in \mathcal{A}^{\mathcal{I}} \times \mathcal{Y}$ and task-and-clue $(S, E) \in \mathcal{I} \times \mathcal{E}$ be independent:
+\[
+  (X, Y) \perp (S, E).
+\]
+Under this hypothesis, $E$ carries literally zero empirical information about the target bank $X$ ($I(X; E) = 0$ and $I(X_S; E \mid Y, S) = 0$). A stochastic encoder $K : \mathcal{Y} \times \mathcal{E} \to \Delta(\mathcal{Z})$ produces $Z \sim K(\cdot \mid Y, E)$ without seeing $S$, after which the decoder sees $(S, Z)$. How strongly does $E$ lift the CTR ceiling? The exact governing quantity is the Bayes-optimal probability of guessing the active query $S$ from $E$ alone.
+
+\begin{definition}[Conditional Guessing Probability]
+  \label{def:pguess}
+  For $k = |\mathcal{I}| \ge 1$ and any joint law $P_{S,E} \in \Delta(\mathcal{I} \times \mathcal{E})$, define
+  \[
+    \Pguess(S \mid E) \;:=\; \sum_{e \in \mathcal{E}} \max_{i \in \mathcal{I}} P_{S,E}(i, e) \;=\; \sum_{e \in \supp(P_E)} P_E(e) \max_{i \in \mathcal{I}} P_{S \mid E = e}(i).
+  \]
+\end{definition}
+
+\begin{lemma}[Elementary Bounds on Guessing Probability; \thmtag{B15}--\thmtag{B17}]
+  \label{lem:pguess-bounds}
+  For every $k = |\mathcal{I}| \ge 1$ and $P_{S,E} \in \Delta(\mathcal{I} \times \mathcal{E})$:
+  \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+    \item $0 \le \Pguess(S \mid E) \le 1$ \thmtag{B15}--\thmtag{B16}.
+    \item If $P_S(i) \le M$ for every $i \in \mathcal{I}$, then $\Pguess(S \mid E) \le |\mathcal{E}|\, M$ \thmtag{B17}.
+  \end{enumerate}
+\end{lemma}
+
+\begin{theorem}[Master Conservation Law — The Multiplicative Routing Lever; \thmtag{B20}]
+  \label{thm:master-lever}
+  Let $k = |\mathcal{I}| \ge 1$, let $(X, Y) \in \mathcal{A}^{\mathcal{I}} \times \mathcal{Y}$ and $(S, E) \in \mathcal{I} \times \mathcal{E}$ satisfy $(X, Y) \perp (S, E)$, and let $Z \in \mathcal{Z}$ be generated from $(Y, E)$ by any stochastic encoder $K : \mathcal{Y} \times \mathcal{E} \to \Delta(\mathcal{Z})$ (inducing the Markov chain $(X, S) - (Y, E) - Z$). Then
+  \begin{equation}
+    I(X_S; Z \mid S) \;\le\; \min\!\Big(\ln |\mathcal{Z}|,\; \Pguess(S \mid E)\,\big(\ln |\mathcal{Z}| + \TC(X)\big)\Big).
+    \label{eq:master-lever}
+  \end{equation}
+\end{theorem}
+
+\paragraph{Proof idea.}
+The first bound $I(X_S; Z \mid S) \le H(Z) \le \ln |\mathcal{Z}|$ follows from bottleneck capacity alone. For the second bound, $(X, Y) \perp (S, E)$ implies $X_S \perp E \mid S$, so conditioning further on $E$ cannot reduce mutual information: $I(X_S; Z \mid S) \le I(X_S; Z \mid S, E) = \sum_{e \in \supp(P_E)} P_E(e)\, I(X_S; Z \mid S, E = e)$. On each realization $E = e$, $(X, Y) \perp (S, E)$ guarantees both conditional CTR independence $S \perp (X, Z) \mid E = e$ (under the fixed encoder kernel $K(\cdot \mid Y, e)$) and marginal invariance $P_{X \mid E = e} = P_X$ (hence $\TC(X \mid E = e) = \TC(X)$). Applying Theorem~\ref{thm:ctr} (\thmtag{B19}) on each slice $e$ with $M_e = \max_i P_{S \mid E = e}(i)$ and summing over $e$ yields $\big(\sum_e P_E(e) M_e\big)(\ln |\mathcal{Z}| + \TC(X)) = \Pguess(S \mid E)(\ln |\mathcal{Z}| + \TC(X))$.
+
+\paragraph{Why $E$ acts as a multiplicative lever.}
+Combining Eq.~\eqref{eq:master-lever} with Lemma~\ref{lem:pguess-bounds} (\thmtag{B17}) for a $b$-bit routing clue ($|\mathcal{E}| = 2^b$) and $P_S(i) \le M$ gives
+\begin{equation}
+  I(X_S; Z \mid S) \;\le\; \min\!\Big(C,\; 2^b\, M\,\big(C + \TC(X)\big)\Big), \qquad C = \ln |\mathcal{Z}|.
+  \label{eq:2b-lever}
+\end{equation}
+On uniform $S$ ($M = 1/k$) and independent targets ($\TC(X) = 0$) of per-target entropy $h = H(X_i)$, incorporating the trivial ceiling $I(X_S; Z \mid S) \le H(X_S \mid S) = h$ yields $I(X_S; Z \mid S) \le \min(h,\, C,\, 2^b C / k)$. Each additional bit of pre-bottleneck routing doubles the recoverable-signal ceiling up to a sharp saturation knee: when $C / k \le h \le C$, full target entropy $h$ is reached at $b^* = \lceil \log_2(k h / C) \rceil$ (beyond which target entropy $h$, not query uncertainty, limits recovery); when $h \ge C$, the ceiling saturates at bottleneck capacity $C$ at $b^* = \lceil \log_2 k \rceil$. In contrast to the Additive Empirical Tollbooth of Eq.~\eqref{eq:tollbooth}, where $b$ empirical bits add at most $+b \ln 2$ nats, $b$ routing bits add zero empirical bits about $X$ yet multiply usable bottleneck capacity by up to $2^b$ by shrinking the set of candidate targets competing for $Z$. When $P_S$ is highly skewed so $\max_i P_S(i)$ is already close to $1$, $\Pguess(S \mid E) \le 1$ caps the available factor tightly: multiplicative leverage requires prior query uncertainty for $E$ to bisect.
+
+\subsection{Exact Tightness, Exponential Separation, and Shared-Structure Escape}
+\label{sec:witnesses}
+
+Is Eq.~\eqref{eq:master-lever} merely a loose upper bound, or can encoders actually realize the full $2^b$ lever? Four constructive witnesses close the picture: exact zero-error achievability at full pre-routing ($E = S$), exact equality at every intermediate bucket granularity, a strict parametric separation between RTC and every CTR encoder, and an explicit shared-latent witness showing where breadth dilution vanishes.
+
+\begin{proposition}[Achievability, Exact Tightness, and Separation Witnesses; \thmtag{B23}--\thmtag{B26}]
+  \label{prop:witnesses}
+  The following constructive results hold over finite alphabets under independent target bank and selector ($X \perp S$):
+  \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+    \item \textnormal{\textbf{Route-Then-Compress achievability}} \thmtag{B23}: For any $P_X \in \Delta(\mathcal{A}^{\mathcal{I}})$, any $P_S \in \Delta(\mathcal{I})$ (hence $k = |\mathcal{I}| \ge 1$) with $X \perp S$, lossless bulk $Y = X$, full pre-routing $E = S$, and any injection $\phi : \mathcal{A} \hookrightarrow \mathcal{Z}$ (i.e., $|\mathcal{Z}| \ge |\mathcal{A}|$, independent of $k$), there exist an encoder $K : \mathcal{A}^{\mathcal{I}} \times \mathcal{I} \to \Delta(\mathcal{Z})$ and a decoder $D : \mathcal{I} \times \mathcal{Z} \to \Delta(\mathcal{A})$ (constructed as a function of $Z$ alone) achieving $H(X_S \mid S, Z) = 0$, $I(X_S; Z \mid S) = H(X_S \mid S)$, pairwise support coverage, $\mathbb{E}[-\ln D(X_S \mid S, Z)] = 0$, and $\Pe = 0$.
+    \item \textnormal{\textbf{Exact $2^b$ bucket-routing tightness}} \thmtag{B24}: Partition $k = m r$ targets into $m \ge 1$ buckets of size $r \ge 1$ ($\mathcal{I} = \{1,\dots,m\} \times \{1,\dots,r\}$), with $|\mathcal{A}| \ge 1$, uniform independent $X$ on $\mathcal{A}^{\mathcal{I}}$ ($\TC(X) = 0$), lossless bulk $Y = X$, uniform $S$ on $\mathcal{I}$ independent of $X$, clue $E \in \{1,\dots,m\}$ revealing only the bucket of $S$, and bottleneck $\mathcal{Z} = \mathcal{A}$. Then $\Pguess(S \mid E) = m / (m r) = |\mathcal{E}| / k$, and there exists an encoder $K$ achieving exact equality in Eq.~\eqref{eq:master-lever}:
+    \[
+      I(X_S; Z \mid S) \;=\; \frac{|\mathcal{E}|}{k}\,\ln |\mathcal{Z}| \;=\; \frac{m}{m r}\,\ln |\mathcal{A}|.
+    \]
+    \item \textnormal{\textbf{Parametric non-commutation gap}} \thmtag{B25}: For $k = |\mathcal{I}| \ge 2$, $|\mathcal{A}| \ge 2$, uniform independent $X$ on $\mathcal{A}^{\mathcal{I}}$, uniform $S$ on $\mathcal{I}$, lossless bulk $Y = X$, and matched bottleneck $\mathcal{Z} = \mathcal{A}$, there exists an RTC encoder $K_{\mathrm{RTC}}$ (under $X \perp S$) that exceeds \emph{every} CTR joint law $(X, Z)$ with uniform marginal $X$ and $(X, Z) \perp S$ by at least
+    \[
+      I_{\mathrm{RTC}}(X_S; Z \mid S) - I_{\mathrm{CTR}}(X_S; Z \mid S) \;\ge\; \left(1 - \frac{1}{k}\right)\ln |\mathcal{A}| \;>\; 0.
+    \]
+    \item \textnormal{\textbf{Shared-latent escape witness}} \thmtag{B26}: For every $P_U \in \Delta(\mathcal{A})$ and $P_S \in \Delta(\mathcal{I})$ (hence $k = |\mathcal{I}| \ge 1$) with $U \perp S$, when every target equals the shared latent variable ($X_i = U$ for all $i \in \mathcal{I}$), the CTR bottleneck $Z = U \in \mathcal{A}$ (fixed size $|\mathcal{Z}| = |\mathcal{A}|$, independent of $k$) satisfies $\TC(X) = (k - 1)H(U)$, $H(X_S \mid S, Z) = 0$, and $I(X_S; Z \mid S) = H(U)$.
+  \end{enumerate}
+\end{proposition}
+
+Part~2 confirms that the multiplicative factor $|\mathcal{E}| = 2^b$ in Eq.~\eqref{eq:2b-lever} is tight: storing one representative target per bucket recovers exact equality at every power-of-two clue granularity $m = 2^b$. Combined with Part~1, Part~3 connects directly to two-way interactive source coding \citep{kaspi1985} and one-way random-access code lower bounds \citep{nayak1999,ambainis2002}: sending $S$ upstream and $X_S$ downstream in RTC spends $\ln k + \ln |\mathcal{A}|$ nats of total communication for zero error, whereas lossless one-way compression of $k$ independent targets requires $k \ln |\mathcal{A}|$ nats (and bounded-error one-way random-access codes suffer the same linear-in-$k$ scaling). Conversely, Part~4 enforces scope honesty: whenever cross-task correlation saturates $\TC(X) = (k - 1)H(U)$, query-blind compression incurs zero breadth penalty.
+
+% ============================================================
+\section{Beyond Bottlenecks: Uncompressed Bulk and Access-Bounded Clutter}
+\label{sec:beyond}
+% ============================================================
+
+Section~\ref{sec:routing} assumed a finite compression bottleneck $Z \in \mathcal{Z}$ between bulk $Y$ and decoder $D$. What happens when there is \emph{no} capacity bottleneck at all ($Y = X$ stored losslessly)? Two distinct barriers remain: if the decoder never sees $S$ and the clue $E$ is blind to $(X, Y)$, recovering $X_S$ alone still imposes a full $H(S)$ bandwidth floor on $E$ (Section~\ref{sec:blind-floor}); and even when $Y$ explicitly tags the active target slot so $H(V_S \mid Y) = 0$, a reader constrained to a fixed slot budget still degrades linearly with distractor count unless routed by $E$ (Section~\ref{sec:clutter}).
+
+\subsection{The Blind-Selector Floor Under Uncompressed Bulk}
+\label{sec:blind-floor}
+
+Suppose a system holds the entire fact bank losslessly ($Y = X$), so $H(X_i \mid Y) = 0$ for every individual coordinate $i \in \mathcal{I}$. Unlike Section~\ref{sec:routing}---where the decoder observed $S$ directly---suppose now that the system must output the active answer $X_S$ from $(Y, E)$ alone, where $S$ is withheld from the decoder and $E$ is blind to the fact bank ($(X, Y) \perp (S, E)$; otherwise $E$ could simply transmit $X_S$ directly in $\ln |\mathcal{A}|$ nats). We call this a \textbf{blind selector}, modeling a query to a learned transducer whose weights or context already contain all candidate facts while the user does not know the stored answer in advance. Even if the answer alphabet is binary ($|\mathcal{A}| = 2$), capping \citet{deherrera2026grounding}'s empirical information gain $I(X_S; E \mid Y) \le \ln 2$ at a single bit, zero-error recovery of $X_S$ alone still forces $E$ to carry the full selector entropy $H(S)$---a finite one-shot zero-error converse in the functional-coding lineage of \citet{orlitsky2001} for $f(X, S) = X_S$.
+
+\begin{definition}[Pairwise Coordinate Distinguishability]
+  \label{def:distinguishable}
+  A target bank $P_X \in \Delta(\mathcal{A}^{\mathcal{I}})$ and selector $P_S \in \Delta(\mathcal{I})$ are \textbf{coordinate-distinguishable} if for every pair of distinct indices $i, j \in \supp(P_S)$ ($i \neq j$), there exists $x \in \supp(P_X)$ such that $x_i \neq x_j$.
+\end{definition}
+
+Coordinate distinguishability holds automatically whenever $P_X$ has full support and $|\mathcal{A}| \ge 2$, and is strictly necessary: if two supported targets are identical everywhere, no clue is needed to distinguish them.
+
+\begin{theorem}[One-Shot Blind-Selector Floor for $X_S$ Alone; \thmtag{B27}--\thmtag{B28}]
+  \label{thm:blind-selector}
+  Let $(X, Y) \in \mathcal{A}^{\mathcal{I}} \times \mathcal{Y}$ and $(S, E) \in \mathcal{I} \times \mathcal{E}$ satisfy $(X, Y) \perp (S, E)$ and pairwise coordinate distinguishability, and consider recovering $X_S$ from $(Y, E)$ alone (with $S$ withheld from the decoder).
+  \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+    \item \textnormal{\textbf{Zero-error bandwidth floor}} \thmtag{B27}: If $H(X_S \mid Y, E) = 0$, then $H(S \mid E) = 0$, and consequently
+    \begin{equation}
+      H(S) \;\le\; H(E) \qquad \text{and} \qquad H(S) \;\le\; \ln |\mathcal{E}|.
+      \label{eq:blind-floor}
+    \end{equation}
+    \item \textnormal{\textbf{Insufficient selector bandwidth forces loss and error}} \thmtag{B28}: Whenever $H(E) < H(S)$ (in particular whenever $\ln |\mathcal{E}| < H(S)$), residual uncertainty is strictly positive ($H(X_S \mid Y, E) > 0$), forcing strictly positive expected log-loss $\mathbb{E}[-\ln q(X_S \mid Y, E)] > 0$ for every support-covering predictor $q : \mathcal{Y} \times \mathcal{E} \to \Delta(\mathcal{A})$ and strictly positive classification error $\Pe > 0$ for every decoder $D : \mathcal{Y} \times \mathcal{E} \to \Delta(\mathcal{A})$.
+  \end{enumerate}
+\end{theorem}
+
+The gap between $I(X_S; E \mid Y)$ and $H(E)$ is striking: when $X_S$ is a single bit chosen uniformly from $k = 10^6$ distinguishable facts, $E$ delivers at most $\ln 2$ nats ($1$ bit) of conditional mutual information about $X_S$ given $Y$, yet zero-error recovery forces $H(E) \ge \ln(10^6) \approx 13.8$ nats ($\approx 20$ bits). Removing $E$ altogether yields a quantitative lower bound on $H(X_S \mid Y)$ governed by the selector's collision probability $c_2 := \sum_{i \in \mathcal{I}} P_S(i)^2 = e^{-H_2(S)}$.
+
+\begin{theorem}[Collision-Entropy Floor for the Active Target Alone; \thmtag{B29}]
+  \label{thm:collision-floor}
+  Suppose $|\mathcal{A}| \ge 1$, $(X, Y) \perp S$, and the marginal $P_X$ is uniform on $\mathcal{A}^{\mathcal{I}}$. Letting $c_2 := \sum_{i \in \mathcal{I}} P_S(i)^2$,
+  \begin{equation}
+    H(X_S \mid Y) \;\ge\; -\ln\!\left(c_2 + \frac{1 - c_2}{|\mathcal{A}|}\right).
+    \label{eq:collision-floor}
+  \end{equation}
+\end{theorem}
+
+Equation~\eqref{eq:collision-floor} is strictly positive whenever $|\mathcal{A}| \ge 2$ and $S$ is non-degenerate ($c_2 < 1$), vanishes cleanly when $S$ is deterministic ($c_2 = 1$), and approaches the full answer entropy $\ln |\mathcal{A}|$ as selector spread grows ($c_2 \to 0$; for uniform $S$, $c_2 = 1/k$). Even infinite lossless memory cannot answer an unspecified active target.
+
+\subsection{Access-Bounded Clutter Dilution and Narrow-Selector Restoration}
+\label{sec:clutter}
+
+Now push one step further: suppose the context $Y$ is uncompressed \emph{and} explicitly tags the target slot, so even an unrouted observer has $H(V_S \mid Y) = 0$ and the narrow pointer $E = S$ supplies zero Shannon information ($I(V_S; E \mid Y) = 0$). Why can adding irrelevant context still degrade a bounded observer, and how can a zero-Shannon-bit routing hint restore zero loss?
+
+Following predictive $\mathcal{V}$-information \citep{xu2020,ethayarajh2022}, we construct the routing dual of the XOR refinement witness in \citet{deherrera2026grounding}: a parametric $N$-slot self-tagged store under the restricted predictive family $\mathcal{V}_m$ of predictors allowed to read at most $m \in \mathbb{N}$ context slots (chosen either statically without $E$, or dynamically as a function of $E$). For any $N \ge 1$, draw a bit vector $V \in \{0, 1\}^N$ and an active slot index $S \in \{1, \dots, N\}$ independently and uniformly. Define:
+\begin{itemize}[leftmargin=1.5em]
+  \item Active target bit $V_S \in \{0, 1\}$ and narrow pointer $E := S \in \{1, \dots, N\}$.
+  \item Self-tagged $N$-slot context $Y \in (\{0, 1\} \times \{0, 1\})^N$ with $Y_i := (\mathbf{1}_{i = S},\, V_i)$ for each $i \in \{1, \dots, N\}$.
+  \item An \textbf{unrouted $m$-slot reader} observing $Y|_M$ on any fixed slot subset $M \subseteq \{1, \dots, N\}$ with $|M| \le m$.
+  \item An \textbf{$E$-routed $1$-slot reader} using $E$ to inspect only the single slot $Y_E = (1, V_S)$.
+\end{itemize}
+
+\begin{theorem}[Access-Bounded Clutter Witness; \thmtag{B30}--\thmtag{B32}]
+  \label{thm:clutter}
+  For every clutter size $N \ge 1$ in the self-tagged $N$-slot store above:
+  \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+    \item \textnormal{\textbf{Unbounded Shannon invariance}} \thmtag{B30}: The full context $Y$ determines $V_S$ losslessly while $E$ carries zero standalone and zero conditional Shannon information:
+    \[
+      H(V_S \mid Y) = 0, \qquad I(V_S; Y) = \ln 2, \qquad I(V_S; E) = 0, \qquad I(V_S; E \mid Y) = 0.
+    \]
+    \item \textnormal{\textbf{Static $m$-slot clutter dilution floor}} \thmtag{B31}: For every $m \in \mathbb{N}$, every fixed subset $M \subseteq \{1, \dots, N\}$ with $|M| \le m$, and every support-covering predictor $q$ observing $Y|_M$,
+    \begin{equation}
+      \mathbb{E}\!\left[-\ln q(V_S \mid Y|_M)\right] \;\ge\; \left(1 - \frac{m}{N}\right)\ln 2.
+      \label{eq:clutter-floor}
+    \end{equation}
+    \item \textnormal{\textbf{Routed $1$-slot zero-loss restoration}} \thmtag{B32}: Under a $1$-slot read budget ($m = 1$), the deterministic predictor reading $Y_E$ and returning its value bit covers support and achieves
+    \[
+      \mathbb{E}\!\left[-\ln q_{\mathrm{routed}}(V_S \mid Y_E)\right] \;=\; 0.
+    \]
+  \end{enumerate}
+\end{theorem}
+
+Combining Parts~1--3 at $m = 1$ yields a bounded-observer usable-information gain $\Delta_{\mathcal{V}_1} \ge (1 - 1/N)\ln 2$---climbing monotonically toward the full target entropy $\ln 2$ as distractor count $N$ grows---at literally zero Shannon information gain ($I(V_S; E \mid Y) = 0$).
+
+\begin{remark}[Scope Boundary on Uncompressed Self-Attention]
+  \label{rem:clutter-scope}
+  Theorem~\ref{thm:clutter} is an exact constructive witness separating unbounded Shannon invariance from access-bounded predictive loss under fixed read budgets (analogous to sparse attention, hard top-$m$ routing, or human skimming over long prompts). It does \emph{not} assert that uncompressed quadratic softmax attention universally collapses as $N \to \infty$: an unconstrained attention head with a tag-gated value projection can scan all $N$ slots and recover $V_S$ with zero error on this single-hop task. Section~5 maps precisely which model architectures sit inside the bottlenecked and access-bounded regimes and which escape them.
 \end{remark}
 
 \bibliographystyle{tmlr}
