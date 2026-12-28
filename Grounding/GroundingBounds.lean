@@ -7,9 +7,6 @@ The core information-conservation bounds on closed statistical models (in nats;
 all linear inequalities scale identically in bits):
 
 * `mi_dpi` — if `X → Y → Z`, then `I(X; Z) ≤ I(X; Y)`.
-* `of_kernel_with_cond_indep_noise` — generalizes `of_kernel_with_noise` from
-  joint independence `R ⊥ (X, Y)` to conditional closure `I(X; R | Y) = 0`,
-  collapsing `Z = f(Y, R)` into a stochastic kernel `K : Kernel β γ`.
 * `cond_entropy_dpi` — equivalently, `H(X | Y) ≤ H(X | Z)`.
 * `synthetic_augmentation_zero_gain` — if `X → Y → Z`, retaining `Y` alongside
   synthetic output `Z` adds zero mutual information: `I(X; Y, Z) = I(X; Y)` and
@@ -31,6 +28,9 @@ all linear inequalities scale identically in bits):
   `I(X; Z) - I(X; Y) ≤ ∑_{t=1}^n I(X; O_t | Y, T_{t-1}, A_t) ≤ n · ln |ω|`.
 * `synthetic_chain_mi_mono` — extending a memoryless replacement chain of
   ungrounded synthetic generations never increases mutual information with `X`.
+* `of_kernel_with_cond_indep_noise` — generalizes `of_kernel_with_noise` from
+  joint independence `R ⊥ (X, Y)` to conditional closure `I(X; R | Y) = 0`,
+  collapsing `Z = f(Y, R)` into a stochastic kernel `K : Kernel β γ`.
 -/
 
 namespace Grounding
