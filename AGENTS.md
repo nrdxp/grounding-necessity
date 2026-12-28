@@ -44,14 +44,17 @@ independent so each artifact keeps a minimal trusted base and sharp scope.
   (`I(X; Z) - I(X; Y) ≤ I(X; E | Y)`), grounding necessity, noiseless alphabet
   ceiling, 1-round and `n`-round adaptive action-observation conservation
   (`action_observation_conservation`, `multi_round_action_observation_conservation`),
-  synthetic MI non-expansion.
+  synthetic MI non-expansion, and conditional-independence randomness factoring
+  (`of_kernel_with_cond_indep_noise`).
 - `Grounding/Fano.lean` — Fano's inequality, tight and relaxed ungrounded
   bounds, explicit error lower bound (`|α| ≥ 3`), no zero-error estimator.
 - `Grounding/Refinery.lean` — expected log-loss refinery ceiling and unified
-  single-coordinate XOR refinery-gain witness ("refinery, not a mine").
+  single-coordinate XOR refinery-gain witness (refinery ceiling + refinement gain).
 - `Grounding/Bridge.lean` — finite zero-error three-way equivalence
   `H(φ | R) = 0 ↔ I(φ; X | R) = 0 ↔ DeterminedOnSupport` (and `Determined`
-  under full support), plus uniform kernel-independent Bayes error floor.
+  under full support), uniform kernel-independent Bayes error floor, and
+  selective-abstention tradeoff / forced abstention (`selective_error_abstain_tradeoff`,
+  `undetermined_zero_error_forces_abstain`).
 - `Grounding/Boundaries.lean` — `deterministic_entailment_zero_bound` and
   `otp_synergy_counterexample`.
 - `Audit.lean` — `#print axioms`, non-empty `#grounding_axiom_scan`, and
@@ -69,4 +72,4 @@ independent so each artifact keeps a minimal trusted base and sharp scope.
 
 ## Locked Terminology
 - Formal engineering term: **learned transducer**.
-- Operational analogy: **information refinery** (not a mine).
+- Operational analogy: **information refinery** (transforms feedstock already delivered to its intake; distinct from extraction/measurement).

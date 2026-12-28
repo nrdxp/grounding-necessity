@@ -21,6 +21,12 @@
 \widowpenalty=10000
 \displaywidowpenalty=10000
 
+% Allow larger top/bottom figures to share a page with body text instead of isolating onto sparse float pages
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.75}
+
 % Clean, small-font captions with bold slate labels
 \captionsetup{
   font=small,
@@ -76,7 +82,7 @@
     {\small\color{MutedText}\@date\par}%
     \vspace{0.3em}%
     {\footnotesize\sffamily\color{MutedText}%
-      Lean~4.29.1 artifact: 36 headline theorems across 339 audited declarations (zero custom axioms)
+      Lean~4.29.1 artifact: 39 headline theorems across 349 audited declarations (zero custom axioms)
       \;\textbullet\; \href{https://github.com/nrdxp/grounding-necessity}{github.com/nrdxp/grounding-necessity}\par}%
   \end{center}%
   \vspace{0.55em}%
