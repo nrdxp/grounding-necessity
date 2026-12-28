@@ -1,12 +1,17 @@
-# Grounding Necessity
+# Grounding Necessity & Routing Compression
 
-**Information bounds on closed computation and the conditions for defeasible alignment—machine-checked in Lean 4.**
+**Finite information-theoretic conservation bounds on closed and routed statistical computation—machine-checked in Lean 4.**
 
 > The Second Law of thermodynamics is to usable free energy as the Data Processing Inequality is to empirical signal.
 >
-> Modern statistical models are learned transducers operating as information refineries: they distill and reorganize structure already present in their inputs, while originating zero bits of unobserved empirical reality on their own.
+> Modern statistical models are learned transducers operating as information refineries: they distill and reorganize structure already present in their inputs, while originating zero bits of unobserved empirical reality on their own. Across any finite-capacity bottleneck, selecting what matters and compressing what is known do not commute.
 
-Read the plain-English public whitepaper: **[grounding-necessity.pdf](grounding-necessity.pdf)** (source: [docs/paper.qmd](docs/paper.qmd), bibliography: [docs/references.bib](docs/references.bib)).
+This repository contains two companion papers and their independent, audit-gated Lean 4 libraries (built on one shared finite foundation):
+
+1. **Paper 1 — *Grounding Necessity*:** **[grounding-necessity.pdf](grounding-necessity.pdf)** (Quarto source: [docs/paper.qmd](docs/paper.qmd); Lean 4: `Grounding/` + [Audit.lean](Audit.lean), **39 headline theorems**, **349 audited declarations**). Establishes the **Additive Empirical Tollbooth**: closed computation originates zero new bits about unobserved reality $X$, and $b$ empirical bits across an external channel $E$ add at most $+b$ bits.
+2. **Paper 2 — *Routing Compression*:** **[routing-compression.pdf](routing-compression.pdf)** (TMLR preprint LaTeX source: [docs/routing-compression.tex](docs/routing-compression.tex); Lean 4: `Complementarity/` + [AuditComplementarity.lean](AuditComplementarity.lean), **32 headline theorems**, **191 audited declarations**). Establishes the **Multiplicative Routing Lever**: under a finite bottleneck $Z \in \mathcal{Z}$ ($C = \ln |\mathcal{Z}|$), $b = \log_2 |\mathcal{E}|$ pre-bottleneck routing bits about an exogenous query $S$ ($(X, Y) \perp (S, E)$, zero empirical bits about $X$) raise the query-blind Compress-Then-Route ceiling by up to $2^b\times$ via $P_{\mathrm{guess}}(S \mid E)$, alongside uncompressed blind-selector and fixed-slot clutter bounds.
+
+Shared bibliography: [docs/references.bib](docs/references.bib).
 
 ---
 
@@ -37,6 +42,15 @@ and across $n$ adaptive action–observation rounds `(A₁, O₁, ..., Aₙ, O�
 
 $$I(X; Z) - I(X; Y) \le \sum_{t=1}^n I(X; O_t \mid Y, T_{t-1}, A_t) \le n \ln |\omega|.$$
 
+Across a finite-capacity bottleneck $Z \in \mathcal{Z}$ ($C = \ln |\mathcal{Z}|$) serving a bank of $k$ candidate targets $X = (X_1, \dots, X_k)$ indexed by an exogenous selector $S$ with pre-bottleneck routing clue $E \in \mathcal{E}$ ($|\mathcal{E}| = 2^b$, $(X, Y) \perp (S, E)$), *Routing Compression* (`Complementarity/`) proves the dual conservation law:
+
+$$I(X_S; Z \mid S) \le \min\!\Big(C,\; P_{\mathrm{guess}}(S \mid E)\,\big(C + \mathrm{TC}(X)\big)\Big), \qquad P_{\mathrm{guess}}(S \mid E) \le |\mathcal{E}| \max_i P_S(i).$$
+
+| Conservation Law | Paper & Library | What $E$ Carries | Return on $b = \log_2 |\mathcal{E}|$ Bits |
+| :--- | :--- | :--- | :--- |
+| **Additive Empirical Tollbooth** | *Grounding Necessity* (`Grounding/`) | Empirical signal about $X$ | At most $+b$ additive bits ($+b \ln 2$ nats) |
+| **Multiplicative Routing Lever** | *Routing Compression* (`Complementarity/`) | Routing clue about $S$ ($(X, Y) \perp (S, E)$) | Up to $\times 2^b$ of query-blind CTR ceiling (saturating at $C$) |
+
 This repository is the probabilistic, quantitative companion to [factoring-trust](https://github.com/Cyphrme/factoring-trust) (Tim DeHerrera & Zach Collier), whose determination face ($\mathsf{D}$) corresponds on finite, full-support spaces and `Bool`-valued claims to the zero-error limit $H(\varphi(R, X) \mid R) = 0$ (`Bridge.lean`).
 
 ---
@@ -44,6 +58,8 @@ This repository is the probabilistic, quantitative companion to [factoring-trust
 ## What Is Mechanized
 
 All definitions live over `[Fintype α]` and `ℝ` (no `MeasureTheory`, no `Convex`, no `ENNReal`), verified in Lean `v4.29.1` with `warningAsError = true`, **zero `sorry`**, **zero custom axioms** (`propext`, `Classical.choice`, `Quot.sound` only), and **zero trust escapes**.
+
+### Paper 1: `Grounding/` + `Audit.lean` (39 headline theorems, 349 declarations)
 
 | Module | Headline Declarations | What It Proves |
 | :--- | :--- | :--- |
@@ -57,35 +73,48 @@ All definitions live over `[Fintype α]` and `ℝ` (no `MeasureTheory`, no `Conv
 | [Grounding/Boundaries.lean](Grounding/Boundaries.lean) | `deterministic_entailment_zero_bound`, `otp_synergy_counterexample` | Scope-honesty witnesses: when $X = g(Y)$ on support, $H(X \mid Y) = 0$ and $P_e(g) = 0$; a 1-bit One-Time Pad proves conditional closure ($I(X; E \mid Y) = 0$) is strictly stronger than marginal closure ($I(X; E) = 0$). |
 | [Audit.lean](Audit.lean) | `#grounding_axiom_scan`, `#grounding_trust_escape_scan`, `#print axioms` | Scans all 349 `Grounding` declarations for foreign axioms, `sorryAx`, and kernel trust escapes (`axiom`, `opaque`, `partial`, `unsafe`, `@[extern]`, `@[implemented_by]`), and prints the axiom footprint of all 39 headline theorems. |
 
+### Paper 2: `Complementarity/` + `AuditComplementarity.lean` (32 headline theorems, 191 declarations)
+
+| Module | Headline Declarations | What It Proves |
+| :--- | :--- | :--- |
+| [Complementarity/TotalCorrelation.lean](Complementarity/TotalCorrelation.lean) | `TC`, `TC_cond`, `TC_eq_kl_prodMarginals`, `sum_I_eq`, `capacity_conservation`, `sum_H_cond_ge`, `exists_I_le_avg`, `exists_H_cond_pos_and_fano` | Watanabe's exact total-correlation decomposition $\sum_i I(X_i; Z) = I(X; Z) + \mathrm{TC}(X) - \mathrm{TC}(X \mid Z)$, multi-target capacity conservation, independent-target $1/k$ dilution, and independence-free capacity-overflow error floors. |
+| [Complementarity/RoutingCapacity.lean](Complementarity/RoutingCapacity.lean) | `indep_pair_iff_indep_and_markov`, `pGuess`, `ctr_capacity_ceiling`, `routing_capacity_conservation`, `ctr_log_loss_floor`, `ctr_fano_floor`, `rtc_achievability`, `bucket_routing_tightness`, `non_commutation_gap`, `shared_latent_zero_breadth_penalty` | Exact query-blind independence factorization, non-uniform CTR ceilings and log-loss/Fano floors, the master $P_{\mathrm{guess}}(S \mid E)$ Multiplicative Routing Lever, RTC zero-error achievability, exact $2^b$ bucket-routing tightness, parametric uniform separation, and the shared-latent $\mathrm{TC}(X)$ escape witness. |
+| [Complementarity/RoutingFloor.lean](Complementarity/RoutingFloor.lean) | `CoordDistinguishable`, `blind_selector_zero_error_forces_H_S`, `blind_selector_insufficient_forces_error`, `ungrounded_active_target_collision_floor` | One-shot zero-error functional-coding floor forcing $H(E) \ge H(S)$ on $X_S$ alone even under lossless bulk $Y = X$, positive loss/error when $H(E) < H(S)$, and a Rényi collision-entropy floor on $H(X_S \mid Y)$. |
+| [Complementarity/ClutterWitness.lean](Complementarity/ClutterWitness.lean) | `clutter_shannon_invariance`, `clutter_static_slot_budget_floor`, `clutter_routed_one_slot_zero_loss` | Parametric $N$-slot self-tagged clutter witness separating constant Shannon information ($I(V_S; Y) = \ln 2$, $I(V_S; E \mid Y) = 0$) from static $m$-slot log-loss $\ge (1 - m/N)\ln 2$ and $E$-routed $1$-slot zero loss. |
+| [AuditComplementarity.lean](AuditComplementarity.lean) | `#complementarity_axiom_scan`, `#complementarity_trust_escape_scan`, `#print axioms` | Scans all 191 `Complementarity` declarations for foreign axioms, `sorryAx`, and kernel trust escapes, and prints the axiom footprint of all 32 headline theorems (`B1`–`B32`). |
+
 ---
 
-## Scope Honesty: Formal Layer vs. Public Whitepaper
+## Scope Honesty: Formal Layer vs. Public Manuscripts
 
-This repository enforces a strict separation between two layers:
+This repository enforces a strict separation between two layers across both papers:
 
-1. **Formal layer (`Grounding/` + `Audit.lean`):** proves finite passive observational information bounds over arbitrary closed channels (monotonicity under closed processing and open-channel budgets across 1 and $n$ adaptive rounds), deductive refinery limits, and the zero-error and selective-abstention bridge to determination. Scope boundaries:
-   - It bounds closed information flow in engineered systems whose structure is known by construction—leaving an exhaustive model of the human mind open and making no attempt to define "intelligence" (using *learned transducer* and *information refinery* is an engineering naming choice).
-   - It does **not** treat tool-using agents as closed; open channels are bounded quantitatively via $E$ and adaptive loops (`side_channel_conservation`, `multi_round_action_observation_conservation`).
-   - It does **not** claim computation cannot discover proofs, code exploits, or strategies already entailed by $Y$ (`deterministic_entailment_zero_bound`, `refinery_gain_witness`), and it does **not** formalize causal actuation or operator governance.
-2. **Exposition layer ([docs/paper.qmd](docs/paper.qmd) → [grounding-necessity.pdf](grounding-necessity.pdf)):** translates the checked theorems into plain English and builds practical engineering, alignment, and governance guidance *explicitly on top of* that formal boundary—linking every mathematical claim back to its exact Lean declaration in Appendix A, confronting safety objections in Section 5, and walking through modern architectures (agentic coding stacks, synthetic distillation, TTT, and JEPAs) in Appendix B.
+1. **Formal layer (`Grounding/` + `Audit.lean` and `Complementarity/` + `AuditComplementarity.lean`):** proves finite passive observational information bounds over arbitrary closed channels (monotonicity under closed processing and open-channel budgets across 1 and $n$ adaptive rounds), deductive refinery limits, the zero-error and selective-abstention bridge to determination, multi-target capacity conservation, routing–compression non-commutation, blind-selector floors, and access-bounded clutter witnesses. Scope boundaries:
+   - Bounds apply to engineered systems whose channel or finite-precision bottleneck structure is specified by construction—leaving an exhaustive model of the human mind open and making no attempt to define "intelligence."
+   - Tool-using agents are not treated as closed; open channels are bounded quantitatively via $E$ and adaptive loops (`side_channel_conservation`, `multi_round_action_observation_conservation`).
+   - Uncompressed $O(N)$ quadratic self-attention escapes fixed-$C$ CTR dilution on single-hop lookup, and shared-rule tasks ($\mathrm{TC}(X) \gg 0$) escape breadth dilution (`shared_latent_zero_breadth_penalty`).
+   - Computation can surface proofs, code exploits, or strategies already entailed by $Y$ (`deterministic_entailment_zero_bound`, `refinery_gain_witness`); neither library formalizes causal actuation or operator governance.
+2. **Exposition layer ([grounding-necessity.pdf](grounding-necessity.pdf) and [routing-compression.pdf](routing-compression.pdf)):** translates the checked theorems into accessible technical prose and explicitly quarantines architectural mappings, falsifiable empirical predictions, alignment/governance arguments, and operational workflow guidance built *on top of* the formal boundary—linking every formal claim back to its exact audited Lean declaration (`A1`–`A39` and `B1`–`B32`).
 
 ---
 
 ## Verification & Build
 
-### Verify the Lean 4 proofs and audit gate
+### Verify the Lean 4 proofs and both audit gates
 
 ```bash
 nix-shell lean.nix --run "lake exe cache get && lake build"
 ```
 
-`lake exe cache get` fetches prebuilt Mathlib oleans on a fresh clone; `lake build` then builds both `Grounding` and `Audit` with `warningAsError = true`. Passing verification prints clean standard axiom footprints (`[propext, Classical.choice, Quot.sound]`) across all 39 headline theorems and confirms all 349 declarations carry zero `sorry`s and zero trust escapes.
+`lake exe cache get` fetches prebuilt Mathlib oleans on a fresh clone; `lake build` then builds `Grounding`, `Audit`, `Complementarity`, and `AuditComplementarity` with `warningAsError = true`. Passing verification prints clean standard axiom footprints (`[propext, Classical.choice, Quot.sound]`) across all 39 + 32 headline theorems and confirms all 349 + 191 declarations carry zero `sorry`s and zero trust escapes.
 
-### Render the whitepaper PDF and HTML
+### Render the papers (PDF and HTML)
 
 ```bash
-nix-shell shell.nix --run "make pdf"
-nix-shell shell.nix --run "make html"
+nix-shell shell.nix --run "make pdf"     # Paper 1 -> grounding-necessity.pdf (Quarto)
+nix-shell shell.nix --run "make paper2"  # Paper 2 -> routing-compression.pdf (TMLR LaTeX)
+nix-shell shell.nix --run "make pdfs"    # Both PDFs
+nix-shell shell.nix --run "make html"    # Paper 1 HTML
 ```
 
 ---
