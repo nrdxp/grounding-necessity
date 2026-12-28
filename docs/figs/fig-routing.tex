@@ -1,0 +1,122 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,bm}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  box/.style={
+    draw=black!75,
+    rounded corners=3pt,
+    minimum width=2.35cm,
+    minimum height=0.96cm,
+    align=center,
+    fill=white,
+    thick
+  },
+  world/.style={box, fill=blue!6, draw=blue!55!black},
+  input/.style={box, fill=gray!8, draw=black!70},
+  bot/.style={box, fill=red!6, draw=red!55!black},
+  proc/.style={box, fill=amber!12, draw=orange!60!black},
+  ext/.style={box, fill=green!8, draw=green!45!black},
+  arr/.style={-{Stealth[length=2.3mm]}, thick, draw=black!80},
+  extarr/.style={-{Stealth[length=2.3mm]}, thick, draw=green!45!black},
+  note/.style={font=\sffamily\footnotesize, text=black!75, align=center}
+]
+\colorlet{amber}{orange!60!yellow}
+
+% Shared x-coordinates for crisp vertical column alignment across all 3 panels
+% Col 1 (X): 1.20, Col 2 (Y): 4.75, Col 3 (Z): 8.45, Col 4 (D): 12.15
+% Frame span: x = -0.25 to x = 13.60 (centered at x = 6.675)
+
+% ============================================================
+% Panel (a): Compress-Then-Route (CTR)
+% ============================================================
+\node[font=\sffamily\bfseries\normalsize, anchor=west] (titleA) at (0.0, 1.25)
+  {(a) Compress-Then-Route (CTR): Query-Blind Bottleneck Before Selection};
+
+\node[world] (Xa) at (1.20, 0) {\textbf{Targets} $X$\\{\scriptsize $(X_1,\dots,X_k)$}};
+\node[input] (Ya) at (4.75, 0) {\textbf{Bulk} $Y$\\{\scriptsize context / corpus}};
+\node[bot]   (Za) at (8.45, 0) {\textbf{Bottleneck} $Z$\\{\scriptsize $C = \ln |\gamma|$}};
+\node[proc]  (Da) at (12.15, 0) {\textbf{Decoder}\\{\scriptsize estimate $\hat{X}_S$}};
+\node[ext, minimum width=2.10cm, minimum height=0.72cm] (Sa) at (12.15, -1.38)
+  {\textbf{Selector} $S$\\{\scriptsize late query}};
+
+\draw[arr] (Xa) -- (Ya);
+\draw[arr] (Ya) -- node[above=2pt, note] {blind} (Za);
+\draw[arr] (Za) -- (Da);
+\draw[extarr] (Sa) -- node[right=2pt, note, text=green!40!black] {after $Z$} (Da);
+
+\node[note, anchor=center] (boundA) at (6.675, -2.25)
+  {$\bm{I(X_S; Z \mid S) \le \max_i P_S(i)\,(C + \mathrm{TC}(X))}$
+   \quad\textbullet\quad uniform $S$: $\le (C + \mathrm{TC}(X)) / k$ ($1/k$ dilution)};
+
+\begin{scope}[on background layer]
+  \path (-0.45, 1.65) coordinate (Aul) (13.80, -2.68) coordinate (Alr);
+  \node[draw=red!45!black!40, dashed, rounded corners=5pt, inner sep=0pt,
+        fit=(Aul)(Alr), fill=red!2] (frameA) {};
+\end{scope}
+
+% ============================================================
+% Panel (b): Partial Pre-Routing (Multiplicative Lever)
+% ============================================================
+\node[font=\sffamily\bfseries\normalsize, anchor=west] (titleB) at (0.0, -3.35)
+  {(b) Partial Pre-Routing: $b$-Bit Clue $E$ Before Bottleneck ($(X,Y)\perp(S,E)$)};
+
+\node[world] (Xb) at (1.20, -4.60) {\textbf{Targets} $X$\\{\scriptsize $(X_1,\dots,X_k)$}};
+\node[input] (Yb) at (4.75, -4.60) {\textbf{Bulk} $Y$\\{\scriptsize context / corpus}};
+\node[bot]   (Zb) at (8.45, -4.60) {\textbf{Bottleneck} $Z$\\{\scriptsize $K(z \mid y, e)$}};
+\node[proc]  (Db) at (12.15, -4.60) {\textbf{Decoder}\\{\scriptsize estimate $\hat{X}_S$}};
+\node[ext, minimum width=2.10cm, minimum height=0.72cm] (Eb) at (8.45, -5.98)
+  {\textbf{Clue} $E$\\{\scriptsize $|\mathcal{E}| = 2^b$ states}};
+\node[ext, minimum width=2.10cm, minimum height=0.72cm] (Sb) at (12.15, -5.98)
+  {\textbf{Selector} $S$\\{\scriptsize full query}};
+
+\draw[arr] (Xb) -- (Yb);
+\draw[arr] (Yb) -- (Zb);
+\draw[arr] (Zb) -- (Db);
+\draw[extarr] (Sb.west) -- node[above=1pt, note, text=green!40!black] {coarse} (Eb.east);
+\draw[extarr] (Eb) -- node[right=2pt, note, text=green!40!black] {before $Z$} (Zb);
+\draw[extarr] (Sb) -- node[right=2pt, note, text=green!40!black] {after $Z$} (Db);
+
+\node[note, anchor=center] (boundB) at (6.675, -6.85)
+  {$\bm{I(X_S; Z \mid S) \le \min\!\big(C,\; P_{\mathrm{guess}}(S \mid E)\,(C + \mathrm{TC}(X))\big)}$
+   \;\;\textbullet\;\; zero bits about $X$; up to $2^b\times$ lever};
+
+\begin{scope}[on background layer]
+  \path (-0.45, -2.95) coordinate (Bul) (13.80, -7.28) coordinate (Blr);
+  \node[draw=orange!60!black!45, dashed, rounded corners=5pt, inner sep=0pt,
+        fit=(Bul)(Blr), fill=orange!2] (frameB) {};
+\end{scope}
+
+% ============================================================
+% Panel (c): Route-Then-Compress (RTC)
+% ============================================================
+\node[font=\sffamily\bfseries\normalsize, anchor=west] (titleC) at (0.0, -7.95)
+  {(c) Route-Then-Compress (RTC): Selection Before Bottleneck ($E = S$)};
+
+\node[world] (Xc) at (1.20, -9.20) {\textbf{Targets} $X$\\{\scriptsize $(X_1,\dots,X_k)$}};
+\node[input] (Yc) at (4.75, -9.20) {\textbf{Bulk} $Y$\\{\scriptsize contains $X$}};
+\node[bot, fill=green!7, draw=green!45!black] (Zc) at (8.45, -9.20)
+  {\textbf{Bottleneck} $Z$\\{\scriptsize $Z = \mathrm{emb}(X_S)$}};
+\node[proc]  (Dc) at (12.15, -9.20) {\textbf{Decoder}\\{\scriptsize exact $X_S$}};
+\node[ext, minimum width=2.10cm, minimum height=0.72cm] (Sc) at (8.45, -10.58)
+  {\textbf{Selector} $S$\\{\scriptsize early query}};
+
+\draw[arr] (Xc) -- (Yc);
+\draw[arr] (Yc) -- (Zc);
+\draw[arr] (Zc) -- (Dc);
+\draw[extarr] (Sc) -- node[right=2pt, note, text=green!40!black] {before $Z$} (Zc);
+
+\node[note, anchor=center] (boundC) at (6.675, -11.45)
+  {$\bm{I(X_S; Z \mid S) = H(X_S \mid S)}$ \quad\textbullet\quad $\Pr(\hat{X}_S \neq X_S) = 0$
+   for any $k$ whenever $|\gamma| \ge |\alpha|$};
+
+\begin{scope}[on background layer]
+  \path (-0.45, -7.55) coordinate (Cul) (13.80, -11.88) coordinate (Clr);
+  \node[draw=green!45!black!45, dashed, rounded corners=5pt, inner sep=0pt,
+        fit=(Cul)(Clr), fill=green!2] (frameC) {};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}
