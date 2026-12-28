@@ -55,13 +55,12 @@
   title={#1}
 }
 
-% Mathematical notation macros
+% Mathematical notation macros (clean human-readable symbols; Lean translation in Appendix A)
 \newcommand{\TC}{\mathrm{TC}}
 \newcommand{\Pguess}{P_{\mathrm{guess}}}
 \newcommand{\KL}{D_{\mathrm{KL}}}
 \newcommand{\Pe}{P_e}
 \newcommand{\supp}{\mathrm{supp}}
-\newcommand{\leanref}[1]{\textnormal{\texttt{#1}}}
 \newcommand{\thmtag}[1]{\textnormal{[\textbf{#1}]}}
 
 \title{Routing Compression: Non-Commutation of Selection and Compression Under Finite Capacity}
@@ -73,11 +72,11 @@
 \maketitle
 
 \begin{abstract}
-Under a finite-capacity bottleneck, selecting what matters and compressing what is known do not commute. Compressing bulk inputs before knowing which target will be queried (\emph{Compress-Then-Route}) dilutes bottleneck capacity across every independent candidate target, whereas selecting before compressing (\emph{Route-Then-Compress}) concentrates the full bottleneck on the active target. We establish an exact, finite, one-shot conservation law governing the continuum between these two orders. When a bottleneck $Z \in \gamma$ of capacity $C = \ln |\gamma|$ compresses inputs $Y$ using a pre-bottleneck routing clue $E$ that carries zero empirical information about the targets $X = (X_1, \dots, X_k)$---that is, $(X, Y) \perp (S, E)$ for an active-target selector $S$---the recoverable target signal satisfies
+Under a finite-capacity bottleneck, selecting what matters and compressing what is known do not commute. Compressing bulk inputs before knowing which target will be queried (\emph{Compress-Then-Route}) dilutes bottleneck capacity across independent candidate targets on average, whereas selecting before compressing (\emph{Route-Then-Compress}) concentrates the full bottleneck on the active target. We establish an exact, finite, one-shot conservation law in nats ($\ln$) governing the continuum between these two orders. Let $X = (X_i)_{i \in \mathcal{I}} \in \mathcal{A}^{\mathcal{I}}$ be a bank of $k = |\mathcal{I}|$ targets carried by bulk input $Y \in \mathcal{Y}$, and let $Z \in \mathcal{Z}$ be a finite bottleneck of capacity $C = \ln |\mathcal{Z}|$ produced by a stochastic encoder $K(z \mid y, e)$ observing $Y$ and a pre-bottleneck routing clue $E \in \mathcal{E}$ (without direct access to the active selector $S \in \mathcal{I}$). Whenever $(X, Y) \perp (S, E)$---so $E$ carries zero empirical information about $X$---the recoverable target signal satisfies
 \[
   I(X_S; Z \mid S) \;\le\; \min\!\big(C,\; \Pguess(S \mid E)\,(C + \TC(X))\big),
 \]
-where $\TC(X)$ is Watanabe's total correlation and $\Pguess(S \mid E) = e^{-H_\infty(S \mid E)} \le |\mathcal{E}| \max_i P_S(i)$. In contrast to the \emph{Additive Empirical Tollbooth} of \citet{deherrera2026grounding}, where $b$ empirical bits add at most $+b$ bits of signal, $b = \log_2 |\mathcal{E}|$ pre-bottleneck routing bits act as a \emph{Multiplicative Routing Lever}, multiplying effective bottleneck capacity by up to $2^b$ with exact achievability. Alongside this ceiling, we prove an Orlitsky--Roche one-shot floor for blind selectors on $X_S$ alone even under unbounded bulk $Y$, and an access-bounded clutter witness separating Shannon invariance from fixed-slot log-loss. All 32 headline theorems (191 audited declarations) are machine-checked in Lean~4 with zero custom axioms. We separate the formal bounds (Sections~2--4) from architectural boundaries and four falsifiable empirical predictions across sequence models, context engineering, and human--transducer workflows (Sections~5--6).
+where $\TC(X) = \sum_i H(X_i) - H(X)$ is Watanabe's total correlation and $\Pguess(S \mid E) := \sum_{e \in \mathcal{E}} \max_{i \in \mathcal{I}} P_{S,E}(i, e) \le |\mathcal{E}| \max_{i \in \mathcal{I}} P_S(i)$. In contrast to the \emph{Additive Empirical Tollbooth} of \citet{deherrera2026grounding}, where $b$ bits ($b \ln 2$ nats) of empirical signal add at most $+b$ bits of information, $b = \log_2 |\mathcal{E}|$ pre-bottleneck routing bits act as a \emph{Multiplicative Routing Lever}, raising the query-blind Compress-Then-Route ceiling by up to a factor of $2^b$ (saturating at $C$), with exact achievability for uniform $S$ and $\TC(X) = 0$. Alongside this bottleneck ceiling, we prove two complementary finite results for uncompressed bulk: an Orlitsky--Roche one-shot floor showing that zero-error recovery of $X_S$ from $(Y, E)$ alone (with $S$ withheld from the decoder) on pairwise distinguishable targets forces $H(E) \ge H(S)$ even when $Y = X$, and a self-tagged $N$-slot clutter witness separating constant Shannon information from growing fixed-slot log-loss. All 32 headline theorems (191 audited declarations) are machine-checked in Lean~4 with zero custom axioms. We keep the formal bounds (Sections~2--4) strictly separated from architectural scope boundaries and four falsifiable empirical predictions across sequence models, context engineering, and human--model workflows (Sections~5--6).
 \end{abstract}
 
 % ============================================================
@@ -85,47 +84,59 @@ where $\TC(X)$ is Watanabe's total correlation and $\Pguess(S \mid E) = e^{-H_\i
 \label{sec:intro}
 % ============================================================
 
-In wave mechanics and Fourier analysis, two operations can each be exact on their own and still fail to commute: measuring position and measuring momentum satisfy $[\hat{x}, \hat{p}] \neq 0$, forcing a conjugate spread bound between localization in one basis and resolution in the other \citep{robertson1929}.\footnote{This is a structural analogy to non-commuting operators and classical time--frequency spread, claiming zero quantum-mechanical phenomena in statistical models or neural networks. It also differs mathematically from Bell's inequalities \citep{bell1964}, which test causal locality against quantum entanglement; our bounds concern the classical ordering of selection and finite-capacity compression on ordinary finite probability spaces.} Finite-capacity information processing obeys a discrete counterpart of the same structural principle. Two elementary operations act on a bank of candidate facts $X = (X_1, \dots, X_k)$ carried by an input corpus or context $Y$: \emph{compression} $\mathrm{Compress}_C$, which pushes $Y$ through a finite bottleneck $Z \in \gamma$ of capacity $C = \ln |\gamma|$, and \emph{selection} $\mathrm{Route}_S$, which picks the active target $X_S$ indexed by a query $S$. Under finite capacity, these two operations do not commute:
-\begin{equation}
-  \mathrm{Route}_S \circ \mathrm{Compress}_C \;\neq\; \mathrm{Compress}_C \circ \mathrm{Route}_S.
-  \label{eq:non-commutation}
-\end{equation}
+Consider squeezing a high-resolution photograph into a fixed-size thumbnail. If you downsample the entire photograph first and try to crop and zoom into one small detail afterward, the detail is gone: the fixed pixel budget was spent evenly across every independent patch of the scene before you knew which patch mattered. If you crop to the target patch first and then compress it into the exact same thumbnail, every pixel serves that patch and the detail survives intact. Even a two-bit framing hint given \emph{before} downsampling---``upper-left quadrant''---multiplies the pixel density on the target fourfold without adding a single photon of new light from the scene. The only case where downsampling first loses nothing is a repeating wallpaper pattern, where every patch obeys one shared rule.
 
-When compression runs first without seeing the query (\textbf{Compress-Then-Route}, CTR), the bottleneck $Z$ must hedge across every candidate coordinate in $X$. If the $k$ targets are statistically independent, each uniform query receives at most $C / k$ of the bottleneck's capacity. When selection runs first (\textbf{Route-Then-Compress}, RTC), the encoder projects directly onto $X_S$ and transmits it cleanly through the exact same bottleneck whenever $|\gamma| \ge |\alpha|$, achieving zero error for any $k$. Between those two poles sits a continuous, quantitative lever: supplying a narrow pre-bottleneck \textbf{routing clue} $E$ with $|\mathcal{E}| = 2^b$ states---carrying \emph{zero} empirical information about $X$ itself---multiplies the effective bottleneck capacity available to the active target by up to $2^b$ (Figure~\ref{fig:routing}).
+Finite-capacity information processing obeys the exact discrete counterpart of this asymmetry. Let a bulk input $Y \in \mathcal{Y}$ carry information about a finite bank of $k = |\mathcal{I}|$ candidate targets $X = (X_i)_{i \in \mathcal{I}} \in \mathcal{A}^{\mathcal{I}}$, let $Z \in \mathcal{Z}$ be a finite bottleneck of capacity $C = \ln |\mathcal{Z}|$ nats, and let $S \in \mathcal{I}$ select the active target $X_S \in \mathcal{A}$. Two processing orders compete across the same bottleneck:
+\begin{equation}
+  \underbrace{Y \xrightarrow{\;\text{compress}\;} Z \xrightarrow{\;\text{decode with } S\;} \hat{X}_S}_{\text{Compress-Then-Route (CTR)}}
+  \qquad \text{vs.} \qquad
+  \underbrace{(Y, S) \xrightarrow{\;\text{select \& compress}\;} Z \xrightarrow{\;\text{decode}\;} \hat{X}_S}_{\text{Route-Then-Compress (RTC)}}.
+  \label{eq:pipelines}
+\end{equation}
+Because finite-capacity compression is lossy whenever $H(X) > C$, selection and compression do not commute, and the asymmetry is one-way. Under \textbf{Compress-Then-Route} (CTR) with $(X, Y) \perp S$, the query-blind bottleneck $Z$ must hedge across every candidate coordinate in $X$; when the $k$ targets are mutually independent and $S$ is uniform, the bottleneck delivers at most $C / k$ nats \emph{on average} across queries. Under \textbf{Route-Then-Compress} (RTC) with lossless bulk ($Y = X$) and $k \ge 1$, the encoder projects directly onto $X_S$ through any injection $\phi : \mathcal{A} \hookrightarrow \mathcal{Z}$ whenever $|\mathcal{Z}| \ge |\mathcal{A}|$, achieving zero error for any $k$. Between those two poles lies a continuous lever: supplying a pre-bottleneck \textbf{routing clue} $E \in \mathcal{E}$ with $|\mathcal{E}| = 2^b$ states under $(X, Y) \perp (S, E)$---carrying literally \emph{zero} empirical information about $X$---raises the CTR ceiling by up to a factor of $2^b$, saturating at $C$, with exact tightness on uniform $S$ and independent targets (Figure~\ref{fig:routing}).
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figs/fig-routing.pdf}
-  \caption{Non-commutation of selection and compression under a finite bottleneck $Z \in \gamma$ of capacity $C = \ln |\gamma|$. \textbf{(a)}~Query-blind Compress-Then-Route (CTR) dilutes capacity across targets by $\max_i P_S(i)$ ($1/k$ under uniform $S$), mitigated only by input redundancy $\TC(X)$ (\thmtag{B19}). \textbf{(b)}~Partial pre-routing passes a coarse clue $E$ with $|\mathcal{E}| = 2^b$ states before $Z$ under $(X,Y) \perp (S,E)$ (zero empirical bits about $X$), multiplying effective capacity via $\Pguess(S \mid E)$ by up to $2^b$ (\thmtag{B20}, \thmtag{B24}). \textbf{(c)}~Route-Then-Compress (RTC, $E = S$) eliminates the breadth penalty for arbitrary $k$ whenever $|\gamma| \ge |\alpha|$ (\thmtag{B23}, \thmtag{B25}).}
+  \caption{Asymmetric non-commutation of selection and compression across a finite bottleneck $Z \in \mathcal{Z}$ ($C = \ln |\mathcal{Z}|$ nats). \textbf{(a)}~Query-blind Compress-Then-Route (CTR, $(X,Y) \perp S$) dilutes capacity across targets by $\max_i P_S(i)$ ($1/k$ on average under uniform $S$), mitigated only by input redundancy $\TC(X)$ (\thmtag{B19}). \textbf{(b)}~Partial pre-routing passes a clue $E \in \mathcal{E}$ ($|\mathcal{E}| = 2^b$) generated via any channel $P(E \mid S)$ before $Z$ under $(X,Y) \perp (S,E)$ (zero empirical bits about $X$), raising the CTR ceiling via $\Pguess(S \mid E)$ by up to $2^b\times$ (\thmtag{B20}, \thmtag{B24}). \textbf{(c)}~Route-Then-Compress (RTC, $E = S$, lossless bulk $Y = X$) encodes $X_S$ directly through an injection $\phi : \mathcal{A} \hookrightarrow \mathcal{Z}$, letting the decoder recover $X_S$ from $Z$ alone with zero error for any $k \ge 1$ whenever $|\mathcal{Z}| \ge |\mathcal{A}|$ (\thmtag{B23}, \thmtag{B25}).}
   \label{fig:routing}
 \end{figure}
 
-\subsection{Three Convergent Puzzles}
+\subsection{Three Convergent Empirical Puzzles}
+\label{sec:puzzles}
 
-Three active research threads from 2024--2026 have independently collided with the same order-of-operations seam:
+Following \citet{deherrera2026grounding}, we refer to a parameterized statistical model as a \textbf{learned transducer}: a device that maps input representations to outputs under finite information-theoretic constraints without originating empirical signal of its own. Three active research threads from 2024--2026 highlight sharp operational failures in how learned transducers handle bulk context and selection:
 
 \begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Long-context degradation despite perfect retrieval.} Empirically, learned transducers degrade as irrelevant tokens accumulate even when the answer remains verbatim in the prompt \citep{liu2024lost,hong2025contextrot}. Controlling directly for retrieval accuracy, \citet{du2025contextlength} measure $13.9\%$--$85\%$ performance drops as input length grows with retrieval held at $100\%$. Standard Shannon mutual information between the target and the full prompt is unchanged by appending independent distractors, so an account of context bloat must distinguish raw Shannon presence from bottlenecked or access-bounded extraction.
-  \item \textbf{Query-agnostic memory and cache compression barriers.} Fixed-state sequence models (RNNs and state-space models) and sub-linear streaming attention provably fail multi-query associative recall once the stored facts exceed state capacity \citep{arora2024zoology,jelassi2024,wen2025rnns,haris2025,kochetkova2025,chen2026tight}. Most directly, \citet{haverbeck2026} prove that query-agnostic KV-cache compressors cannot uniformly outperform random sampling when downstream attention sharply retrieves single tokens, whereas query-aware eviction \citep{li2024snapkv} succeeds at tight budgets.
-  \item \textbf{Human--AI complementarity asymmetry.} Across 106 experimental studies, \citet{vaccaro2024} find that human--AI combinations underperform the best individual alone on average ($g = -0.23$), suffering net losses on closed decision tasks where the model already processes the full feature set, yet achieving net gains on open creation and framing tasks where humans narrow the objective before generation.
+  \item \textbf{Long-context degradation despite perfect retrieval.} Learned transducers degrade as context grows even when the required answer appears verbatim inside the prompt \citep{liu2024lost,hong2025contextrot}. Testing uncompressed full-attention Transformers, \citet{du2025contextlength} measure $13.9\%$--$85\%$ accuracy drops at $100\%$ retrieval; notably, the drop persists even when distractors are replaced by uniform whitespace or attention-masked, while prompting models to recite the relevant evidence before reasoning mitigates the loss. Because raw Shannon mutual information between the target and the prompt is unchanged by appending distractors, this puzzle points to bounded-access extraction rather than a fixed-size storage bottleneck.
+  \item \textbf{Query-agnostic memory and cache compression barriers.} Fixed-state sequence models (RNNs and state-space models) and sub-linear streaming attention provably fail multi-query associative recall once stored facts exceed state capacity \citep{arora2024zoology,jelassi2024,wen2025rnns,haris2025,kochetkova2025,chen2026tight}. Most directly, \citet{haverbeck2026} prove that query-agnostic KV-cache compressors cannot uniformly outperform random sampling once downstream attention sharply retrieves single tokens, whereas query-aware eviction \citep{li2024snapkv} preserves accuracy under tight budgets.
+  \item \textbf{Human--AI complementarity asymmetry.} Across 106 experimental studies, \citet{vaccaro2024} find that human--AI combinations underperform the best individual alone on average ($g = -0.23$), with net losses on closed \emph{decision} tasks and net gains on \emph{creation} tasks. Explaining why adding a human partner helps in some task structures while hurting in others requires separating what a narrow human signal can unlock from when post-hoc overrides add noise.
 \end{enumerate}
 
-Seen in isolation, these look like separate quirks of Transformer attention, KV eviction heuristics, and human psychology. Viewed through Eq.~\eqref{eq:non-commutation}, they share one mathematical structure: whenever a finite bottleneck stands between raw bulk $Y$ and the downstream task, the bottleneck cannot preserve every independent fact at once, and routing information delivered \emph{before} compression has a qualitatively different return from bulk signal delivered into the same bottleneck.
+These three findings do not share one single mechanism, and conflating them invites false claims about uncompressed self-attention. Instead, they partition cleanly across two formal regimes established in this paper: \emph{finite-capacity bottlenecks} (Sections~2--3), where query-blind compression dilutes independent targets and pre-bottleneck routing acts as an exponential lever (Puzzles~2 and bottlenecked settings of Puzzle~3); and \emph{uncompressed bulk under blind selection or fixed read budgets} (Section~4), where raw Shannon presence ($H(X \mid Y) = 0$) still fails without situated selection or routed slot access (illuminating Puzzle~1 and frozen-weight decoding in Puzzle~3).
 
 \subsection{From Additive Tollbooth to Multiplicative Routing Lever}
+\label{sec:duality}
 
-A companion work, \emph{Grounding Necessity} \citep{deherrera2026grounding}, formalizes what a closed statistical model (a \textbf{learned transducer}) can and cannot originate from its training corpus and prompt $Y$. Its side-channel budget proves an \textbf{Additive Empirical Tollbooth}: any strict gain in mutual information about unobserved reality $X$ must traverse an external grounding channel $E$, and $b$ bits of empirical signal across $E$ can increase recoverable signal by at most $+b$ bits,
-\[
-  I(X; Z) - I(X; Y) \;\le\; I(X; E \mid Y) \;\le\; \ln |\mathcal{E}|.
-\]
-That bound leaves open a sharp operational puzzle. In practice, a few dozen well-chosen words from a domain expert, carrying negligible raw data compared to a multi-terabyte pretraining corpus or a million-token repository, routinely convert a confused transducer output into an exact solution. How can a narrow signal unlock far more usable accuracy than its own raw bit count?
+In \emph{Grounding Necessity} \citep{deherrera2026grounding}, the side-channel budget establishes an \textbf{Additive Empirical Tollbooth}: for any channel $X \to (Y, E) \to \hat{Z}$ satisfying the Markov condition $X - (Y, E) - \hat{Z}$, any strict gain in mutual information about unobserved reality $X$ must traverse the external channel $E$, and $b = \log_2 |\mathcal{E}|$ bits ($b \ln 2$ nats) of empirical signal across $E$ can add at most $+b$ bits ($+b \ln 2$ nats):
+\begin{equation}
+  I(X; \hat{Z}) - I(X; Y) \;\le\; I(X; E \mid Y) \;\le\; \ln |\mathcal{E}| \;=\; b \ln 2 \text{ nats}.
+  \label{eq:tollbooth}
+\end{equation}
+In practice, however, a few dozen well-chosen words from a domain specialist---carrying negligible raw bit volume compared to a million-token code repository or a pretrained model's weights---routinely turn a failing model response into an exact answer. How can a narrow signal deliver far more usable accuracy than its raw bit count?
 
-The answer is that $E$ can carry two distinct kinds of information: \emph{empirical signal about $X$} (which obeys the Additive Empirical Tollbooth) and \emph{routing signal about the active query $S$} (which operates as a \textbf{Multiplicative Routing Lever} on empirical signal already inside $Y$). Table~\ref{tab:duality} sets the two conservation laws side by side. When $(X, Y)$ is statistically independent of $(S, E)$, the clue $E$ contributes literally zero empirical bits about $X$. Yet delivering $b = \log_2 |\mathcal{E}|$ bits of routing information \emph{before} a bottleneck of capacity $C$ multiplies the bottleneck's effective capacity on $X_S$ by up to $2^b$, until the ceiling saturates at $C$. Even without a capacity bottleneck on $Y$, if the transducer must answer $X_S$ directly without ever seeing $S$ (a blind selector), $E$ faces an exact one-shot floor of $H(S)$ nats (Section~4).
+The formal bounds identify two distinct mechanisms depending on \emph{where} the prompt arrives relative to the compression bottleneck:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Before an inference-time bottleneck (Multiplicative Routing Lever).} When bulk inputs (a large repository, long conversation history, or streaming cache $Y$) must pass through an inference-time bottleneck $Z \in \mathcal{Z}$---such as context compaction, KV-cache eviction, a fixed-state SSM, or bi-encoder retrieval---a narrow pre-bottleneck clue $E$ with $(X, Y) \perp (S, E)$ carries zero empirical bits about $X$ yet raises the CTR capacity ceiling on $X_S$ by up to $2^b\times$ (saturating at $C$).
+  \item \textbf{After pretraining compression (Blind-Selector Resolution).} Relative to frozen pretraining weights $W$ compressed from $Y_{\mathrm{train}}$, an inference-time prompt arrives \emph{after} compression and cannot retroactively route pretraining. Instead, on shared structure already retained inside $W$ via $\TC(X)$, the prompt supplies the missing selector $S$ at decoding: as Section~4 proves, zero-error recovery of $X_S$ without seeing $S$ on pairwise distinguishable coordinates forces $H(E) \ge H(S)$ even when $Y = X$ is completely lossless.
+\end{itemize}
+
+Table~\ref{tab:duality} contrasts the Additive Empirical Tollbooth of \citet{deherrera2026grounding} against the Multiplicative Routing Lever formalized here.
 
 \begin{table}[t]
   \centering
   \small
-  \caption{Dual information-conservation laws governing a learned transducer with bulk input $Y$, finite bottleneck $Z \in \gamma$ ($C = \ln |\gamma|$), and narrow external channel $E$ ($|\mathcal{E}| = 2^b$ states).}
+  \caption{Dual finite information-conservation laws (measured in nats; $b = \log_2 |\mathcal{E}|$ bits $= b \ln 2$ nats) for a learned transducer with bulk input $Y \in \mathcal{Y}$ and narrow external channel $E \in \mathcal{E}$. In Column~1, $\hat{Z}$ is any output satisfying $X - (Y, E) - \hat{Z}$; in Column~2, $Z \in \mathcal{Z}$ is an intermediate finite bottleneck ($C = \ln |\mathcal{Z}|$) produced by $K(z \mid y, e)$ without seeing $S$, followed by a decoder $D(\hat{x} \mid s, z)$.}
   \label{tab:duality}
   \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.45cm}>{\raggedright\arraybackslash}p{6.25cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
@@ -133,32 +144,33 @@ The answer is that $E$ can carry two distinct kinds of information: \emph{empiri
     \midrule
     What $E$ carries & Empirical signal about $X$ & Selector clue about $S$, with $(X,Y) \perp (S,E)$ \\
     \addlinespace[3pt]
-    Core inequality & $I(X; Z) - I(X; Y) \le I(X; E \mid Y) \le \ln |\mathcal{E}|$ & $I(X_S; Z \mid S) \le \min\big(C,\; {\Pguess(S \mid E)}(C + \TC(X))\big)$ \\
+    Core inequality & $I(X; \hat{Z}) - I(X; Y) \le I(X; E \mid Y) \le b \ln 2$ & $I(X_S; Z \mid S) \le \min\big(C,\; {\Pguess(S \mid E)}(C + \TC(X))\big)$ \\
     \addlinespace[3pt]
-    Return on $b$ bits & At most $+b$ additive bits & Up to $\times 2^b$ multiplicative capacity (saturating at $C$) \\
+    Return on $b$ bits & At most $+b$ bits ($+b \ln 2$ nats) & Up to $\times 2^b$ of CTR ceiling (saturating at $C$; exact on uniform $S$, $\TC(X)=0$) \\
     \addlinespace[3pt]
-    Where $E$ must act & Anywhere before final output $Z$ & Strictly \emph{before} the finite bottleneck $Z$ \\
+    Where $E$ must act & Anywhere upstream of output $\hat{Z}$ & Strictly \emph{before} finite bottleneck $Z$ \\
     \addlinespace[3pt]
-    Escape / slack term & External grounding $I(X; E \mid Y) > 0$ & Shared target structure $\TC(X) > 0$ \\
+    Slack / escape term & Grounding $I(X; E \mid Y) > 0$ escapes closed zero-gain bound & Shared structure $\TC(X) > 0$ amortizes bottleneck capacity across targets \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
 \subsection{Contributions and Formal Verification Discipline}
+\label{sec:contrib}
 
-Rather than leaving these bounds as informal asymptotics, we formalize the entire finite theory from scratch in the Lean~4 proof assistant \citep{demoura2021lean4}, extending the frozen \texttt{Grounding} library of \citet{deherrera2026grounding} with an independent \texttt{Complementarity} library verified by a dedicated audit gate (\texttt{AuditComplementarity.lean}):
+While classical finite identities such as Watanabe's total correlation decomposition \citep{watanabe1960} and Fano's inequality are well known individually, combining multi-target conservation, partial pre-routing, blind-selector floors, and bounded-access witnesses in one framework introduces subtle hypothesis traps---especially around support coverage, non-uniform selectors, and independence conditions. To guarantee mechanical hypothesis hygiene across every claim, we formalize the entire finite theory in the Lean~4 proof assistant \citep{demoura2021lean4}, building an independent \texttt{Complementarity} library directly atop the frozen \texttt{Grounding} base of \citet{deherrera2026grounding} with a dedicated audit gate (\texttt{AuditComplementarity.lean}):
 
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Total-correlation capacity conservation (Section~2, \thmtag{B1}--\thmtag{B13}).} Exact finite Watanabe decomposition $\sum_i I(X_i; Z) = I(X; Z) + \TC(X) - \TC(X \mid Z)$, isolating $\TC(X)$ as the sole term allowing a finite bottleneck to serve many targets simultaneously, together with independence-free residual entropy and Fano floors.
-  \item \textbf{Non-commutation and the Multiplicative Routing Lever (Section~3, \thmtag{B14}--\thmtag{B26}).} Exact finite one-shot conservation ceiling parameterized continuously by conditional guessing probability $\Pguess(S \mid E)$, matching CTR log-loss and Fano floors, RTC zero-error achievability, exact $2^b$ bucket-routing tightness, exponential two-way separation, and the shared-latent zero-breadth-penalty escape witness.
-  \item \textbf{Infinite-bulk blind-selector floor and access-bounded clutter witness (Section~4, \thmtag{B27}--\thmtag{B32}).} A one-shot Orlitsky--Roche floor forcing $H(E) \ge H(S)$ on $X_S$ alone even when $Y = X$ is uncompressed, plus a self-tagged $N$-slot clutter witness reconciling Shannon invariance with fixed-slot predictive degradation and single-slot routed recovery.
-  \item \textbf{Architectural boundaries and four falsifiable predictions (Sections~5--6).} An explicit map separating bottlenecked regimes (frozen weights, SSMs, compacted KV caches, bi-encoder RAG) from uncompressed $O(N)$ lookup, positioning against classical and 2024--2026 theory, and four sharp experimental predictions.
+  \item \textbf{Total-correlation capacity conservation (Section~2, \thmtag{B1}--\thmtag{B13}).} Exact finite Watanabe decomposition $\sum_i I(X_i; Z) = I(X; Z) + \TC(X) - \TC(X \mid Z)$, isolating $\TC(X)$ as the sole term allowing one bottleneck to serve many targets simultaneously, together with independence-free residual uncertainty and positive-error floors.
+  \item \textbf{Non-commutation and the Multiplicative Routing Lever (Section~3, \thmtag{B14}--\thmtag{B26}).} Exact characterization of query-blindness independence, the one-shot $\Pguess(S \mid E)$ conservation ceiling, matching CTR log-loss and Fano floors, RTC zero-error achievability, exact $2^b$ bucket-routing tightness, parametric uniform separation, and the shared-latent zero-breadth-penalty witness.
+  \item \textbf{Uncompressed-bulk blind-selector floor and access-bounded clutter witness (Section~4, \thmtag{B27}--\thmtag{B32}).} An Orlitsky--Roche one-shot floor forcing $H(E) \ge H(S)$ for zero-error recovery of $X_S$ alone on distinguishable targets even when $Y = X$, a quantitative collision-entropy floor on $H(X_S \mid Y)$, and a self-tagged $N$-slot clutter witness contrasting constant Shannon information against growing fixed-slot log-loss and single-slot routed recovery.
+  \item \textbf{Architectural boundaries and four falsifiable predictions (Sections~5--6).} An explicit boundary separating bottlenecked model classes (frozen weights, SSMs, compacted KV caches, bi-encoder retrieval) from uncompressed $O(N)$ lookup, positioning against classical and 2024--2026 theory, and four testable experimental predictions.
 \end{itemize}
 
-All \textbf{32 headline theorems} across \textbf{191 audited declarations} in \texttt{Complementarity} compile cleanly under Lean~4 (\texttt{v4.29.1}) with \texttt{warningAsError = true}, zero \texttt{sorry}, zero trust escapes (\texttt{axiom}, \texttt{opaque}, \texttt{partial}, \texttt{unsafe}, \texttt{@[extern]}, \texttt{@[implemented\_by]}), and depend solely on Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Full source code and audit scripts are available at \url{https://github.com/nrdxp/grounding-necessity}.
+All \textbf{32 headline theorems} across \textbf{191 audited declarations} in \texttt{Complementarity} compile cleanly under Lean~4 (\texttt{v4.29.1}) with \texttt{warningAsError = true}, zero \texttt{sorry}, zero trust escapes (\texttt{axiom}, \texttt{opaque}, \texttt{partial}, \texttt{unsafe}, \texttt{@[extern]}, \texttt{@[implemented\_by]}), and depend solely on Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Every theorem in Sections~2--4 carries a bracketed tag \thmtag{B1}--\thmtag{B32}; Appendix~A provides the complete notation translation and 1-to-1 declaration map to Lean~4. Source code and audit scripts are available at \url{https://github.com/nrdxp/grounding-necessity}.
 
 \begin{layerbox}{Two Separate Layers in This Paper}
-  \textbf{Formal layer (Sections~2--4 and Appendix~A):} Machine-checked finite information theory over \texttt{[Fintype]} types and $\mathbb{R}$. Every inequality states its exact probabilistic hypotheses and links directly to its Lean~4 theorem tag (\thmtag{B1}--\thmtag{B32}).\\
+  \textbf{Formal layer (Sections~2--4 and Appendix~A):} Machine-checked finite information theory over finite sets and $\mathbb{R}$. Every inequality states its exact probabilistic hypotheses and links via \thmtag{B1}--\thmtag{B32} to its checked Lean~4 proof.\\
   \textbf{Architectural and empirical layer (Sections~5--6):} Scope mappings onto concrete model families, literature synthesis, falsifiable empirical predictions, and workflow guidance built on top of the formal bounds. As in \citet{deherrera2026grounding}, we maintain strict epistemic restraint regarding human cognition: a narrow routing interface $E$ is an engineered communication channel, not an asserted channel model of the human brain.
 \end{layerbox}
 
@@ -167,114 +179,118 @@ All \textbf{32 headline theorems} across \textbf{191 audited declarations} in \t
 \label{sec:tc}
 % ============================================================
 
-Before comparing selection orders, we pin down what a single finite bottleneck can hold when faced with $k$ targets simultaneously. A 10-bit register can recover a thousand targets without error if all thousand are copies of one shared rule, yet it cannot preserve more than $10/k$ bits per target if those targets are mutually independent. Total correlation measures the exact distance between those two extremes.
+Before comparing selection orders, we pin down what a single finite bottleneck can hold when faced with $k$ targets simultaneously. A 10-bit register ($10 \ln 2$ nats) can recover a thousand targets without error if all thousand are copies of one shared rule, yet it cannot preserve more than $10 / k$ bits per target \emph{on average} if those targets are mutually independent. Total correlation measures the exact gap between those two extremes.
 
 \subsection{Finite Probabilistic Setup and Conventions}
 \label{sec:setup}
 
-We build directly on the finite probability foundation of \texttt{Grounding} \citep{deherrera2026grounding}. All alphabets ($\iota, \alpha, \beta, \gamma, \varepsilon$) are finite types (\texttt{[Fintype]}). A finite distribution $P \in \mathrm{FinDist}(\alpha)$ assigns non-negative probabilities summing to $1$; a stochastic kernel $K : \mathrm{Kernel}(\beta, \gamma)$ assigns a finite distribution $K(\cdot \mid b)$ to each $b \in \beta$. For a joint law $P$ on $\alpha \times \beta$, we write $P_X$ and $P_Y$ for its marginals, $P_X \otimes P_Y$ for their product, and $P_{X \mid Y = y}$ for the conditional law on support points $P_Y(y) > 0$.
+All alphabets---the target index set $\mathcal{I}$ (with $k = |\mathcal{I}|$), per-target answer alphabet $\mathcal{A}$, bulk input alphabet $\mathcal{Y}$, bottleneck alphabet $\mathcal{Z}$, and routing-clue alphabet $\mathcal{E}$---are finite sets. We write $\Delta(\mathcal{A})$ for the set of probability distributions on $\mathcal{A}$, and $K : \mathcal{Y} \to \Delta(\mathcal{Z})$ for a stochastic kernel assigning a distribution $K(\cdot \mid y)$ to each $y \in \mathcal{Y}$. For a distribution $P \in \Delta(\mathcal{A})$, its support is $\supp(P) := \{a \in \mathcal{A} : P(a) > 0\}$. A distribution $P$ is \textbf{absolutely continuous} with respect to $Q$ (written $P \ll Q$) if $Q(a) = 0 \implies P(a) = 0$ for all $a$. For a joint law $P$ on $\mathcal{A} \times \mathcal{Z}$, we write $P_X$ and $P_Z$ for its marginals, $P_X \otimes P_Z$ for their product, and $P_{X \mid Z = z}$ for the conditional law on each $z \in \supp(P_Z)$.
 
-Entropy, conditional entropy, mutual information, and Kullback--Leibler divergence are measured in natural logarithms (\textbf{nats}, $\ln$):
-\[
-  H(X) = -\sum_x P_X(x)\ln P_X(x), \qquad
+All information quantities are measured in natural logarithms (\textbf{nats}, $\ln$), with $0 \ln 0 := 0$:
+\begin{gather*}
+  H(X) = -\sum_{x} P_X(x) \ln P_X(x), \qquad
   H(X \mid Z) = H(X, Z) - H(Z), \qquad
-  I(X; Z) = H(X) - H(X \mid Z),
-\]
-with $0 \ln 0 := 0$. Every entropy and mutual-information inequality converts to bits by dividing both sides by $\ln 2$, while alphabet-size ratios such as $|\mathcal{E}| = 2^b$ for a $b$-bit routing clue are base-invariant. For a decoder $D : \mathrm{Kernel}(\gamma, \alpha)$, $\Pe$ denotes the exact error probability $\Pr(\hat{X} \neq X)$; for a predictive kernel $q : \mathrm{Kernel}(\gamma, \alpha)$ covering the support of $P$, $\mathbb{E}[-\ln q(X \mid Z)]$ denotes expected log-loss.
+  I(X; Z) = H(X) - H(X \mid Z), \\
+  I(X; Z \mid S) = H(X \mid S) - H(X \mid S, Z), \qquad
+  \KL(P \,\|\, Q) = \sum_{x \in \supp(P)} P(x) \ln \frac{P(x)}{Q(x)} \quad (P \ll Q).
+\end{gather*}
+Every entropy and mutual-information inequality converts to bits by dividing both sides by $\ln 2$, while alphabet-size ratios such as $|\mathcal{E}| = 2^b$ for a $b$-bit routing clue are base-invariant. For a stochastic decoder $D : \mathcal{Z} \to \Delta(\mathcal{A})$ forming the Markov chain $X - Z - \hat{X}$, $\Pe := \Pr(\hat{X} \neq X)$ denotes exact classification error probability. For a predictive kernel $q : \mathcal{Z} \to \Delta(\mathcal{A})$ satisfying pairwise \textbf{support coverage}---meaning $P(x, z) > 0 \implies q(x \mid z) > 0$ for every $(x, z)$---expected log-loss $\mathbb{E}[-\ln q(X \mid Z)]$ is well-defined and finite (ruling out zero-probability artifacts under the convention $\ln 0 = 0$).
 
-Two elementary identities anchor the conservation calculus below: mutual information never exceeds the entropy of the bottleneck, and zero mutual information characterizes product distributions.
+Notice that every bound in this section is stated directly for an arbitrary joint distribution on $(X, Z) \in \mathcal{A}^{\mathcal{I}} \times \mathcal{Z}$, without referencing the intermediate corpus $Y$. Because any Markov pipeline $X \to Y \to Z$ induces a joint distribution on $(X, Z)$, every bound below applies immediately to all such pipelines as a special case.
+
+Two elementary identities anchor the conservation calculus: mutual information never exceeds bottleneck entropy, and vanishing mutual information characterizes product distributions.
 
 \begin{lemma}[Bottleneck Entropy Bound and Product Characterization; \thmtag{B1}--\thmtag{B2}]
   \label{lem:basic-mi}
-  For every finite joint distribution $P$ on $\alpha \times \gamma$ (respectively $\alpha \times \beta$):
+  For every finite joint distribution $P$ on $(X, Z) \in \mathcal{A} \times \mathcal{Z}$:
   \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
-    \item $I(X; Z) \le H(Z)$ \textnormal{(\leanref{I\_le\_H\_snd}, \thmtag{B1})}.
-    \item $I(X; Y) = 0 \iff P = P_X \otimes P_Y$ \textnormal{(\leanref{I\_eq\_zero\_iff\_eq\_prod}, \thmtag{B2})}.
+    \item $I(X; Z) \le H(Z)$ \thmtag{B1}.
+    \item $I(X; Z) = 0 \iff P = P_X \otimes P_Z$ \thmtag{B2}.
   \end{enumerate}
 \end{lemma}
 
 \subsection{Total Correlation: Accounting for Shared Structure}
 \label{sec:tc-def}
 
-Let $X = (X_i)_{i \in \iota} \in (\iota \to \alpha)$ be a finite bank of $k = |\iota|$ candidate targets taking values in $\alpha$, and let $P_\otimes \in \mathrm{FinDist}(\iota \to \alpha)$ denote the product of its coordinate marginals,
+Let $X = (X_i)_{i \in \mathcal{I}} \in \mathcal{A}^{\mathcal{I}}$ be a finite bank of $k = |\mathcal{I}|$ candidate targets, and let $P_\otimes \in \Delta(\mathcal{A}^{\mathcal{I}})$ denote the product of its coordinate marginals,
 \[
-  P_\otimes(x) \;:=\; \prod_{i \in \iota} P_{X_i}(x_i).
+  P_\otimes(x) \;:=\; \prod_{i \in \mathcal{I}} P_{X_i}(x_i).
 \]
-Following \citet{watanabe1960}, we define the \textbf{total correlation} (multi-information) of $X$ and its conditional counterpart given a bottleneck $Z \in \gamma$:
+Following \citet{watanabe1960}, we define the \textbf{total correlation} (multi-information) of $X$ and its conditional counterpart given a bottleneck $Z \in \mathcal{Z}$:
 
 \begin{definition}[Total Correlation and Conditional Total Correlation]
-  For $P_X \in \mathrm{FinDist}(\iota \to \alpha)$ and $P \in \mathrm{FinDist}((\iota \to \alpha) \times \gamma)$,
+  For $P_X \in \Delta(\mathcal{A}^{\mathcal{I}})$ and $P \in \Delta(\mathcal{A}^{\mathcal{I}} \times \mathcal{Z})$,
   \[
-    \TC(X) \;:=\; \sum_{i \in \iota} H(X_i) - H(X), \qquad
-    \TC(X \mid Z) \;:=\; \sum_{i \in \iota} H(X_i \mid Z) - H(X \mid Z).
+    \TC(X) \;:=\; \sum_{i \in \mathcal{I}} H(X_i) - H(X), \qquad
+    \TC(X \mid Z) \;:=\; \sum_{i \in \mathcal{I}} H(X_i \mid Z) - H(X \mid Z).
   \]
 \end{definition}
 
-Intuitively, $\TC(X)$ counts the redundancy shared across coordinates: if $k$ coordinates are identical copies of a single uniform bit, $\sum_i H(X_i) = k \ln 2$ while $H(X) = \ln 2$, so $\TC(X) = (k - 1)\ln 2$; if the $k$ coordinates are mutually independent, $\TC(X) = 0$. The conditional version $\TC(X \mid Z)$ averages the same divergence across each fiber $Z = z$, capturing coupling among coordinates that remains after (or is induced by) conditioning on $Z$.
+Intuitively, $\TC(X)$ counts the statistical redundancy shared across coordinates: if $k \ge 1$ coordinates are identical copies of a single uniform bit, $\sum_i H(X_i) = k \ln 2$ while $H(X) = \ln 2$, so $\TC(X) = (k - 1)\ln 2$; if the $k$ coordinates are mutually independent, $\TC(X) = 0$. The conditional counterpart $\TC(X \mid Z)$ averages the same divergence across each realization $Z = z$, capturing coupling among coordinates that remains after (or is induced by) conditioning on $Z$.
 
 \begin{proposition}[KL Characterization and Non-Negativity of Total Correlation; \thmtag{B3}--\thmtag{B8}]
   \label{prop:tc-props}
-  For every $P_X \in \mathrm{FinDist}(\iota \to \alpha)$ and $P \in \mathrm{FinDist}((\iota \to \alpha) \times \gamma)$:
+  For every $P_X \in \Delta(\mathcal{A}^{\mathcal{I}})$ and $P \in \Delta(\mathcal{A}^{\mathcal{I}} \times \mathcal{Z})$:
   \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
-    \item $P_X \ll P_\otimes$ and $\TC(X) = \KL(P_X \,\|\, P_\otimes) \ge 0$, with $\TC(X) = 0$ if and only if $P_X = P_\otimes$ \textnormal{(\leanref{TC\_eq\_kl\_prodMarginals}, \leanref{TC\_nonneg}, \leanref{TC\_eq\_zero\_iff}; \thmtag{B3}--\thmtag{B5})}.
-    \item $\TC(X \mid Z) = \sum_{z : P_Z(z) > 0} P_Z(z)\,\TC(X \mid Z = z) \ge 0$, with $\TC(X \mid Z) = 0$ if and only if the coordinates of $X$ are mutually independent given $Z = z$ for every $z \in \supp(P_Z)$ \textnormal{(\leanref{TC\_cond\_eq\_sum}, \leanref{TC\_cond\_nonneg}, \leanref{TC\_cond\_eq\_zero\_iff}; \thmtag{B6}--\thmtag{B8})}.
+    \item $P_X \ll P_\otimes$ and $\TC(X) = \KL(P_X \,\|\, P_\otimes) \ge 0$, with $\TC(X) = 0$ if and only if $P_X = P_\otimes$ \thmtag{B3}--\thmtag{B5}.
+    \item $\TC(X \mid Z) = \sum_{z \in \supp(P_Z)} P_Z(z)\,\TC(X \mid Z = z) \ge 0$, with $\TC(X \mid Z) = 0$ if and only if the coordinates of $X$ are mutually independent given $Z = z$ for every $z \in \supp(P_Z)$ \thmtag{B6}--\thmtag{B8}.
   \end{enumerate}
 \end{proposition}
 
 \subsection{Exact Capacity Conservation and Multi-Target Floors}
 \label{sec:cap-conservation}
 
-How much total target information $\sum_{i \in \iota} I(X_i; Z)$ can a single representation $Z \in \gamma$ deliver across all $k$ coordinates? Substituting $I(X_i; Z) = H(X_i) - H(X_i \mid Z)$ yields an exact accounting identity with zero approximations.
+How much summed target information $\sum_{i \in \mathcal{I}} I(X_i; Z)$ can a single representation $Z \in \mathcal{Z}$ deliver across all $k$ coordinates? Expanding $I(X_i; Z) = H(X_i) - H(X_i \mid Z)$ yields an exact identity.
 
-\begin{theorem}[Exact Watanabe Decomposition and Capacity Conservation; \thmtag{B9}--\thmtag{B11}]
+\begin{theorem}[Watanabe Decomposition and Capacity Conservation; \thmtag{B9}--\thmtag{B11}]
   \label{thm:capacity-conservation}
-  For every joint distribution $P$ on $(\iota \to \alpha) \times \gamma$---with no independence assumption on the coordinates of $X$---the following hold:
+  For every joint distribution $P \in \Delta(\mathcal{A}^{\mathcal{I}} \times \mathcal{Z})$---with no independence assumption on the coordinates of $X$---the following hold:
   \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
-    \item \textnormal{\textbf{Exact identity}} \textnormal{(\leanref{sum\_I\_eq}, \thmtag{B9})}:
+    \item \textnormal{\textbf{Exact decomposition}} \thmtag{B9}:
     \begin{equation}
-      \sum_{i \in \iota} I(X_i; Z) \;=\; I(X; Z) + \TC(X) - \TC(X \mid Z).
+      \sum_{i \in \mathcal{I}} I(X_i; Z) \;=\; I(X; Z) + \TC(X) - \TC(X \mid Z).
       \label{eq:watanabe-id}
     \end{equation}
-    \item \textnormal{\textbf{Capacity conservation chain}} \textnormal{(\leanref{capacity\_conservation}, \thmtag{B10})}:
+    \item \textnormal{\textbf{Capacity conservation chain}} \thmtag{B10}:
     \begin{equation}
-      \sum_{i \in \iota} I(X_i; Z) \;\le\; I(X; Z) + \TC(X) \;\le\; H(Z) + \TC(X) \;\le\; \ln |\gamma| + \TC(X).
+      \sum_{i \in \mathcal{I}} I(X_i; Z) \;\le\; I(X; Z) + \TC(X) \;\le\; H(Z) + \TC(X) \;\le\; \ln |\mathcal{Z}| + \TC(X).
       \label{eq:cap-conservation}
     \end{equation}
-    \item \textnormal{\textbf{Residual uncertainty floor}} \textnormal{(\leanref{sum\_H\_cond\_ge}, \thmtag{B11})}:
+    \item \textnormal{\textbf{Residual uncertainty floor}} \thmtag{B11}:
     \begin{equation}
-      \sum_{i \in \iota} H(X_i \mid Z) \;\ge\; H(X) - I(X; Z) \;\ge\; H(X) - \ln |\gamma|.
+      \sum_{i \in \mathcal{I}} H(X_i \mid Z) \;\ge\; H(X) - I(X; Z) \;\ge\; H(X) - \ln |\mathcal{Z}|.
       \label{eq:sum-h-cond}
     \end{equation}
   \end{enumerate}
 \end{theorem}
 
-Equation~\eqref{eq:watanabe-id} exposes the exact anatomy of multi-target compression. Two opposing terms govern whether a single bottleneck $Z$ can serve many coordinates at once:
+Equation~\eqref{eq:watanabe-id} isolates the two opposing effects in multi-target compression:
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Shared input structure $\TC(X) \ge 0$ (amortizable redundancy).} When coordinates obey a common law or share a latent cause, a single bit stored in $Z$ pays off across many targets simultaneously, letting $\sum_i I(X_i; Z)$ exceed $\ln |\gamma|$ by up to $\TC(X)$.
-  \item \textbf{Conditional coupling $\TC(X \mid Z) \ge 0$ (collider or synergy waste).} Storing a mixed summary that entangles otherwise independent coordinates wastes individual coordinate fidelity. For instance, if $X_1, X_2$ are independent uniform bits ($\TC(X) = 0$) and $Z = X_1 \oplus X_2$, then $I(X; Z) = \ln 2$ yet $I(X_1; Z) = I(X_2; Z) = 0$: the full bottleneck budget is absorbed by $\TC(X \mid Z) = \ln 2$.
+  \item \textbf{Shared input structure $\TC(X) \ge 0$ (amortizable redundancy).} When coordinates obey a common law or share a latent cause, a single nat stored in $Z$ pays off across many targets simultaneously, letting $\sum_i I(X_i; Z)$ exceed $\ln |\mathcal{Z}|$ by up to $\TC(X)$.
+  \item \textbf{Conditional coupling $\TC(X \mid Z) \ge 0$ (conditioning-induced synergy waste).} Storing a mixed summary that entangles otherwise independent coordinates wastes individual coordinate fidelity. For instance, if $X_1, X_2$ are independent uniform bits ($\TC(X) = 0$) and $Z = X_1 \oplus X_2$, then $I(X; Z) = \ln 2$ yet $I(X_1; Z) = I(X_2; Z) = 0$: the full bottleneck budget is absorbed by $\TC(X \mid Z) = \ln 2$.
 \end{itemize}
 
 Averaging Eqs.~\eqref{eq:cap-conservation} and \eqref{eq:sum-h-cond} across coordinates separates two pigeonhole consequences: one requiring coordinate independence, and a stronger error floor requiring no independence at all.
 
 \begin{corollary}[Pigeonhole Breadth Ceiling and Overflow Error Floor; \thmtag{B12}--\thmtag{B13}]
   \label{cor:pigeonhole}
-  Let $P \in \mathrm{FinDist}((\iota \to \alpha) \times \gamma)$ with $k = |\iota|$.
+  Let $P \in \Delta(\mathcal{A}^{\mathcal{I}} \times \mathcal{Z})$ with $k = |\mathcal{I}|$.
   \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
-    \item \textnormal{\textbf{Independent-target dilution}} \textnormal{(\leanref{exists\_I\_le\_avg}, \thmtag{B12})}: If $k \ge 1$ and $\TC(X) = 0$, then there exists a coordinate $i \in \iota$ such that
+    \item \textnormal{\textbf{Independent-target dilution}} \thmtag{B12}: If $k \ge 1$ and $\TC(X) = 0$, then there exists a coordinate $i \in \mathcal{I}$ such that
     \[
-      I(X_i; Z) \;\le\; \frac{H(Z)}{k} \;\le\; \frac{\ln |\gamma|}{k}.
+      I(X_i; Z) \;\le\; \frac{H(Z)}{k} \;\le\; \frac{\ln |\mathcal{Z}|}{k}.
     \]
-    \item \textnormal{\textbf{Independence-free capacity overflow}} \textnormal{(\leanref{exists\_H\_cond\_pos\_and\_fano}, \thmtag{B13})}: Whenever $H(X) > \ln |\gamma|$ (regardless of $\TC(X)$), automatically $k \ge 1$ and there exists a coordinate $i \in \iota$ with
+    \item \textnormal{\textbf{Independence-free capacity overflow}} \thmtag{B13}: Whenever $H(X) > \ln |\mathcal{Z}|$ (regardless of $\TC(X)$, which implies $k \ge 1$ since $H(X) > 0$), there exists a coordinate $i \in \mathcal{I}$ with
     \[
-      H(X_i \mid Z) \;\ge\; \frac{H(X) - \ln |\gamma|}{k} \;>\; 0,
+      H(X_i \mid Z) \;\ge\; \frac{H(X) - \ln |\mathcal{Z}|}{k} \;>\; 0,
     \]
-    which forces strictly positive classification error $\Pe > 0$ for every closed decoder $K : \mathrm{Kernel}(\gamma, \alpha)$ applied to $Z$.
+    which forces strictly positive classification error $\Pe > 0$ for every decoder $D : \mathcal{Z} \to \Delta(\mathcal{A})$ applied to $Z$.
   \end{enumerate}
 \end{corollary}
 
 \begin{remark}[What Escapes the Breadth Ceiling]
   \label{rem:tc-escape}
-  Theorem~\ref{thm:capacity-conservation} does \emph{not} claim that finite-capacity models fail to generalize across many tasks. Whenever $k$ targets are strongly correlated (governed by grammar, physical laws, or a low-dimensional shared latent $U$), their joint entropy $H(X)$ stays small while $\TC(X)$ grows linearly in $k$. In that regime, Eq.~\eqref{eq:cap-conservation} permits $\sum_i I(X_i; Z) = k H(U)$ at a fixed bottleneck capacity $C = H(U)$ (formalized explicitly by \leanref{shared\_latent\_zero\_breadth\_penalty}, \thmtag{B26}, in Section~3). The conservation bound bites where targets carry \emph{independent specifics}: project conventions, user-local intent, arbitrary database bindings, or idiosyncratic edge cases whose joint entropy exceeds $\ln |\gamma|$. Because a fixed bottleneck cannot store all independent specifics at once, performance turns on whether selection happens before or after compression.
+  Theorem~\ref{thm:capacity-conservation} does \emph{not} claim that finite-capacity models fail to generalize across many tasks. Whenever $k$ targets are determined by a shared rule or low-dimensional latent variable $U \in \mathcal{A}$, their joint entropy $H(X) = H(U)$ stays constant while $\TC(X) = (k - 1)H(U)$ grows linearly in $k$. In that regime, Eq.~\eqref{eq:cap-conservation} permits $\sum_i I(X_i; Z) = k H(U)$ at bottleneck entropy $H(Z) = H(U)$ inside a fixed alphabet $|\mathcal{Z}| = |\mathcal{A}|$ (capacity $C = \ln |\mathcal{A}|$, independent of $k$; formalized explicitly in Section~3, \thmtag{B26}). The conservation bound bites where targets carry \emph{independent specifics}---project conventions, user-local intent, arbitrary database bindings, or idiosyncratic edge cases---whose joint entropy exceeds $\ln |\mathcal{Z}|$. Because a fixed bottleneck cannot store all independent specifics at once, performance turns on whether selection happens before or after compression.
 \end{remark}
 
 \bibliographystyle{tmlr}
