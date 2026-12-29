@@ -23,6 +23,21 @@ Finishing that first paper unlocked an expansion. Lingering intuitions from both
 
 ---
 
+## Key Takeaways (In Plain English)
+
+Public debate around "AI" keeps swinging between two mirrors of the same false premise: labs promising that enough compute sealed inside a data center will bootstrap into autonomous "superintelligence," and policymakers reacting as if model weights are self-directed hazards that must be locked away from the public.
+
+The Lean 4 libraries below prove elementary finite information bounds; taken together with the engineering and governance arguments built *on top of* those bounds ([Paper 1](grounding-necessity.pdf), Sections 3–5; [Paper 2](routing-compression.pdf), Sections 1 & 6), they draw four clear lines that public discourse routinely blurs:
+
+- **Refining is not originating (Three-Source Accounting).** Every accurate answer a statistical model produces comes from at most three places: facts already in its training data and prompt, deductive reorganization of what those inputs already fix (solving a puzzle or finding a bug in code you handed it), or fresh evidence crossing an external channel (sensors, experiments, live tests, or a human). Scaling closed compute or running synthetic self-play loops can speed up refining dramatically, while originating zero new facts about the outside world.
+- **Order matters across every bottleneck.** Whenever information passes through limited capacity (frozen weights, summaries, compressed context, or agent handoffs), compressing first and picking out what matters later dilutes unrelated local details. Knowing what you are looking for *before* compression multiplies how much of that same bottleneck lands on the right detail, without adding any raw data. Models handle shared patterns and general rules well; orthogonal local specifics still demand upfront human framing.
+- **Checking syntax is not checking reality.** Even when a model gets a deductive task right, raw output is an unchecked voucher until verified. Pairing models with compilers, test suites, or proof checkers settles mechanical checking, while abstaining on ambiguity merely trades error for coverage without creating missing facts. Whether a formal specification matches your actual goal, whether the world changed since training, and whether a result makes sense to a human stay permanently outside pure syntax.
+- **Real safety lives at interfaces and open verification, not sealed weights.** Information bounds govern passive estimation, not physical action: refining public knowledge can still lower real-world barriers, and a random coin flip wired to a launch switch needs zero information to cause damage. Security therefore belongs at capability-bearing interfaces (sandboxes, least privilege, generator–verifier separation, physical choke points such as synthesis screening) paired with **defeasible, open verification**: deterministic verification of concrete outputs, open weights for independent auditing and defensive parity, and auditable provenance wherever system-level alignment is claimed. Because frontier models refine humanity's collective public work rather than private magic from any single lab, concentrating opaque control or restricting open weights erodes the exact distributed routing and open scrutiny these tools depend on.
+
+**In practice:** use learned transducers to accelerate your own thinking rather than replace it. Route before every lossy boundary, keep orthogonal local specifics modular instead of dumping bulk context, verify deductive work mechanically, harden live interfaces, and treat any alignment claim that cannot be independently tested as faith rather than engineering.
+
+---
+
 ## What "Grounding" Means Here
 
 In modern machine-learning marketing, "grounding" is often used loosely to mean bolting web search or retrieval onto a chatbot. Here the phrase **grounding necessity** carries an exact information-theoretic meaning—a quantitative form of the classical *symbol grounding* question of how internal representations connect to external reality:
@@ -54,18 +69,6 @@ $$I(X_S; Z \mid S) \le \min\!\Big(C,\; P_{\mathrm{guess}}(S \mid E)\,\big(C + \m
 | **Multiplicative Routing Lever** | *Routing Compression* (`Complementarity/`) | Routing clue about $S$ ($(X, Y) \perp (S, E)$) | Linear in $\lvert\mathcal{E}\rvert = 2^b$ (up to $\times 2^b$ of CTR ceiling, saturating at $\min(H(X_S \mid S), C)$) |
 
 This repository is the probabilistic, quantitative companion to [factoring-trust](https://github.com/Cyphrme/factoring-trust) (Tim DeHerrera & Zach Collier), whose determination face ($\mathsf{D}$) corresponds on finite, full-support spaces and `Bool`-valued claims to the zero-error limit $H(\varphi(R, X) \mid R) = 0$ (`Bridge.lean`).
-
----
-
-## Key Takeaways
-
-The Lean 4 libraries prove finite information bounds; the five operational and governance conclusions below live in the exposition layer built *on top of* those bounds ([Paper 1](grounding-necessity.pdf), Section 5; [Paper 2](routing-compression.pdf), Section 6.3):
-
-1. **Statistical models are information refineries, not autonomous oracles.** Closed architectures, parameter counts, test-time search, and synthetic self-play loops can distill and reorganize structure already entailed by their inputs $Y$, while originating zero unobserved empirical bits on their own. Calling them "artificial intelligence" or projecting closed "recursive self-improvement" misstates what finite computation can originate without an external grounding channel $E$.
-2. **Selection and compression do not commute.** Across any finite bottleneck (frozen weights, recurrent state, compacted context, compressed memory), compressing bulk context before knowing what matters dilutes independent local specifics as $1/k$. Spending narrow operator bandwidth on upfront understanding and routing *before* compression multiplies usable capacity by up to $2^b\times$ without adding empirical bulk—and even with infinite memory, vague objectives hit a hard selector floor.
-3. **Separate shared rules from local specifics, and verify deterministically.** Frozen weights amortize shared regularities efficiently via total correlation ($\mathrm{TC}(X) \gg 0$), whereas orthogonal local specifics must stay modular and routed on demand. Use learned transducers to compress deductive iteration time, supply $E$ before every lossy boundary, and discharge deductive outputs through compilers, test suites, or proof kernels rather than trusting unchecked outputs as vouchers.
-4. **Harden capability-bearing interfaces ($E$), not just model weights.** Information bounds govern passive estimation, not causal actuation (a random coin flip wired to a launch switch needs zero mutual information to do harm, and deductive refinement of public knowledge is real). Operational security therefore belongs at capability-bearing interfaces: sandboxes, least-privilege permissions, generator–verifier separation, rate-limited live telemetry, and physical choke points such as nucleic-acid synthesis screening.
-5. **Alignment requires defeasible open verification, not closed-lab faith.** Perfect, permanent alignment sealed inside opaque weights is informationally unattainable: unwritten human intent sits behind determination limits ($\mathsf{D}$), billion-parameter weights hit certifiability limits ($\mathsf{C}$), and shifting environments break monotonicity ($\mathsf{M}$). Warranted safety depends on keeping claims permanently open to independent refutation: deterministic verification of concrete outputs, open weights for independent behavioral auditing and defensive parity, and verifiable training provenance wherever system-level alignment claims are made. Because the empirical signal compressed into frontier models comes from humanity's collective public work rather than any single laboratory, concentrating opaque control or restricting open weights erodes the distributed routing and open verification these systems rely on.
 
 ---
 
