@@ -3,6 +3,10 @@
 /.direnv/
 /.worktrees/
 
+# Python bytecode
+__pycache__/
+*.py[cod]
+
 # Working notes, not part of the artifact
 /.ledger/
 /.scratch/

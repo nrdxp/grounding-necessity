@@ -1,0 +1,1617 @@
+{
+  "config": {
+    "b_values": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "h_ans_nats": 1.3862943611198906,
+    "k_targets": 64,
+    "n_ans": 4,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "slot_configs": [
+      2,
+      4
+    ]
+  },
+  "experiment": "exp2_routing_lever",
+  "runs": [
+    {
+      "b": 0,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.04332169878499658,
+      "metrics": {
+        "accuracy": 0.28472900390625,
+        "ce_nats": 1.3667997121810913,
+        "excess_accuracy": 0.03472900390625,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.019494648938799264,
+        "temperature": 0.9329538345336914
+      },
+      "n_distinct_codes": 16,
+      "n_slots": 2,
+      "seed": 1
+    },
+    {
+      "b": 0,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.04332169878499658,
+      "metrics": {
+        "accuracy": 0.27471923828125,
+        "ce_nats": 1.344639778137207,
+        "excess_accuracy": 0.02471923828125,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.04165458298268354,
+        "temperature": 0.3457303047180176
+      },
+      "n_distinct_codes": 16,
+      "n_slots": 2,
+      "seed": 2
+    },
+    {
+      "b": 0,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.04332169878499658,
+      "metrics": {
+        "accuracy": 0.27734375,
+        "ce_nats": 1.366017460823059,
+        "excess_accuracy": 0.02734375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.02027690029683149,
+        "temperature": 0.7837634682655334
+      },
+      "n_distinct_codes": 12,
+      "n_slots": 2,
+      "seed": 4
+    },
+    {
+      "b": 1,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.08664339756999316,
+      "metrics": {
+        "accuracy": 0.28314208984375,
+        "ce_nats": 1.3296905755996704,
+        "excess_accuracy": 0.03314208984375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.05660378552022016,
+        "temperature": 0.7656905651092529
+      },
+      "n_distinct_codes": 9,
+      "n_slots": 2,
+      "seed": 1
+    },
+    {
+      "b": 0,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.04332169878499658,
+      "metrics": {
+        "accuracy": 0.27227783203125,
+        "ce_nats": 1.367278814315796,
+        "excess_accuracy": 0.02227783203125,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.019015546804094674,
+        "temperature": 0.8537977933883667
+      },
+      "n_distinct_codes": 12,
+      "n_slots": 2,
+      "seed": 3
+    },
+    {
+      "b": 0,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.04332169878499658,
+      "metrics": {
+        "accuracy": 0.27667236328125,
+        "ce_nats": 1.3428467512130737,
+        "excess_accuracy": 0.02667236328125,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.04344760990681684,
+        "temperature": 0.9999265670776367
+      },
+      "n_distinct_codes": 16,
+      "n_slots": 2,
+      "seed": 0
+    },
+    {
+      "b": 1,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.08664339756999316,
+      "metrics": {
+        "accuracy": 0.3026123046875,
+        "ce_nats": 1.3326847553253174,
+        "excess_accuracy": 0.0526123046875,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.05360960579457319,
+        "temperature": 0.999840259552002
+      },
+      "n_distinct_codes": 16,
+      "n_slots": 2,
+      "seed": 0
+    },
+    {
+      "b": 1,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.08664339756999316,
+      "metrics": {
+        "accuracy": 0.26507568359375,
+        "ce_nats": 1.3510710000991821,
+        "excess_accuracy": 0.01507568359375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.035223361020708444,
+        "temperature": 1.156631350517273
+      },
+      "n_distinct_codes": 6,
+      "n_slots": 2,
+      "seed": 2
+    },
+    {
+      "b": 1,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.08664339756999316,
+      "metrics": {
+        "accuracy": 0.27874755859375,
+        "ce_nats": 1.3364500999450684,
+        "excess_accuracy": 0.02874755859375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.04984426117482221,
+        "temperature": 0.6122256517410278
+      },
+      "n_distinct_codes": 6,
+      "n_slots": 2,
+      "seed": 4
+    },
+    {
+      "b": 2,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.17328679513998632,
+      "metrics": {
+        "accuracy": 0.293212890625,
+        "ce_nats": 1.3063567876815796,
+        "excess_accuracy": 0.043212890625,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.07993757343831098,
+        "temperature": 0.9997724890708923
+      },
+      "n_distinct_codes": 6,
+      "n_slots": 2,
+      "seed": 1
+    },
+    {
+      "b": 2,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.17328679513998632,
+      "metrics": {
+        "accuracy": 0.3271484375,
+        "ce_nats": 1.2675954103469849,
+        "excess_accuracy": 0.0771484375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.11869895077290571,
+        "temperature": 0.8603246212005615
+      },
+      "n_distinct_codes": 16,
+      "n_slots": 2,
+      "seed": 4
+    },
+    {
+      "b": 1,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.08664339756999316,
+      "metrics": {
+        "accuracy": 0.27459716796875,
+        "ce_nats": 1.3429511785507202,
+        "excess_accuracy": 0.02459716796875,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.04334318256917036,
+        "temperature": 1.0
+      },
+      "n_distinct_codes": 12,
+      "n_slots": 2,
+      "seed": 3
+    },
+    {
+      "b": 2,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.17328679513998632,
+      "metrics": {
+        "accuracy": 0.311767578125,
+        "ce_nats": 1.2936490774154663,
+        "excess_accuracy": 0.061767578125,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.09264528370442426,
+        "temperature": 0.9124723672866821
+      },
+      "n_distinct_codes": 9,
+      "n_slots": 2,
+      "seed": 3
+    },
+    {
+      "b": 2,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.17328679513998632,
+      "metrics": {
+        "accuracy": 0.33428955078125,
+        "ce_nats": 1.2438457012176514,
+        "excess_accuracy": 0.08428955078125,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.1424486599022392,
+        "temperature": 0.7123668789863586
+      },
+      "n_distinct_codes": 12,
+      "n_slots": 2,
+      "seed": 0
+    },
+    {
+      "b": 3,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.34657359027997264,
+      "metrics": {
+        "accuracy": 0.38262939453125,
+        "ce_nats": 1.169783592224121,
+        "excess_accuracy": 0.13262939453125,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.21651076889576948,
+        "temperature": 1.1334097385406494
+      },
+      "n_distinct_codes": 12,
+      "n_slots": 2,
+      "seed": 1
+    },
+    {
+      "b": 3,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.34657359027997264,
+      "metrics": {
+        "accuracy": 0.32952880859375,
+        "ce_nats": 1.267354130744934,
+        "excess_accuracy": 0.07952880859375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.11894023037495649,
+        "temperature": 0.5112995505332947
+      },
+      "n_distinct_codes": 6,
+      "n_slots": 2,
+      "seed": 0
+    },
+    {
+      "b": 2,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.17328679513998632,
+      "metrics": {
+        "accuracy": 0.30865478515625,
+        "ce_nats": 1.2849687337875366,
+        "excess_accuracy": 0.05865478515625,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.10132562733235395,
+        "temperature": 0.8644558191299438
+      },
+      "n_distinct_codes": 9,
+      "n_slots": 2,
+      "seed": 2
+    },
+    {
+      "b": 3,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.34657359027997264,
+      "metrics": {
+        "accuracy": 0.30078125,
+        "ce_nats": 1.3024898767471313,
+        "excess_accuracy": 0.05078125,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.08380448437275922,
+        "temperature": 0.699592649936676
+      },
+      "n_distinct_codes": 3,
+      "n_slots": 2,
+      "seed": 2
+    },
+    {
+      "b": 3,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.34657359027997264,
+      "metrics": {
+        "accuracy": 0.3216552734375,
+        "ce_nats": 1.3095815181732178,
+        "excess_accuracy": 0.0716552734375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.0767128429466728,
+        "temperature": 0.8576380014419556
+      },
+      "n_distinct_codes": 9,
+      "n_slots": 2,
+      "seed": 4
+    },
+    {
+      "b": 4,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.6931471805599453,
+      "metrics": {
+        "accuracy": 0.50634765625,
+        "ce_nats": 0.9423484206199646,
+        "excess_accuracy": 0.25634765625,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.443945940499926,
+        "temperature": 0.9883474707603455
+      },
+      "n_distinct_codes": 8,
+      "n_slots": 2,
+      "seed": 0
+    },
+    {
+      "b": 4,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.6931471805599453,
+      "metrics": {
+        "accuracy": 0.52484130859375,
+        "ce_nats": 0.9080998301506042,
+        "excess_accuracy": 0.27484130859375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.4781945309692863,
+        "temperature": 0.9789477586746216
+      },
+      "n_distinct_codes": 12,
+      "n_slots": 2,
+      "seed": 1
+    },
+    {
+      "b": 3,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.34657359027997264,
+      "metrics": {
+        "accuracy": 0.40692138671875,
+        "ce_nats": 1.0829143524169922,
+        "excess_accuracy": 0.15692138671875,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.3033800087028984,
+        "temperature": 0.8793382048606873
+      },
+      "n_distinct_codes": 12,
+      "n_slots": 2,
+      "seed": 3
+    },
+    {
+      "b": 4,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.6931471805599453,
+      "metrics": {
+        "accuracy": 0.43939208984375,
+        "ce_nats": 1.0807650089263916,
+        "excess_accuracy": 0.18939208984375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.30552935219349897,
+        "temperature": 0.9693382978439331
+      },
+      "n_distinct_codes": 9,
+      "n_slots": 2,
+      "seed": 3
+    },
+    {
+      "b": 5,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 1.7481261238572188e-06,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.3862926129937667,
+        "temperature": 1.0
+      },
+      "n_distinct_codes": 16,
+      "n_slots": 2,
+      "seed": 0
+    },
+    {
+      "b": 5,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 1.4563709100912092e-06,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.3862929047489805,
+        "temperature": 1.0
+      },
+      "n_distinct_codes": 16,
+      "n_slots": 2,
+      "seed": 1
+    },
+    {
+      "b": 4,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.6931471805599453,
+      "metrics": {
+        "accuracy": 0.4976806640625,
+        "ce_nats": 0.981777012348175,
+        "excess_accuracy": 0.2476806640625,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.4045173487717155,
+        "temperature": 0.9957123398780823
+      },
+      "n_distinct_codes": 12,
+      "n_slots": 2,
+      "seed": 2
+    },
+    {
+      "b": 4,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 0.6931471805599453,
+      "metrics": {
+        "accuracy": 0.5697021484375,
+        "ce_nats": 0.8829354047775269,
+        "excess_accuracy": 0.3197021484375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.5033589563423637,
+        "temperature": 0.9275400638580322
+      },
+      "n_distinct_codes": 16,
+      "n_slots": 2,
+      "seed": 4
+    },
+    {
+      "b": 5,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 0.874755859375,
+        "ce_nats": 0.1732431948184967,
+        "excess_accuracy": 0.624755859375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.2130511663013939,
+        "temperature": 0.9999719262123108
+      },
+      "n_distinct_codes": 12,
+      "n_slots": 2,
+      "seed": 3
+    },
+    {
+      "b": 5,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 1.8996754533873172e-06,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.3862924614444372,
+        "temperature": 1.0
+      },
+      "n_distinct_codes": 16,
+      "n_slots": 2,
+      "seed": 4
+    },
+    {
+      "b": 0,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.08664339756999316,
+      "metrics": {
+        "accuracy": 0.3157958984375,
+        "ce_nats": 1.3461313247680664,
+        "excess_accuracy": 0.0657958984375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.040163036351824166,
+        "temperature": 0.9072238802909851
+      },
+      "n_distinct_codes": 256,
+      "n_slots": 4,
+      "seed": 0
+    },
+    {
+      "b": 6,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 2.851875251508318e-07,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.3862940759323654,
+        "temperature": 1.0
+      },
+      "n_distinct_codes": 4,
+      "n_slots": 2,
+      "seed": 2
+    },
+    {
+      "b": 0,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.08664339756999316,
+      "metrics": {
+        "accuracy": 0.3255615234375,
+        "ce_nats": 1.331228256225586,
+        "excess_accuracy": 0.0755615234375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.055066104894304635,
+        "temperature": 0.9768982529640198
+      },
+      "n_distinct_codes": 192,
+      "n_slots": 4,
+      "seed": 1
+    },
+    {
+      "b": 6,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 1.244624598939481e-07,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.3862942366574307,
+        "temperature": 1.0
+      },
+      "n_distinct_codes": 4,
+      "n_slots": 2,
+      "seed": 4
+    },
+    {
+      "b": 5,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 2.561136858147961e-09,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.3862943585587537,
+        "temperature": 0.4401776194572449
+      },
+      "n_distinct_codes": 16,
+      "n_slots": 2,
+      "seed": 2
+    },
+    {
+      "b": 0,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.08664339756999316,
+      "metrics": {
+        "accuracy": 0.2889404296875,
+        "ce_nats": 1.3498544692993164,
+        "excess_accuracy": 0.0389404296875,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.036439891820574166,
+        "temperature": 0.9659349918365479
+      },
+      "n_distinct_codes": 213,
+      "n_slots": 4,
+      "seed": 3
+    },
+    {
+      "b": 0,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.08664339756999316,
+      "metrics": {
+        "accuracy": 0.2821044921875,
+        "ce_nats": 1.3681941032409668,
+        "excess_accuracy": 0.0321044921875,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.018100257878923776,
+        "temperature": 0.8860778212547302
+      },
+      "n_distinct_codes": 122,
+      "n_slots": 4,
+      "seed": 2
+    },
+    {
+      "b": 6,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 2.8713822075587814e-07,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.3862940739816698,
+        "temperature": 1.0
+      },
+      "n_distinct_codes": 4,
+      "n_slots": 2,
+      "seed": 3
+    },
+    {
+      "b": 1,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.17328679513998632,
+      "metrics": {
+        "accuracy": 0.32275390625,
+        "ce_nats": 1.256137728691101,
+        "excess_accuracy": 0.07275390625,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.1301566324287895,
+        "temperature": 0.8241100907325745
+      },
+      "n_distinct_codes": 156,
+      "n_slots": 4,
+      "seed": 0
+    },
+    {
+      "b": 0,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.08664339756999316,
+      "metrics": {
+        "accuracy": 0.29498291015625,
+        "ce_nats": 1.3222817182540894,
+        "excess_accuracy": 0.04498291015625,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.06401264286580122,
+        "temperature": 1.130383014678955
+      },
+      "n_distinct_codes": 256,
+      "n_slots": 4,
+      "seed": 4
+    },
+    {
+      "b": 1,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.17328679513998632,
+      "metrics": {
+        "accuracy": 0.30377197265625,
+        "ce_nats": 1.294752597808838,
+        "excess_accuracy": 0.05377197265625,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.09154176331105268,
+        "temperature": 0.9633302688598633
+      },
+      "n_distinct_codes": 78,
+      "n_slots": 4,
+      "seed": 2
+    },
+    {
+      "b": 1,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.17328679513998632,
+      "metrics": {
+        "accuracy": 0.33758544921875,
+        "ce_nats": 1.2581781148910522,
+        "excess_accuracy": 0.08758544921875,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.12811624622883833,
+        "temperature": 0.9728705286979675
+      },
+      "n_distinct_codes": 254,
+      "n_slots": 4,
+      "seed": 1
+    },
+    {
+      "b": 1,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.17328679513998632,
+      "metrics": {
+        "accuracy": 0.34124755859375,
+        "ce_nats": 1.2333109378814697,
+        "excess_accuracy": 0.09124755859375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.15298342323842085,
+        "temperature": 0.845560610294342
+      },
+      "n_distinct_codes": 192,
+      "n_slots": 4,
+      "seed": 4
+    },
+    {
+      "b": 6,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 2.9484331776075123e-07,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.3862940662765728,
+        "temperature": 1.0
+      },
+      "n_distinct_codes": 4,
+      "n_slots": 2,
+      "seed": 0
+    },
+    {
+      "b": 1,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.17328679513998632,
+      "metrics": {
+        "accuracy": 0.3223876953125,
+        "ce_nats": 1.271831750869751,
+        "excess_accuracy": 0.0723876953125,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.1144626102501396,
+        "temperature": 0.8425286412239075
+      },
+      "n_distinct_codes": 108,
+      "n_slots": 4,
+      "seed": 3
+    },
+    {
+      "b": 2,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.34657359027997264,
+      "metrics": {
+        "accuracy": 0.35009765625,
+        "ce_nats": 1.2009038925170898,
+        "excess_accuracy": 0.10009765625,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.18539046860280073,
+        "temperature": 0.8577255010604858
+      },
+      "n_distinct_codes": 32,
+      "n_slots": 4,
+      "seed": 2
+    },
+    {
+      "b": 2,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.34657359027997264,
+      "metrics": {
+        "accuracy": 0.3841552734375,
+        "ce_nats": 1.1199290752410889,
+        "excess_accuracy": 0.1341552734375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.2663652858788017,
+        "temperature": 0.9998679757118225
+      },
+      "n_distinct_codes": 108,
+      "n_slots": 4,
+      "seed": 0
+    },
+    {
+      "b": 2,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.34657359027997264,
+      "metrics": {
+        "accuracy": 0.3331298828125,
+        "ce_nats": 1.2591477632522583,
+        "excess_accuracy": 0.0831298828125,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.12714659786763227,
+        "temperature": 0.9009098410606384
+      },
+      "n_distinct_codes": 16,
+      "n_slots": 4,
+      "seed": 1
+    },
+    {
+      "b": 3,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.6931471805599453,
+      "metrics": {
+        "accuracy": 0.50238037109375,
+        "ce_nats": 1.0128501653671265,
+        "excess_accuracy": 0.25238037109375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.3734441957527641,
+        "temperature": 1.1356767416000366
+      },
+      "n_distinct_codes": 191,
+      "n_slots": 4,
+      "seed": 0
+    },
+    {
+      "b": 6,
+      "capacity_bits": 4,
+      "capacity_nats": 2.772588722239781,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 1.2962830453489005e-07,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.386294231491586,
+        "temperature": 1.0
+      },
+      "n_distinct_codes": 4,
+      "n_slots": 2,
+      "seed": 1
+    },
+    {
+      "b": 2,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.34657359027997264,
+      "metrics": {
+        "accuracy": 0.35687255859375,
+        "ce_nats": 1.1709705591201782,
+        "excess_accuracy": 0.10687255859375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.21532380199971235,
+        "temperature": 0.7976577281951904
+      },
+      "n_distinct_codes": 36,
+      "n_slots": 4,
+      "seed": 4
+    },
+    {
+      "b": 3,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.6931471805599453,
+      "metrics": {
+        "accuracy": 0.5924072265625,
+        "ce_nats": 0.7925313115119934,
+        "excess_accuracy": 0.3424072265625,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.5937630496078972,
+        "temperature": 0.839999258518219
+      },
+      "n_distinct_codes": 192,
+      "n_slots": 4,
+      "seed": 2
+    },
+    {
+      "b": 3,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.6931471805599453,
+      "metrics": {
+        "accuracy": 0.59869384765625,
+        "ce_nats": 0.7786221504211426,
+        "excess_accuracy": 0.34869384765625,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.607672210698748,
+        "temperature": 0.798161506652832
+      },
+      "n_distinct_codes": 192,
+      "n_slots": 4,
+      "seed": 3
+    },
+    {
+      "b": 3,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.6931471805599453,
+      "metrics": {
+        "accuracy": 0.447998046875,
+        "ce_nats": 1.0850800275802612,
+        "excess_accuracy": 0.197998046875,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.30121433353962934,
+        "temperature": 0.9713947176933289
+      },
+      "n_distinct_codes": 32,
+      "n_slots": 4,
+      "seed": 4
+    },
+    {
+      "b": 4,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 0.72772216796875,
+        "ce_nats": 0.5140223503112793,
+        "excess_accuracy": 0.47772216796875,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.8722720108086113,
+        "temperature": 0.8217861652374268
+      },
+      "n_distinct_codes": 88,
+      "n_slots": 4,
+      "seed": 3
+    },
+    {
+      "b": 3,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.6931471805599453,
+      "metrics": {
+        "accuracy": 0.50250244140625,
+        "ce_nats": 0.9058544635772705,
+        "excess_accuracy": 0.25250244140625,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.48043989754262006,
+        "temperature": 0.9180617928504944
+      },
+      "n_distinct_codes": 176,
+      "n_slots": 4,
+      "seed": 1
+    },
+    {
+      "b": 2,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 0.34657359027997264,
+      "metrics": {
+        "accuracy": 0.39642333984375,
+        "ce_nats": 1.1210685968399048,
+        "excess_accuracy": 0.14642333984375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 0.2652257642799858,
+        "temperature": 0.631152331829071
+      },
+      "n_distinct_codes": 144,
+      "n_slots": 4,
+      "seed": 3
+    },
+    {
+      "b": 4,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 0.93707275390625,
+        "ce_nats": 0.08659142255783081,
+        "excess_accuracy": 0.68707275390625,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.2997029385620598,
+        "temperature": 0.8001192212104797
+      },
+      "n_distinct_codes": 192,
+      "n_slots": 4,
+      "seed": 4
+    },
+    {
+      "b": 4,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 0.9342041015625,
+        "ce_nats": 0.08831867575645447,
+        "excess_accuracy": 0.6842041015625,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.297975685363436,
+        "temperature": 0.9477670788764954
+      },
+      "n_distinct_codes": 192,
+      "n_slots": 4,
+      "seed": 1
+    },
+    {
+      "b": 5,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 0.9932861328125,
+        "ce_nats": 0.011576186865568161,
+        "excess_accuracy": 0.7432861328125,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.3747181742543224,
+        "temperature": 0.43910515308380127
+      },
+      "n_distinct_codes": 84,
+      "n_slots": 4,
+      "seed": 1
+    },
+    {
+      "b": 5,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 4.889441740374423e-09,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.3862943562304488,
+        "temperature": 0.4492879807949066
+      },
+      "n_distinct_codes": 70,
+      "n_slots": 4,
+      "seed": 2
+    },
+    {
+      "b": 6,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 1.1300971891614608e-06,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.3862932310227014,
+        "temperature": 1.0
+      },
+      "n_distinct_codes": 12,
+      "n_slots": 4,
+      "seed": 1
+    },
+    {
+      "b": 5,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 8.112197136256327e-09,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.3862943530076934,
+        "temperature": 0.2614220678806305
+      },
+      "n_distinct_codes": 176,
+      "n_slots": 4,
+      "seed": 4
+    },
+    {
+      "b": 6,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 4.3274354766253964e-07,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.386293928376343,
+        "temperature": 1.0
+      },
+      "n_distinct_codes": 16,
+      "n_slots": 4,
+      "seed": 2
+    },
+    {
+      "b": 5,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 0.99993896484375,
+        "ce_nats": 0.0021141751203686,
+        "excess_accuracy": 0.74993896484375,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.384180185999522,
+        "temperature": 0.19704079627990723
+      },
+      "n_distinct_codes": 101,
+      "n_slots": 4,
+      "seed": 0
+    },
+    {
+      "b": 5,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 0.0,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.3862943611198906,
+        "temperature": 0.02284952811896801
+      },
+      "n_distinct_codes": 130,
+      "n_slots": 4,
+      "seed": 3
+    },
+    {
+      "b": 6,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 5.611632900581753e-07,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.3862937999566005,
+        "temperature": 1.0
+      },
+      "n_distinct_codes": 48,
+      "n_slots": 4,
+      "seed": 0
+    },
+    {
+      "b": 6,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 7.039612910375581e-07,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.3862936571585995,
+        "temperature": 1.0
+      },
+      "n_distinct_codes": 16,
+      "n_slots": 4,
+      "seed": 3
+    },
+    {
+      "b": 4,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 0.936767578125,
+        "ce_nats": 0.0880623534321785,
+        "excess_accuracy": 0.686767578125,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.298232007687712,
+        "temperature": 0.870949923992157
+      },
+      "n_distinct_codes": 192,
+      "n_slots": 4,
+      "seed": 0
+    },
+    {
+      "b": 6,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 8.389598065150494e-07,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.386293522160084,
+        "temperature": 1.0
+      },
+      "n_distinct_codes": 64,
+      "n_slots": 4,
+      "seed": 4
+    },
+    {
+      "b": 4,
+      "capacity_bits": 8,
+      "capacity_nats": 5.545177444479562,
+      "lean_bound_nats": 1.3862943611198906,
+      "metrics": {
+        "accuracy": 1.0,
+        "ce_nats": 4.387401109084976e-09,
+        "excess_accuracy": 0.75,
+        "h_target": 1.3862943611198906,
+        "mi_nats": 1.3862943567324895,
+        "temperature": 0.38022127747535706
+      },
+      "n_distinct_codes": 256,
+      "n_slots": 4,
+      "seed": 2
+    }
+  ],
+  "runtime_seconds": 686.96,
+  "summary": {
+    "C_4bits": {
+      "alphabet_size": 16,
+      "by_b": {
+        "0": {
+          "accuracy": {
+            "max": 0.28472900390625,
+            "mean": 0.2771484375,
+            "min": 0.27227783203125,
+            "n": 5,
+            "sem": 0.002089899365407025,
+            "std": 0.004673157047183781
+          },
+          "lean_bound_nats": 0.04332169878499658,
+          "mi_nats": {
+            "max": 0.04344760990681684,
+            "mean": 0.028777857785845164,
+            "min": 0.019015546804094674,
+            "n": 5,
+            "sem": 0.005633642869041046,
+            "std": 0.012597208416132724
+          },
+          "ratio_to_bound": {
+            "max": 1.0029064216166856,
+            "mean": 0.6642827634407465,
+            "min": 0.4389381611849498,
+            "n": 5,
+            "sem": 0.1300420580688798,
+            "std": 0.2907828817759903
+          }
+        },
+        "1": {
+          "accuracy": {
+            "max": 0.3026123046875,
+            "mean": 0.2808349609375,
+            "min": 0.26507568359375,
+            "n": 5,
+            "sem": 0.006209660524773598,
+            "std": 0.013885223050590784
+          },
+          "lean_bound_nats": 0.08664339756999316,
+          "mi_nats": {
+            "max": 0.05660378552022016,
+            "mean": 0.04772483921589887,
+            "min": 0.035223361020708444,
+            "n": 5,
+            "sem": 0.003830430697944496,
+            "std": 0.008565103423705858
+          },
+          "ratio_to_bound": {
+            "max": 0.6532960053245132,
+            "mean": 0.5508191109120035,
+            "min": 0.4065325461441415,
+            "n": 5,
+            "sem": 0.04420914697914701,
+            "std": 0.0988546578726522
+          }
+        },
+        "2": {
+          "accuracy": {
+            "max": 0.33428955078125,
+            "mean": 0.3150146484375,
+            "min": 0.293212890625,
+            "n": 5,
+            "sem": 0.007228619050896787,
+            "std": 0.01616368358125523
+          },
+          "lean_bound_nats": 0.17328679513998632,
+          "mi_nats": {
+            "max": 0.1424486599022392,
+            "mean": 0.10701121903004682,
+            "min": 0.07993757343831098,
+            "n": 5,
+            "sem": 0.010872220622354304,
+            "std": 0.024311024377959293
+          },
+          "ratio_to_bound": {
+            "max": 0.8220399008889562,
+            "mean": 0.6175382200565249,
+            "min": 0.46130216312059436,
+            "n": 5,
+            "sem": 0.0627411951012851,
+            "std": 0.1402935772360503
+          }
+        },
+        "3": {
+          "accuracy": {
+            "max": 0.40692138671875,
+            "mean": 0.34830322265625,
+            "min": 0.30078125,
+            "n": 5,
+            "sem": 0.019918967016071463,
+            "std": 0.044540164289511935
+          },
+          "lean_bound_nats": 0.34657359027997264,
+          "mi_nats": {
+            "max": 0.3033800087028984,
+            "mean": 0.15986966705861128,
+            "min": 0.0767128429466728,
+            "n": 5,
+            "sem": 0.04369188756327915,
+            "std": 0.09769803065676984
+          },
+          "ratio_to_bound": {
+            "max": 0.8753696681210441,
+            "mean": 0.4612863517080563,
+            "min": 0.2213464761833175,
+            "n": 5,
+            "sem": 0.12606813902924202,
+            "std": 0.2818969286662795
+          }
+        },
+        "4": {
+          "accuracy": {
+            "max": 0.5697021484375,
+            "mean": 0.5075927734375,
+            "min": 0.43939208984375,
+            "n": 5,
+            "sem": 0.021102393110325645,
+            "std": 0.047186385482611365
+          },
+          "lean_bound_nats": 0.6931471805599453,
+          "mi_nats": {
+            "max": 0.5033589563423637,
+            "mean": 0.42710922575535815,
+            "min": 0.30552935219349897,
+            "n": 5,
+            "sem": 0.03464048451432426,
+            "std": 0.07745847814755784
+          },
+          "ratio_to_bound": {
+            "max": 0.7261934701021724,
+            "mean": 0.61618836191518,
+            "min": 0.4407856812555785,
+            "n": 5,
+            "sem": 0.04997565522280655,
+            "std": 0.11174896229828785
+          }
+        },
+        "5": {
+          "accuracy": {
+            "max": 1.0,
+            "mean": 0.974951171875,
+            "min": 0.874755859375,
+            "n": 5,
+            "sem": 0.025048828125,
+            "std": 0.0560108824442086
+          },
+          "lean_bound_nats": 1.3862943611198906,
+          "mi_nats": {
+            "max": 1.3862943585587537,
+            "mean": 1.3516447008094663,
+            "min": 1.2130511663013939,
+            "n": 5,
+            "sem": 0.03464838362865316,
+            "std": 0.0774761411041593
+          },
+          "ratio_to_bound": {
+            "max": 0.9999999981525303,
+            "mean": 0.975005553450832,
+            "min": 0.8750314509837971,
+            "n": 5,
+            "sem": 0.024993525617938144,
+            "std": 0.05588722227909213
+          }
+        },
+        "6": {
+          "accuracy": {
+            "max": 1.0,
+            "mean": 1.0,
+            "min": 1.0,
+            "n": 5,
+            "sem": 0.0,
+            "std": 0.0
+          },
+          "lean_bound_nats": 1.3862943611198906,
+          "mi_nats": {
+            "max": 1.3862942366574307,
+            "mean": 1.386294136867925,
+            "min": 1.3862940662765728,
+            "n": 5,
+            "sem": 3.972564989248718e-08,
+            "std": 8.882925360995856e-08
+          },
+          "ratio_to_bound": {
+            "max": 0.9999999102193131,
+            "mean": 0.9999998382364007,
+            "min": 0.9999997873155038,
+            "n": 5,
+            "sem": 2.865599904047211e-08,
+            "std": 6.407676181766439e-08
+          }
+        }
+      },
+      "capacity_nats": 2.772588722239781,
+      "knee_b_star": 5,
+      "n_slots": 2
+    },
+    "C_8bits": {
+      "alphabet_size": 256,
+      "by_b": {
+        "0": {
+          "accuracy": {
+            "max": 0.3255615234375,
+            "mean": 0.30147705078125,
+            "min": 0.2821044921875,
+            "n": 5,
+            "sem": 0.008245386524312733,
+            "std": 0.018437244769123992
+          },
+          "lean_bound_nats": 0.08664339756999316,
+          "mi_nats": {
+            "max": 0.06401264286580122,
+            "mean": 0.04275638676228559,
+            "min": 0.018100257878923776,
+            "n": 5,
+            "sem": 0.007930655238506648,
+            "std": 0.017733484219415674
+          },
+          "ratio_to_bound": {
+            "max": 0.7388057793335017,
+            "mean": 0.4934754171862396,
+            "min": 0.20890521824587777,
+            "n": 5,
+            "sem": 0.09153213586874898,
+            "std": 0.2046720779282695
+          }
+        },
+        "1": {
+          "accuracy": {
+            "max": 0.34124755859375,
+            "mean": 0.32554931640625,
+            "min": 0.30377197265625,
+            "n": 5,
+            "sem": 0.006645924192861812,
+            "std": 0.014860738268549434
+          },
+          "lean_bound_nats": 0.17328679513998632,
+          "mi_nats": {
+            "max": 0.15298342323842085,
+            "mean": 0.12345213509144819,
+            "min": 0.09154176331105268,
+            "n": 5,
+            "sem": 0.010094267137597058,
+            "std": 0.022571467502709244
+          },
+          "ratio_to_bound": {
+            "max": 0.8828337041771487,
+            "mean": 0.7124151323343468,
+            "min": 0.5282673918523478,
+            "n": 5,
+            "sem": 0.058251796563278814,
+            "std": 0.13025497692698007
+          }
+        },
+        "2": {
+          "accuracy": {
+            "max": 0.39642333984375,
+            "mean": 0.3641357421875,
+            "min": 0.3331298828125,
+            "n": 5,
+            "sem": 0.01152053731856513,
+            "std": 0.02576070458163478
+          },
+          "lean_bound_nats": 0.34657359027997264,
+          "mi_nats": {
+            "max": 0.2663652858788017,
+            "mean": 0.21189038372578656,
+            "min": 0.12714659786763227,
+            "n": 5,
+            "sem": 0.026179878616586175,
+            "std": 0.05853998822937984
+          },
+          "ratio_to_bound": {
+            "max": 0.7685677540046365,
+            "mean": 0.6113864116265036,
+            "min": 0.36686753241907266,
+            "n": 5,
+            "sem": 0.07553916210244777,
+            "std": 0.16891070142444914
+          }
+        },
+        "3": {
+          "accuracy": {
+            "max": 0.59869384765625,
+            "mean": 0.52879638671875,
+            "min": 0.447998046875,
+            "n": 5,
+            "sem": 0.029025457062929822,
+            "std": 0.06490289507071248
+          },
+          "lean_bound_nats": 0.6931471805599453,
+          "mi_nats": {
+            "max": 0.607672210698748,
+            "mean": 0.4713067374283318,
+            "min": 0.30121433353962934,
+            "n": 5,
+            "sem": 0.0600762050359361,
+            "std": 0.13433447829056833
+          },
+          "ratio_to_bound": {
+            "max": 0.8766856848611171,
+            "mean": 0.679951892825411,
+            "min": 0.43456042524229743,
+            "n": 5,
+            "sem": 0.08667164308077359,
+            "std": 0.19380368565020906
+          }
+        },
+        "4": {
+          "accuracy": {
+            "max": 1.0,
+            "mean": 0.9071533203125,
+            "min": 0.72772216796875,
+            "n": 5,
+            "sem": 0.046540286794878385,
+            "std": 0.10406724496568388
+          },
+          "lean_bound_nats": 1.3862943611198906,
+          "mi_nats": {
+            "max": 1.3862943567324895,
+            "mean": 1.2308953998308616,
+            "min": 0.8722720108086113,
+            "n": 5,
+            "sem": 0.09124911830011362,
+            "std": 0.20403923140597413
+          },
+          "ratio_to_bound": {
+            "max": 0.999999996835159,
+            "mean": 0.887903344594511,
+            "min": 0.6292112521499139,
+            "n": 5,
+            "sem": 0.06582232522853212,
+            "std": 0.14718319364809723
+          }
+        },
+        "5": {
+          "accuracy": {
+            "max": 1.0,
+            "mean": 0.99864501953125,
+            "min": 0.9932861328125,
+            "n": 5,
+            "sem": 0.0013397738157655153,
+            "std": 0.0029958253265259718
+          },
+          "lean_bound_nats": 1.3862943611198906,
+          "mi_nats": {
+            "max": 1.3862943611198906,
+            "mean": 1.3835562861223756,
+            "min": 1.3747181742543224,
+            "n": 5,
+            "sem": 0.0022471377942411626,
+            "std": 0.005024752862732175
+          },
+          "ratio_to_bound": {
+            "max": 1.0,
+            "mean": 0.9980248963897514,
+            "min": 0.9916495463083205,
+            "n": 5,
+            "sem": 0.0016209672759729316,
+            "std": 0.003624593018378137
+          }
+        },
+        "6": {
+          "accuracy": {
+            "max": 1.0,
+            "mean": 1.0,
+            "min": 1.0,
+            "n": 5,
+            "sem": 0.0,
+            "std": 0.0
+          },
+          "lean_bound_nats": 1.3862943611198906,
+          "mi_nats": {
+            "max": 1.386293928376343,
+            "mean": 1.3862936277348656,
+            "min": 1.3862932310227014,
+            "n": 5,
+            "sem": 1.2029920109625325e-07,
+            "std": 2.689971912901395e-07
+          },
+          "ratio_to_bound": {
+            "max": 0.9999996878415149,
+            "mean": 0.9999994709745307,
+            "min": 0.9999991848071947,
+            "n": 5,
+            "sem": 8.677753042529348e-08,
+            "std": 1.9404045695051247e-07
+          }
+        }
+      },
+      "capacity_nats": 5.545177444479562,
+      "knee_b_star": 4,
+      "n_slots": 4
+    }
+  }
+}
