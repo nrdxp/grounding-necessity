@@ -17,7 +17,9 @@ Shared bibliography: [docs/references.bib](docs/references.bib).
 
 ## Author's Note
 
-This repository grew out of intuitions about alignment and "AI" systems that kept surfacing during my work on [factoring-trust](https://github.com/Cyphrme/factoring-trust) and its follow-ups. It was not a planned project—I put it together after getting tired of arguing from intuition against the disconnect between public rhetoric around these systems and what computation actually does. Once formalized, the core boundary turned out to be surprisingly elementary: mostly well-established finite information theory assembled into one self-contained, machine-checked accounting, with `factoring-trust` only supplementing the zero-error verification bridge rather than carrying the main bounds.
+This repository grew out of intuitions about alignment and "AI" systems that kept surfacing during my work on [factoring-trust](https://github.com/Cyphrme/factoring-trust) and its follow-ups. It was not a planned project—I put it together after getting tired of arguing from intuition against the disconnect between public rhetoric around these systems and what computation actually does. Once formalized, *Grounding Necessity* turned out to be surprisingly elementary: well-established finite information theory assembled into one self-contained, machine-checked accounting, with `factoring-trust` supplementing the zero-error verification bridge rather than carrying the main bounds.
+
+Finishing that first paper unlocked a sharper follow-up. Lingering intuitions from both *Grounding Necessity* and the underlying trust work—specifically why narrow human framing can routinely rescue a failing model without adding much raw empirical data—crystallized into *Routing Compression*, which goes beyond positional clarification to establish a finite conservation law with concrete architectural boundaries and falsifiable predictions. Unlike the first whitepaper, this second paper is formatted and refined to a bar worth seriously considering for peer-reviewed publication.
 
 ---
 
