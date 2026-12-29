@@ -24,3 +24,9 @@ name = "Complementarity"
 
 [[lean_lib]]
 name = "AuditComplementarity"
+
+[[lean_lib]]
+name = "Aggregation"
+
+[[lean_lib]]
+name = "AuditAggregation"
