@@ -51,6 +51,96 @@ def IsPermInvariant {n : ℕ} (A : Kernel (Fin n → Bool) Bool) : Prop :=
   ∀ (σ : Equiv.Perm (Fin n)) (v : Fin n → Bool) (b : Bool),
     A.trans (v ∘ σ) b = A.trans v b
 
+private theorem voteCount_comp_perm {n : ℕ} (σ : Equiv.Perm (Fin n)) (v : Fin n → Bool) :
+    voteCount (v ∘ σ) = voteCount v := by
+  ext
+  simp only [voteCount]
+  refine Finset.card_bij (fun j _ => σ j) ?_ ?_ ?_
+  · intro j hj
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Function.comp_apply] at hj ⊢
+    exact hj
+  · intro j₁ _ j₂ _ h
+    exact σ.injective h
+  · intro j hj
+    refine ⟨σ.symm j, ?_, σ.apply_symm_apply j⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Function.comp_apply] at hj ⊢
+    simpa using hj
+
+private theorem exists_perm_of_voteCount_eq {n : ℕ} {v₁ v₂ : Fin n → Bool}
+    (h : voteCount v₁ = voteCount v₂) :
+    ∃ σ : Equiv.Perm (Fin n), v₁ ∘ σ = v₂ := by
+  have hval : (Finset.univ.filter fun j : Fin n => v₁ j = true).card =
+      (Finset.univ.filter fun j : Fin n => v₂ j = true).card :=
+    congrArg Fin.val h
+  have hcard_t : Fintype.card {j : Fin n // v₂ j = true} =
+      Fintype.card {j : Fin n // v₁ j = true} := by
+    simp only [Fintype.card_subtype]
+    exact hval.symm
+  have hcard_f : Fintype.card {j : Fin n // ¬ v₂ j = true} =
+      Fintype.card {j : Fin n // ¬ v₁ j = true} := by
+    have h1 := Fintype.card_subtype_compl (fun j : Fin n => v₁ j = true)
+    have h2 := Fintype.card_subtype_compl (fun j : Fin n => v₂ j = true)
+    omega
+  let e_t : {j : Fin n // v₂ j = true} ≃ {j : Fin n // v₁ j = true} :=
+    Fintype.equivOfCardEq hcard_t
+  let e_f : {j : Fin n // ¬ v₂ j = true} ≃ {j : Fin n // ¬ v₁ j = true} :=
+    Fintype.equivOfCardEq hcard_f
+  let σ : Equiv.Perm (Fin n) :=
+    (Equiv.sumCompl (fun j : Fin n => v₂ j = true)).symm.trans
+      ((Equiv.sumCongr e_t e_f).trans
+        (Equiv.sumCompl (fun j : Fin n => v₁ j = true)))
+  refine ⟨σ, ?_⟩
+  funext j
+  simp only [Function.comp_apply, σ, Equiv.trans_apply]
+  by_cases hj : v₂ j = true
+  · have hsymm : (Equiv.sumCompl (fun i : Fin n => v₂ i = true)).symm j = Sum.inl ⟨j, hj⟩ := by
+      apply (Equiv.sumCompl (fun i : Fin n => v₂ i = true)).injective
+      simp
+    rw [hsymm, Equiv.sumCongr_apply, Sum.map_inl, Equiv.sumCompl_apply_inl, hj]
+    exact (e_t ⟨j, hj⟩).2
+  · have hsymm : (Equiv.sumCompl (fun i : Fin n => v₂ i = true)).symm j = Sum.inr ⟨j, hj⟩ := by
+      apply (Equiv.sumCompl (fun i : Fin n => v₂ i = true)).injective
+      simp
+    rw [hsymm, Equiv.sumCongr_apply, Sum.map_inr, Equiv.sumCompl_apply_inr]
+    have h1 : v₁ (e_f ⟨j, hj⟩).1 = false := Bool.eq_false_iff.mpr (e_f ⟨j, hj⟩).2
+    have h2 : v₂ j = false := Bool.eq_false_iff.mpr hj
+    rw [h1, h2]
+
+private def canonVec {n : ℕ} (k : Fin (n + 1)) : Fin n → Bool :=
+  fun j => decide (j.1 < k.1)
+
+private theorem voteCount_canonVec {n : ℕ} (k : Fin (n + 1)) :
+    voteCount (canonVec k) = k := by
+  ext
+  simp only [voteCount, canonVec, decide_eq_true_eq]
+  have hcard : (Finset.univ.filter fun j : Fin n => j.1 < k.1).card =
+      (Finset.univ : Finset (Fin k.1)).card := by
+    refine Finset.card_bij (fun j hj => ⟨j.1, (Finset.mem_filter.mp hj).2⟩) ?_ ?_ ?_
+    · intro j _; exact Finset.mem_univ _
+    · intro j₁ _ j₂ _ h
+      exact Fin.ext (by simpa using congrArg Fin.val h)
+    · intro i _
+      refine ⟨⟨i.1, lt_of_lt_of_le i.2 (Nat.lt_succ_iff.mp k.2)⟩, ?_, rfl⟩
+      simp [i.2]
+  simpa using hcard
+
+private theorem one_sub_tv_le_bool_err (R₁ R₂ : FinDist Bool) :
+    1 - tv R₁ R₂ ≤ R₁.prob false + R₂.prob true := by
+  let t : Bool → ℝ := fun b => if b then 1 else 0
+  have ht : ∀ b, 0 ≤ t b ∧ t b ≤ 1 := by
+    intro b; cases b <;> norm_num [t]
+  have h1 : expect R₁ t = R₁.prob true := by
+    simp [expect, t]
+  have h2 : expect R₂ t = R₂.prob true := by
+    simp [expect, t]
+  have htv := abs_expect_sub_le_tv R₁ R₂ t ht
+  rw [h1, h2] at htv
+  have hle : R₁.prob true - R₂.prob true ≤ tv R₁ R₂ :=
+    le_trans (le_abs_self _) htv
+  have hsum : R₁.prob true + R₁.prob false = 1 := by
+    simpa [Fintype.sum_bool] using R₁.sum_eq_one
+  linarith
+
 /-- **C11 — Exact Anonymous Factorization Through Vote Counts:** a stochastic aggregator
     `A : Kernel (Fin n → Bool) Bool` is permutation-invariant iff it factors through a
     reduced kernel `A_cnt : Kernel (Fin (n + 1)) Bool` depending only on `voteCount v`. -/
@@ -60,7 +150,28 @@ theorem permInvariant_iff_factors_through_count {n : ℕ}
       ∃ A_cnt : Kernel (Fin (n + 1)) Bool,
         (∀ v b, A.trans v b = A_cnt.trans (voteCount v) b) ∧
         (∀ P : FinDist (Fin n → Bool), A.push P = A_cnt.push (P.map voteCount)) := by
-  sorry
+  constructor
+  · intro hA
+    let A_cnt : Kernel (Fin (n + 1)) Bool :=
+      { trans := fun k b => A.trans (canonVec k) b
+        nonneg := fun k b => A.nonneg (canonVec k) b
+        sum_eq_one := fun k => A.sum_eq_one (canonVec k) }
+    have hfac : ∀ v b, A.trans v b = A_cnt.trans (voteCount v) b := by
+      intro v b
+      obtain ⟨σ, hσ⟩ := exists_perm_of_voteCount_eq (voteCount_canonVec (voteCount v))
+      calc A.trans v b
+          = A.trans (canonVec (voteCount v) ∘ σ) b := by rw [hσ]
+        _ = A.trans (canonVec (voteCount v)) b := hA σ (canonVec (voteCount v)) b
+        _ = A_cnt.trans (voteCount v) b := rfl
+    refine ⟨A_cnt, hfac, fun P => ?_⟩
+    classical
+    ext b
+    simp only [Kernel.push, FinDist.map, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun v _ => ?_
+    simp [hfac]
+  · rintro ⟨A_cnt, hfac, _⟩ σ v b
+    rw [hfac (v ∘ σ) b, voteCount_comp_perm σ v, ← hfac v b]
 
 /-- **C12 — Anonymous Bare-Vote Impossibility (Epistemic Sybil Ceiling):**
     if two vote-vector scenarios `P₁` and `P₂` induce vote-count distributions within
@@ -78,7 +189,25 @@ theorem anonymous_bare_vote_impossibility {n : ℕ}
       (1 - ε) / 2 ≤ max ((A.push P₁).prob false) ((A.push P₂).prob true) ∧
       (P₁.map voteCount = P₂.map voteCount →
         (A.push P₁).prob false + (A.push P₂).prob true = 1) := by
-  sorry
+  obtain ⟨A_cnt, _, hpush⟩ := (permInvariant_iff_factors_through_count A).mp hA
+  have h1 : 1 - tv (P₁.map voteCount) (P₂.map voteCount) ≤
+      (A.push P₁).prob false + (A.push P₂).prob true := by
+    have hdpi : tv (A.push P₁) (A.push P₂) ≤ tv (P₁.map voteCount) (P₂.map voteCount) := by
+      rw [hpush P₁, hpush P₂]
+      exact tv_dpi A_cnt (P₁.map voteCount) (P₂.map voteCount)
+    linarith [one_sub_tv_le_bool_err (A.push P₁) (A.push P₂)]
+  refine ⟨h1, ?_, ?_⟩
+  · have hm1 : (A.push P₁).prob false ≤ max ((A.push P₁).prob false) ((A.push P₂).prob true) :=
+      le_max_left _ _
+    have hm2 : (A.push P₂).prob true ≤ max ((A.push P₁).prob false) ((A.push P₂).prob true) :=
+      le_max_right _ _
+    linarith
+  · intro hEq
+    have hpushEq : A.push P₁ = A.push P₂ := by rw [hpush P₁, hpush P₂, hEq]
+    rw [hpushEq]
+    have hsum : (A.push P₂).prob true + (A.push P₂).prob false = 1 := by
+      simpa [Fintype.sum_bool] using (A.push P₂).sum_eq_one
+    linarith
 
 /-- Deterministic threshold vote rule firing `true` iff at least `τ` agents vote `true`. -/
 def thresholdRule {n : ℕ} (τ : ℕ) (v : Fin n → Bool) : Bool :=
@@ -100,12 +229,38 @@ theorem epistemic_sybil_threshold_dilemma (m₀ d : ℕ) :
     (∀ τ : ℕ,
       (d < τ → ∀ v : Fin (m₀ + d) → Bool, (voteCount v).1 = d → thresholdRule τ v = false) ∧
       (τ ≤ d → ∀ v : Fin (m₀ + d) → Bool, (voteCount v).1 = d → thresholdRule τ v = true)) := by
-  sorry
+  let k : Fin (m₀ + d + 1) := ⟨d, by omega⟩
+  let v₀ : Fin (m₀ + d) → Bool := canonVec k
+  have hv₀ : voteCount v₀ = k := voteCount_canonVec k
+  refine ⟨⟨v₀, congrArg Fin.val hv₀⟩, ?_, ?_⟩
+  · intro f hf
+    have hconst : ∀ v, (voteCount v).1 = d → f v = f v₀ := by
+      intro v hv
+      have hvc : voteCount v₀ = voteCount v := Fin.ext (by rw [hv₀, hv])
+      obtain ⟨σ, hσ⟩ := exists_perm_of_voteCount_eq hvc
+      rw [← hσ, hf σ v₀]
+    cases hf0 : f v₀
+    · exact Or.inl fun v hv => (hconst v hv).trans hf0
+    · exact Or.inr fun v hv => (hconst v hv).trans hf0
+  · intro τ
+    refine ⟨fun hlt v hv => ?_, fun hle v hv => ?_⟩
+    · simp only [thresholdRule, hv, decide_eq_false_iff_not]
+      omega
+    · simp only [thresholdRule, hv, decide_eq_true_eq]
+      exact hle
 
 /-- Exact overlap identity: `tv P Q = 1 - ∑ w, min (P.prob w) (Q.prob w)`. -/
 theorem tv_eq_one_sub_sum_min {ω : Type*} [Fintype ω] (P Q : FinDist ω) :
     tv P Q = 1 - ∑ w : ω, min (P.prob w) (Q.prob w) := by
-  sorry
+  have habs : ∀ a b : ℝ, |a - b| = a + b - 2 * min a b := by
+    intro a b
+    rcases le_total a b with h | h
+    · rw [abs_of_nonpos (sub_nonpos.mpr h), min_eq_left h]; ring
+    · rw [abs_of_nonneg (sub_nonneg.mpr h), min_eq_right h]; ring
+  unfold tv
+  simp_rw [habs, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
+    P.sum_eq_one, Q.sum_eq_one]
+  ring
 
 /-- **C14 — Shared Substrate Blind-Spot Overlap Floor (Invariant to Agent Count `|ι|`):**
     for any substrate distributions `Q₁, Q₂ : FinDist ω`, *any* `|ι|`-agent stochastic
@@ -121,7 +276,20 @@ theorem shared_blind_spot_consensus_floor {ι ω β : Type*}
     ∀ B : Finset ω, (∀ w ∈ B, Q₁.prob w = Q₂.prob w) →
       (∑ w ∈ B, Q₁.prob w) ≤
         (K.push (M.push Q₁)).prob false + (K.push (M.push Q₂)).prob true := by
-  sorry
+  have h1 : (∑ w : ω, min (Q₁.prob w) (Q₂.prob w)) ≤
+      (K.push (M.push Q₁)).prob false + (K.push (M.push Q₂)).prob true := by
+    have hdpi : tv (K.push (M.push Q₁)) (K.push (M.push Q₂)) ≤ tv Q₁ Q₂ :=
+      (tv_dpi K (M.push Q₁) (M.push Q₂)).trans (tv_dpi M Q₁ Q₂)
+    have htv := tv_eq_one_sub_sum_min Q₁ Q₂
+    linarith [one_sub_tv_le_bool_err (K.push (M.push Q₁)) (K.push (M.push Q₂))]
+  refine ⟨h1, fun B hB => ?_⟩
+  have hsub : (∑ w ∈ B, Q₁.prob w) ≤ ∑ w : ω, min (Q₁.prob w) (Q₂.prob w) := by
+    calc ∑ w ∈ B, Q₁.prob w
+        = ∑ w ∈ B, min (Q₁.prob w) (Q₂.prob w) :=
+          Finset.sum_congr rfl fun w hw => by rw [hB w hw, min_self]
+      _ ≤ ∑ w : ω, min (Q₁.prob w) (Q₂.prob w) :=
+          Finset.sum_le_univ_sum_of_nonneg fun w => le_min (Q₁.nonneg w) (Q₂.nonneg w)
+  exact hsub.trans h1
 
 /-- Explicit convex combination `(1 - w) • K₁ + w • K₂` of two stochastic kernels. -/
 def mixKernel {α β : Type*} [Fintype α] [Fintype β]
@@ -149,7 +317,60 @@ theorem unverified_mixing_degradation_witness :
       (∀ D : Kernel Bool Bool, (1 / 2 : ℝ) ≤ Pe (D.extend P_mix).margXZ) ∧
       (∀ q : Kernel Bool Bool, CoversSupport P_mix q →
         Real.log 2 ≤ expectedLogLoss P_mix q) := by
-  sorry
+  let P_X : FinDist Bool :=
+    { prob := fun _ => 1 / 2
+      nonneg := fun _ => by norm_num
+      sum_eq_one := by simp }
+  let K_strong : Kernel Bool Bool := Kernel.deterministic id
+  let K_bad : Kernel Bool Bool := Kernel.deterministic Bool.not
+  let q_strong : Kernel Bool Bool := Kernel.deterministic id
+  refine ⟨P_X, K_strong, K_bad, q_strong, ?_⟩
+  dsimp only
+  set P_diag := P_X.map (fun x => (x, x))
+  set P_strong := (K_strong.extend P_diag).margXZ
+  set K_mix := mixKernel (1 / 2) (by norm_num) (by norm_num) K_strong K_bad
+  set P_mix := (K_mix.extend P_diag).margXZ
+  have hP_diag : ∀ x y : Bool, P_diag.prob (x, y) = if x = y then (1 / 2 : ℝ) else 0 := by
+    intro x y
+    cases x <;> cases y <;> simp [P_diag, FinDist.map, P_X]
+  have hP_strong : ∀ x z : Bool, P_strong.prob (x, z) = if x = z then (1 / 2 : ℝ) else 0 := by
+    intro x z
+    cases x <;> cases z <;>
+      simp [P_strong, FinDist.margXZ, Kernel.extend, K_strong, Kernel.deterministic, hP_diag]
+  have hK_mix : ∀ a b : Bool, K_mix.trans a b = (1 / 2 : ℝ) := by
+    intro a b
+    cases a <;> cases b <;>
+      simp [K_mix, mixKernel, K_strong, K_bad, Kernel.deterministic] <;> norm_num
+  have hP_mix : ∀ x z : Bool, P_mix.prob (x, z) = (1 / 4 : ℝ) := by
+    intro x z
+    cases x <;> cases z <;>
+      simp [P_mix, FinDist.margXZ, Kernel.extend, hP_diag, hK_mix] <;> norm_num
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · simp [Pe, Fintype.sum_prod_type, hP_strong]
+  · intro x z hz
+    cases x <;> cases z <;> simp [q_strong, Kernel.deterministic, hP_strong] at hz ⊢
+  · simp [expectedLogLoss, hP_strong, q_strong, Kernel.deterministic]
+  · intro D
+    have hDt : D.trans true true + D.trans true false = 1 := by
+      simpa [Fintype.sum_bool] using D.sum_eq_one true
+    have hDf : D.trans false true + D.trans false false = 1 := by
+      simpa [Fintype.sum_bool] using D.sum_eq_one false
+    have hPe : Pe (D.extend P_mix).margXZ = 1 / 2 := by
+      simp only [Pe, FinDist.margXZ, Kernel.extend, hP_mix,
+        Fintype.sum_prod_type, Fintype.sum_bool, ne_eq, not_true_eq_false, ↓reduceIte,
+        Bool.true_eq_false, not_false_eq_true, Bool.false_eq_true]
+      linarith
+    linarith
+  · intro q hcov
+    have hlog2 : Real.log (1 / 2 : ℝ) = -Real.log 2 := by rw [one_div, Real.log_inv]
+    have hlog4 : Real.log (1 / 4 : ℝ) = -2 * Real.log 2 := by
+      rw [show (1 / 4 : ℝ) = ((2 : ℝ) ^ 2)⁻¹ by norm_num, Real.log_inv, Real.log_pow]; ring
+    have hHcond : H_cond P_mix = Real.log 2 := by
+      simp only [H_cond, H, FinDist.snd, hP_mix, Fintype.sum_prod_type, Fintype.sum_bool]
+      norm_num [hlog2, hlog4]
+      ring
+    calc Real.log 2 = H_cond P_mix := hHcond.symm
+      _ ≤ expectedLogLoss P_mix q := expectedLogLoss_ge_H_cond P_mix q hcov
 
 end
 
