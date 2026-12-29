@@ -1,7 +1,7 @@
 name = "GroundingNecessity"
 version = "0.1.0"
 keywords = ["math", "information-theory", "formal-verification"]
-defaultTargets = ["Grounding", "Audit", "Complementarity", "AuditComplementarity"]
+defaultTargets = ["Grounding", "Audit", "Complementarity", "AuditComplementarity", "Aggregation", "AuditAggregation"]
 
 [leanOptions]
 pp.unicode.fun = true
