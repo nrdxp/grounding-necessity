@@ -36,11 +36,12 @@ independent so each artifact keeps a minimal trusted base and sharp scope.
    the human brain; modeling assumptions (finite numerical precision for neural
    bottlenecks, `(X, Y) ⊥ (S, E)`, lossless bulk `Y = X` for RTC) are stated
    explicitly.
-2. **Exposition layer (`README.md`, `docs/paper.qmd`, `docs/routing-compression.tex`):**
+2. **Exposition and empirical layer (`README.md`, `docs/paper.qmd`, `docs/routing-compression.tex`, `experiments/`):**
    every mathematical claim points directly to its audited Lean tag (`A1`–`A39`
    for Paper 1; `B1`–`B32` for Paper 2) with human-readable mathematical
    notation in the main body and exact Lean translation in Appendix A.
-   Architectural mappings, falsifiable predictions, systems-security, and
+   Architectural mappings, falsifiable predictions, multi-seed synthetic PyTorch
+   validations of Predictions 1–3 (`experiments/`), systems-security, and
    governance arguments are explicitly demarcated as built *on top of* the
    formal boundary.
 
@@ -105,7 +106,10 @@ independent so each artifact keeps a minimal trusted base and sharp scope.
   `nix-shell shell.nix --run "make pdf"` (Quarto + LuaLaTeX).
 - Paper 2 (`docs/routing-compression.tex` → `routing-compression.pdf`) renders
   via `nix-shell shell.nix --run "make paper2"` using unmodified TMLR style
-  files in `docs/tmlr/` (`tmlr.sty` margins/typography must not be altered).
+  files in `docs/tmlr/` (`tmlr.sty` margins/typography must not be altered) and
+  standalone `pgfplots` figure `docs/figs/fig-experiments.tex` generated from
+  `experiments/results/exp{1,2,3}.json` by `experiments/plot_results.py`
+  (audited by `experiments/verify_bounds.py`).
 
 ## Locked Terminology
 - Formal engineering term: **learned transducer**.

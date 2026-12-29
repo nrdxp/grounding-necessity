@@ -9,7 +9,7 @@
 This repository contains two companion papers and their independent, audit-gated Lean 4 libraries (built on one shared finite foundation):
 
 1. **Paper 1 — *Grounding Necessity*:** **[grounding-necessity.pdf](grounding-necessity.pdf)** (Quarto source: [docs/paper.qmd](docs/paper.qmd); Lean 4: `Grounding/` + [Audit.lean](Audit.lean), **39 headline theorems**, **349 audited declarations**). Establishes the **Additive Empirical Tollbooth**: closed computation originates zero new bits about unobserved reality $X$, and $b$ empirical bits across an external channel $E$ add at most $+b$ bits.
-2. **Paper 2 — *Routing Compression*:** **[routing-compression.pdf](routing-compression.pdf)** (TMLR preprint LaTeX source: [docs/routing-compression.tex](docs/routing-compression.tex); Lean 4: `Complementarity/` + [AuditComplementarity.lean](AuditComplementarity.lean), **32 headline theorems**, **197 audited declarations**). Establishes the **Multiplicative Routing Lever**: under a finite bottleneck $Z \in \mathcal{Z}$ ($C = \ln |\mathcal{Z}|$), $b = \log_2 |\mathcal{E}|$ pre-bottleneck routing bits about an exogenous query $S$ ($(X, Y) \perp (S, E)$, zero empirical bits about $X$) scale the query-blind Compress-Then-Route capacity share linearly in $|\mathcal{E}| = 2^b$ via $P_{\mathrm{guess}}(S \mid E)$, alongside uncompressed blind-selector and static-slot clutter bounds.
+2. **Paper 2 — *Routing Compression*:** **[routing-compression.pdf](routing-compression.pdf)** (TMLR preprint LaTeX source: [docs/routing-compression.tex](docs/routing-compression.tex); Lean 4: `Complementarity/` + [AuditComplementarity.lean](AuditComplementarity.lean), **32 headline theorems**, **197 audited declarations**; synthetic PyTorch validation of Predictions 1–3: [experiments/](experiments/README.md)). Establishes the **Multiplicative Routing Lever**: under a finite bottleneck $Z \in \mathcal{Z}$ ($C = \ln |\mathcal{Z}|$), $b = \log_2 |\mathcal{E}|$ pre-bottleneck routing bits about an exogenous query $S$ ($(X, Y) \perp (S, E)$, zero empirical bits about $X$) scale the query-blind Compress-Then-Route capacity share linearly in $|\mathcal{E}| = 2^b$ via $P_{\mathrm{guess}}(S \mid E)$, alongside uncompressed blind-selector and static-slot clutter bounds.
 
 Shared bibliography: [docs/references.bib](docs/references.bib).
 
@@ -96,7 +96,7 @@ This repository enforces a strict separation between two layers across both pape
    - Tool-using agents are not treated as closed; open channels are bounded quantitatively via $E$ and adaptive loops (`side_channel_conservation`, `multi_round_action_observation_conservation`).
    - Uncompressed $O(N_{\mathrm{seq}})$-memory self-attention escapes fixed-$C$ CTR dilution on single-hop lookup, and shared-rule tasks ($\mathrm{TC}(X) \gg 0$) escape breadth dilution (`shared_latent_zero_breadth_penalty`).
    - Computation can surface proofs, code exploits, or strategies already entailed by $Y$ (`deterministic_entailment_zero_bound`, `refinery_gain_witness`); neither library formalizes causal actuation or operator governance.
-2. **Exposition layer ([grounding-necessity.pdf](grounding-necessity.pdf) and [routing-compression.pdf](routing-compression.pdf)):** translates the checked theorems into accessible technical prose and explicitly quarantines architectural mappings, falsifiable empirical predictions, alignment/governance arguments, and operational workflow guidance built *on top of* the formal boundary—linking every formal claim back to its exact audited Lean declaration (`A1`–`A39` and `B1`–`B32`).
+2. **Exposition and empirical layer ([grounding-necessity.pdf](grounding-necessity.pdf), [routing-compression.pdf](routing-compression.pdf), and [experiments/](experiments/README.md)):** translates the checked theorems into accessible technical prose and explicitly quarantines architectural mappings, falsifiable empirical predictions, multi-seed synthetic PyTorch validations of Paper 2's Predictions 1–3, alignment/governance arguments, and operational workflow guidance built *on top of* the formal boundary—linking every formal claim back to its exact audited Lean declaration (`A1`–`A39` and `B1`–`B32`).
 
 ---
 
@@ -109,6 +109,10 @@ nix-shell lean.nix --run "lake exe cache get && lake build"
 ```
 
 `lake exe cache get` fetches prebuilt Mathlib oleans on a fresh clone; `lake build` then builds `Grounding`, `Audit`, `Complementarity`, and `AuditComplementarity` with `warningAsError = true`. Passing verification prints clean standard axiom footprints (`[propext, Classical.choice, Quot.sound]`) across all 39 + 32 headline theorems and confirms all 349 + 197 declarations carry zero `sorry`s and zero trust escapes.
+
+### Reproduce synthetic PyTorch validation (Paper 2, Section 6.2)
+
+See [experiments/README.md](experiments/README.md) for the exact CPU `uv run` commands reproducing Experiments 1–3, running `experiments/verify_bounds.py`, and regenerating `docs/figs/fig-experiments.tex` from `experiments/results/exp{1,2,3}.json`.
 
 ### Render the papers (PDF and HTML)
 
