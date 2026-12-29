@@ -140,6 +140,12 @@ nix-shell shell.nix --run "make html"    # Paper 1 HTML
 
 ---
 
+## Acknowledgments
+
+Thanks to Ty Rauber for contributing the Lean 4 formalizations of conditional-independence randomness factoring (`of_kernel_with_cond_indep_noise`) and the selective-abstention bridge (`selective_error_abstain_tradeoff`, `undetermined_zero_error_forces_abstain`) in `Grounding/`.
+
+---
+
 ## License
 
 Apache License 2.0 — see [LICENSE](LICENSE).
