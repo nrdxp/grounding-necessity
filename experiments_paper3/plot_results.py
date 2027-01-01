@@ -2,14 +2,13 @@
 """Generate standalone 2x2 pgfplots figure ``docs/figs/fig-paper3-experiments.tex``.
 
 Reads ``experiments_paper3/results/exp{1,2,3}.json`` directly (zero hand-transcribed
-numbers) and writes a publication-grade vector figure compiled via ``pdflatex`` inside
-``nix-shell shell.nix``.
+coordinates) and writes a publication-grade vector figure compiled via ``pdflatex``
+inside ``nix-shell shell.nix``.
 """
 
 from __future__ import annotations
 
 import json
-import math
 from pathlib import Path
 from typing import Any
 
@@ -46,17 +45,18 @@ def build_tex(
     exp2: dict[str, Any],
     exp3: dict[str, Any],
 ) -> str:
-    # --- Panel (a): Exp 1 — Correlated Judge Convergence Trap ---
+    # --- Panel (a): Exp 1 Arm A (digits, 4 architectures, U_1 bottleneck) ---
     ms1: list[int] = exp1["config"]["m_values"]
-    h_u1: float = exp1["config"]["h_x_given_u_nats"]
+    h_u1: float = exp1["arm_a_scalars"]["h_x_given_u1_nats"]["mean"]
+    sa1 = exp1["summary_arm_a"]
 
     def e1_err(arm: str, metric: str = "ce_nats") -> str:
-        s = exp1["summary"][arm][metric]
+        s = sa1[arm][metric]
         means = [s[str(m)]["mean"] for m in ms1]
         sems = [s[str(m)]["sem"] for m in ms1]
         return fmt_err_coords(ms1, means, sems)
 
-    # --- Panel (b): Exp 2A — Soundness Phase Transition & Quorums ---
+    # --- Panel (b): Exp 2A (Live 8-wire combinational miter, d = 1..128) ---
     ds2: list[int] = [d for d in exp2["config"]["d_values"] if d >= 1]
     p0_2a: float = exp2["config"]["p0"]
 
@@ -71,26 +71,38 @@ def build_tex(
         ys = [s[str(d)]["lean_theory"]["mean"] for d in ds2]
         return fmt_coords(ds2, ys)
 
-    # --- Panel (c): Exp 2B — Route-Then-Verify Flood Defense ---
-    bs2: list[int] = exp2["config"]["router_b_values"]
+    # --- Panel (c): Exp 2B (Live 16-wire miter, K=64, r=2, k_clue=0..4) ---
+    ks2: list[int] = [0] + exp2["config"]["k_clue_values"]
     s2b = exp2["summary_2b"]
-    e2b_det = fmt_err_coords(
-        bs2,
-        [s2b["by_b"][str(b)]["detection_rate"]["mean"] for b in bs2],
-        [s2b["by_b"][str(b)]["detection_rate"]["sem"] for b in bs2],
-    )
-    e2b_fa = fmt_err_coords(
-        bs2,
-        [s2b["by_b"][str(b)]["false_alarm_rate"]["mean"] for b in bs2],
-        [s2b["by_b"][str(b)]["false_alarm_rate"]["sem"] for b in bs2],
-    )
-    e2b_card = fmt_coords(
-        bs2, [s2b["by_b"][str(b)]["c26a_card_bound"]["mean"] for b in bs2]
-    )
-    bonf_det = s2b["direct_bonferroni"]["detection_rate"]["mean"]
+    det_means = [s2b["unrouted_sound"]["detection_rate"]["mean"]] + [
+        s2b["by_k"][str(k)]["detection_rate"]["mean"]
+        for k in exp2["config"]["k_clue_values"]
+    ]
+    det_sems = [s2b["unrouted_sound"]["detection_rate"]["sem"]] + [
+        s2b["by_k"][str(k)]["detection_rate"]["sem"]
+        for k in exp2["config"]["k_clue_values"]
+    ]
+    fa_means = [s2b["unrouted_sound"]["false_alarm_rate"]["mean"]] + [
+        s2b["by_k"][str(k)]["false_alarm_rate"]["mean"]
+        for k in exp2["config"]["k_clue_values"]
+    ]
+    fa_sems = [s2b["unrouted_sound"]["false_alarm_rate"]["sem"]] + [
+        s2b["by_k"][str(k)]["false_alarm_rate"]["sem"]
+        for k in exp2["config"]["k_clue_values"]
+    ]
+    unif_bounds = [s2b["unrouted_sound"]["c26b_bound"]["mean"]] + [
+        s2b["by_k"][str(k)]["c26a_uniform_bound"]["mean"]
+        for k in exp2["config"]["k_clue_values"]
+    ]
+    e2b_det = fmt_err_coords(ks2, det_means, det_sems)
+    e2b_fa = fmt_err_coords(ks2, fa_means, fa_sems)
+    e2b_unif = fmt_coords(ks2, unif_bounds)
+    topr_det = s2b["top_r_neural_rtv"]["detection_rate"]["mean"]
+    bonf_det = s2b["direct_bonferroni_centered"]["detection_rate"]["mean"]
+    bonf_fa_pct = 100.0 * s2b["direct_bonferroni_centered"]["false_alarm_rate"]["mean"]
     uncorr_fa = s2b["direct_uncorrected"]["false_alarm_rate"]["mean"]
 
-    # --- Panel (d): Exp 3A — Multi-Round Proxy / RLVR Saturation ---
+    # --- Panel (d): Exp 3A (Frozen Neural RM: C9 MI saturation + Goodhart pass@1 rollover) ---
     ns3: list[int] = exp3["config"]["n_rounds_list"]
     c9_ceil: float = exp3["config"]["c9_total_mi_ceiling_nats"]
     h_real: float = exp3["config"]["h_real_nats"]
@@ -122,9 +134,10 @@ def build_tex(
 \begin{{tikzpicture}}
 \begin{{groupplot}}[
   group style={{
+    group name=mygroup,
     group size=2 by 2,
     horizontal sep=2.25cm,
-    vertical sep=3.20cm,
+    vertical sep=3.25cm,
   }},
   width=7.10cm,
   height=4.75cm,
@@ -137,23 +150,23 @@ def build_tex(
   legend image post style={{xscale=0.72}},
   error bars/y dir=both,
   error bars/y explicit,
-  error bars/error bar style={{line width=0.6pt}},
+  error bars/error bar style={{solid, line width=0.6pt}},
   error bars/error mark options={{mark size=1.4pt, line width=0.6pt}},
 ]
 
 % ============================================================
-% Panel (a): Exp 1 — Correlated Judge Convergence Trap (C4-C8b, C10)
+% Panel (a): Exp 1 Arm A — Digits 4-Arch Convergence Trap (C4-C8a, C10)
 % ============================================================
 \nextgroupplot[
-  title={{(a) Exp.\ 1: Convergence Trap (\texttt{{C4}}--\texttt{{C8b}})}},
-  xlabel={{Number of neural judges $m$ (linear scale)}},
+  title={{(a) Exp.\ 1 Arm A: \texttt{{digits}} 4-Arch Bottleneck (\texttt{{C4}}--\texttt{{C8a}})}},
+  xlabel={{Number of heterogeneous judges $m$}},
   ylabel={{Held-out cross-entropy (nats)}},
   xmin=0,
-  xmax=33.5,
-  xtick={{1, 8, 16, 24, 32}},
-  ymin=-0.25,
-  ymax=8.55,
-  ytick={{0, 2, 4, 6, 8}},
+  xmax=17.0,
+  xtick={{1, 2, 4, 8, 16}},
+  ymin=-0.05,
+  ymax=3.05,
+  ytick={{0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0}},
   legend style={{
     at={{(0.5,-0.28)}},
     anchor=north,
@@ -165,45 +178,53 @@ def build_tex(
     column sep=2.5pt,
   }},
 ]
-\addplot[black!50, densely dotted, line width=0.8pt, forget plot]
-  coordinates {{(0, {h_u1:.4f}) (33.5, {h_u1:.4f})}};
+\addplot[black!55, densely dotted, line width=0.85pt, forget plot]
+  coordinates {{(0, {h_u1:.4f}) (17.0, {h_u1:.4f})}};
+\node[black!70, font=\tiny, fill=white, inner sep=1pt, anchor=east]
+  at (axis cs:16.5, {h_u1 + 0.20:.4f}) {{$H(X\mid U_1)={h_u1:.2f}$}};
 
 \addplot[CRed, line width=1.15pt, mark=*, mark size=1.6pt]
   coordinates {{
-{e1_err("cloned_naive")}
+{e1_err("naive_ci")}
   }};
-\addlegendentry{{Cloned naive (\texttt{{C8b}})}}
+\addlegendentry{{Naive-CI (\texttt{{C8a}})}}
 
-\addplot[COrange, line width=1.15pt, mark=square*, mark size=1.6pt]
+\addplot[COrange, dashed, line width=0.95pt, mark=o, mark size=1.3pt, mark options={{solid}}]
   coordinates {{
-{e1_err("same_substrate_naive")}
-  }};
-\addlegendentry{{Noisy naive (\texttt{{C8a}})}}
-
-\addplot[COrange, dashed, line width=0.95pt]
-  coordinates {{
-{e1_err("same_substrate_naive", "c8a_lower_bound_nats")}
+{e1_err("naive_ci", "c8a_lower_bound_nats")}
   }};
 \addlegendentry{{Lean \texttt{{C8a}} LB (exact)}}
 
 \addplot[CBlue, line width=1.15pt, mark=triangle*, mark size=1.8pt]
   coordinates {{
-{e1_err("same_substrate_calibrated_meta")}
+{e1_err("linear_prob_avg")}
   }};
-\addlegendentry{{Calib.\ meta (floor $0.40$)}}
+\addlegendentry{{Linear prob.\ avg.\ (\texttt{{C4}})}}
+
+\addplot[CPurple, line width=1.05pt, mark=square*, mark size=1.4pt]
+  coordinates {{
+{e1_err("calibrated_meta")}
+  }};
+\addlegendentry{{Calib.\ meta (\texttt{{C10}})}}
+
+\addplot[CGray, densely dotted, line width=1.0pt, mark=o, mark size=1.5pt, mark options={{solid}}]
+  coordinates {{
+{e1_err("distilled_meta")}
+  }};
+\addlegendentry{{Distilled meta (\texttt{{C5}})}}
 
 \addplot[CTeal, line width=1.15pt, mark=diamond*, mark size=1.8pt]
   coordinates {{
-{e1_err("decorrelated_naive")}
+{e1_err("complementary_meta")}
   }};
-\addlegendentry{{Decorrelated multi-sub.}}
+\addlegendentry{{Complementary $(U_1,U_2)$}}
 
 % ============================================================
-% Panel (b): Exp 2A — Soundness Phase Transition & Quorums
+% Panel (b): Exp 2A — Live 8-Wire Circuit Miter Phase Transition
 % ============================================================
 \nextgroupplot[
-  title={{(b) Exp.\ 2A: Soundness Transition \& Quorums}},
-  xlabel={{Challengers $d$ ($\log_2$ scale)}},
+  title={{(b) Exp.\ 2A: Live 8-Wire Miter \& Quorums}},
+  xlabel={{Independent challengers $d$ ($\log_2$ scale)}},
   ylabel={{Total decision error}},
   xmode=log,
   log basis x=2,
@@ -229,25 +250,25 @@ def build_tex(
 \addplot[black!45, densely dotted, line width=0.8pt, forget plot]
   coordinates {{(0.85, {p0_2a:.4f}) (155, {p0_2a:.4f})}};
 
-\addplot[COrange, dashed, line width=0.85pt, forget plot]
-  coordinates {{
-{e2a_theory("unilateral_alpha_0.05")}
-  }};
-\addplot[COrange, line width=1.15pt, mark=*, mark size=1.6pt]
+\addplot[COrange, line width=1.2pt, mark=*, mark size=1.6pt]
   coordinates {{
 {e2a_err("unilateral_alpha_0.05")}
   }};
 \addlegendentry{{Unilat.\ $\alpha\!=\!0.05$ (dash:\ \texttt{{C22}})}}
-
-\addplot[CPurple, dashed, line width=0.85pt, forget plot]
+\addplot[black!75, densely dashed, line width=0.8pt, forget plot]
   coordinates {{
-{e2a_theory("fixed_quorum_k3_alpha_0.05")}
+{e2a_theory("unilateral_alpha_0.05")}
   }};
-\addplot[CPurple, line width=1.15pt, mark=square*, mark size=1.5pt]
+
+\addplot[CPurple, line width=1.2pt, mark=square*, mark size=1.5pt]
   coordinates {{
 {e2a_err("fixed_quorum_k3_alpha_0.05")}
   }};
 \addlegendentry{{Fixed $k\!=\!3$ (dash:\ \texttt{{C24b}})}}
+\addplot[black!75, densely dashed, line width=0.8pt, forget plot]
+  coordinates {{
+{e2a_theory("fixed_quorum_k3_alpha_0.05")}
+  }};
 
 \addplot[CTeal, dashed, line width=1.1pt, mark=o, mark size=1.6pt, mark options={{solid}}]
   coordinates {{
@@ -263,28 +284,28 @@ def build_tex(
 
 \addplot[CBlue, line width=1.2pt, mark=triangle*, mark size=1.8pt]
   coordinates {{
-{e2a_err("sound_witness_join")}
+{e2a_err("sound_witness_decoy_flood")}
   }};
-\addlegendentry{{Sound $\alpha\!=\!0$ (+Sybils)}}
+\addlegendentry{{Live miter (+64 decoys)}}
 
 \addplot[CGray, line width=1.05pt, mark=diamond*, mark size=1.7pt]
   coordinates {{
 {e2a_err("sound_witness_blind_spot")}
   }};
-\addlegendentry{{Sound 20\% blind (\texttt{{C21b}})}}
+\addlegendentry{{Miter 20\% blind (\texttt{{C21b}})}}
 
 % ============================================================
-% Panel (c): Exp 2B — Route-Then-Verify Flood Defense (K=64, r=2)
+% Panel (c): Exp 2B — Live 16-Wire Route-Then-Verify (K=64, r=2)
 % ============================================================
 \nextgroupplot[
-  title={{(c) Exp.\ 2B: Route-Then-Verify ($K\!=\!64, r\!=\!2$)}},
-  xlabel={{Discrete router clue bits $b = \log_2 |\mathcal{{E}}|$}},
+  title={{(c) Exp.\ 2B: Live 16-Wire RTV ($K\!=\!64, r\!=\!2$)}},
+  xlabel={{Pool clue bits $k_{{\mathrm{{clue}}}}$ ($0=$ unrouted)}},
   ylabel={{Detection or false-alarm rate}},
-  xmin=-0.3,
-  xmax=6.35,
-  xtick={{0, 1, 2, 3, 4, 5, 6}},
+  xmin=-0.25,
+  xmax=4.30,
+  xtick={{0, 1, 2, 3, 4}},
   ymin=-0.04,
-  ymax=1.08,
+  ymax=1.06,
   ytick={{0, 0.25, 0.5, 0.75, 1.0}},
   legend style={{
     at={{(0.5,-0.28)}},
@@ -297,42 +318,44 @@ def build_tex(
     column sep=2.5pt,
   }},
 ]
-\draw[black!40, densely dotted, line width=0.8pt] (axis cs:5,-0.04) -- (axis cs:5,1.08);
-\node[black!70, font=\scriptsize, fill=white, inner sep=1pt] at (axis cs:5.0, 0.28) {{$b^*\!=\!5$}};
-
 \addplot[black!80, dashed, line width=1.0pt]
   coordinates {{
-{e2b_card}
+{e2b_unif}
   }};
-\addlegendentry{{Lean \texttt{{C26a}}: $\min(1, r2^b/K)$}}
+\addlegendentry{{Lean \texttt{{C26a}}: $r2^{{k_{{\mathrm{{clue}}}}}}/K$}}
 
 \addplot[CBlue, line width=1.2pt, mark=*, mark size=1.7pt]
   coordinates {{
 {e2b_det}
   }};
-\addlegendentry{{RTV det.\ ($\mathrm{{FA}}\!=\!0$)}}
+\addlegendentry{{Live RTV det.\ ($\mathrm{{FA}}\!=\!0$)}}
 
 \addplot[CTeal, line width=1.15pt, mark=square*, mark size=1.5pt]
   coordinates {{
 {e2b_fa}
   }};
-\addlegendentry{{RTV false alarm}}
+\addlegendentry{{Live RTV false alarm}}
 
-\addplot[COrange, dashdotted, line width=1.05pt]
-  coordinates {{(-0.3, {bonf_det:.4f}) (6.35, {bonf_det:.4f})}};
-\addlegendentry{{Bonf.\ det.\ ($\mathrm{{FA}}\!\approx\!5\%$)}}
-
-\addplot[CRed, densely dotted, line width=1.15pt]
-  coordinates {{(-0.3, {uncorr_fa:.4f}) (6.35, {uncorr_fa:.4f})}};
+\addplot[CRed, densely dotted, line width=1.3pt]
+  coordinates {{(-0.25, {uncorr_fa:.4f}) (4.30, {uncorr_fa:.4f})}};
 \addlegendentry{{Uncorr.\ veto FA}}
 
+\addplot[CPurple, dashed, line width=1.05pt]
+  coordinates {{(-0.25, {topr_det:.4f}) (4.30, {topr_det:.4f})}};
+\addlegendentry{{Top-$r$ env.\ ($\mathrm{{FA}}\!=\!0$)}}
+
+\addplot[COrange, dashdotted, line width=1.05pt]
+  coordinates {{(-0.25, {bonf_det:.4f}) (4.30, {bonf_det:.4f})}};
+\addlegendentry{{Cent.\ Bonf.\ ($\mathrm{{FA}}\!=\!{bonf_fa_pct:.1f}\%$)}}
+
 % ============================================================
-% Panel (d): Exp 3A — Multi-Round Proxy / RLVR Saturation (C9)
+% Panel (d): Exp 3A — Frozen Neural RM C9 Saturation + Goodhart Rollover
 % ============================================================
 \nextgroupplot[
-  title={{(d) Exp.\ 3A: Proxy / RLVR Saturation (\texttt{{C9}})}},
-  xlabel={{Adaptive interaction rounds $n$ ($\log_2$ scale)}},
-  ylabel={{Calibrated MI (nats)}},
+  title={{(d) Exp.\ 3A: Frozen $R_\theta$ Saturation \& Rollover (\texttt{{C9}})}},
+  xlabel={{Adaptive candidate rounds $n$ ($\log_2$ scale)}},
+  ylabel={{Calibrated MI $\hat{{I}}_{{\mathrm{{cal}}}}$ (nats)}},
+  axis y line*=left,
   xmode=log,
   log basis x=2,
   xmin=0.82,
@@ -341,8 +364,8 @@ def build_tex(
   xticklabels={{$1$, $2$, $4$, $8$, $16$, $32$, $64$}},
   ymin=-0.05,
   ymax=2.98,
-  ytick={{0, 0.6931, 1.6567, 2.7726}},
-  yticklabels={{$0$, $\ln 2$, $1.66$, $4\ln 2$}},
+  ytick={{0, 0.6931, 1.5219, 2.7726}},
+  yticklabels={{$0$, $\ln 2$, $1.52$, $4\ln 2$}},
   legend style={{
     at={{(0.5,-0.28)}},
     anchor=north,
@@ -354,34 +377,68 @@ def build_tex(
     column sep=2.5pt,
   }},
 ]
-\addplot[black!40, densely dotted, line width=0.75pt, forget plot]
+\addplot[black!35, densely dotted, line width=0.75pt, forget plot]
   coordinates {{(0.82, {h_real:.4f}) (78, {h_real:.4f})}};
-\addplot[black!40, densely dotted, line width=0.75pt, forget plot]
+\addplot[black!35, densely dotted, line width=0.75pt, forget plot]
   coordinates {{(0.82, {i_prior:.4f}) (78, {i_prior:.4f})}};
 
 \addplot[CRed!80!black, dashed, line width=1.0pt]
   coordinates {{(0.82, {c9_ceil:.4f}) (78, {c9_ceil:.4f})}};
-\addlegendentry{{Lean \texttt{{C9}} ceiling}}
+\addlegendentry{{Lean \texttt{{C9}} ceiling (L)}}
 
-\addplot[COrange, densely dashed, line width=1.15pt, mark=square*, mark size=1.6pt, mark options={{solid}}]
-  coordinates {{
-{e3a_err("proxy_rlvr", "proxy_mi_nats")}
-  }};
-\addlegendentry{{Proxy $\rightarrow$ Proxy MI}}
-
-\addplot[CRed, line width=1.2pt, mark=*, mark size=1.7pt]
+\addplot[CRed, line width=1.15pt, mark=*, mark size=1.6pt]
   coordinates {{
 {e3a_err("proxy_rlvr", "real_mi_nats")}
   }};
-\addlegendentry{{Proxy $\rightarrow$ Real MI}}
+\addlegendentry{{Proxy real MI (L)}}
 
-\addplot[CTeal, line width=1.2pt, mark=triangle*, mark size=1.8pt]
+\addplot[CTeal, line width=1.15pt, mark=triangle*, mark size=1.8pt]
   coordinates {{
 {e3a_err("external_grounded", "real_mi_nats")}
   }};
-\addlegendentry{{Grounded $\rightarrow$ Real MI}}
+\addlegendentry{{Grounded real MI (L)}}
+
+% Dummy legend entries for right-axis pass@1 curves so all 6 sit in one clean legend box
+\addlegendimage{{COrange, densely dashed, line width=1.15pt, mark=square*, mark size=1.5pt, mark options={{solid}}}}
+\addlegendentry{{Proxy pass@1 (R)}}
+
+\addlegendimage{{CBlue, densely dotted, line width=1.15pt, mark=diamond*, mark size=1.7pt, mark options={{solid}}}}
+\addlegendentry{{Grounded pass@1 (R)}}
 
 \end{{groupplot}}
+
+% Overlay right y-axis on Panel (d) for deployed true spec pass@1 (Goodhart rollover)
+\begin{{axis}}[
+  at={{(mygroup c2r2.south west)}},
+  anchor=south west,
+  width=7.10cm,
+  height=4.75cm,
+  axis y line*=right,
+  axis x line=none,
+  xmode=log,
+  log basis x=2,
+  xmin=0.82,
+  xmax=78,
+  ymin=-0.04,
+  ymax=1.08,
+  ytick={{0, 0.25, 0.5, 0.75, 1.0}},
+  ylabel={{Deployed true pass@1}},
+  tick label style={{font=\footnotesize}},
+  label style={{font=\footnotesize}},
+  error bars/y dir=both,
+  error bars/y explicit,
+  error bars/error bar style={{solid, line width=0.6pt}},
+  error bars/error mark options={{mark size=1.4pt, line width=0.6pt}},
+]
+\addplot[COrange, densely dashed, line width=1.15pt, mark=square*, mark size=1.5pt, mark options={{solid}}]
+  coordinates {{
+{e3a_err("proxy_rlvr", "deployed_pass_at_1")}
+  }};
+\addplot[CBlue, densely dotted, line width=1.15pt, mark=diamond*, mark size=1.7pt, mark options={{solid}}]
+  coordinates {{
+{e3a_err("external_grounded", "deployed_pass_at_1")}
+  }};
+\end{{axis}}
 \end{{tikzpicture}}
 \end{{document}}
 """
