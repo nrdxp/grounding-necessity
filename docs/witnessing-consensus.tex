@@ -178,7 +178,7 @@ For a tuple $A = (A_i)_{i \in \mathcal{I}} \in \mathcal{A}^{\mathcal{I}}$, \text
 \]
 vanishing if and only if the coordinates $(A_i)_{i \in \mathcal{I}}$ are mutually conditionally independent given $V = v$ for every $v \in \supp(P_V)$ (\thmtag{B3}--\thmtag{B8}).
 
-For any predictive kernel $q : \mathcal{O} \to \Delta(\mathcal{X})$ on a joint law $P$ over $(X, O)$, we adopt the standard proper-scoring convention $-\ln 0 := +\infty$, so expected log-loss $\mathbb{E}[-\ln q(X \mid O)]$ is finite precisely when $q$ satisfies pairwise \textbf{support coverage} ($P(x, o) > 0 \implies q(x \mid o) > 0$, recorded in Lean via \texttt{CoversSupport}; Appendix~\ref{app:lean}). By Gibbs' inequality, $\mathbb{E}[-\ln q(X \mid O)] \ge H(X \mid O)$ for every support-covering predictor (\thmtag{A29}). For a classifier kernel $D : \mathcal{O} \to \Delta(\mathcal{X})$ producing $\hat{X}$ under $X - O - \hat{X}$, classification error is $\Pe := \Pr(\hat{X} \neq X)$. For an abstaining gate $K : \mathcal{R} \to \Delta(\{\bot\} \cup \mathrm{Bool})$ producing $\hat{B} \sim K(\cdot \mid R)$ ($X - R - \hat{B}$) on a Boolean claim $\varphi : \mathcal{R} \times \mathcal{X} \to \mathrm{Bool}$ (or world claim $\varphi : \mathcal{X} \to \mathrm{Bool}$), we write
+For any predictive kernel $q : \mathcal{O} \to \Delta(\mathcal{X})$ on a joint law $P$ over $(X, O)$, we adopt the standard proper-scoring convention $-\ln 0 := +\infty$, so expected log-loss $\mathbb{E}[-\ln q(X \mid O)]$ is finite precisely when $q$ satisfies pairwise \textbf{support coverage} ($P(x, o) > 0 \implies q(x \mid o) > 0$, recorded in Lean via \texttt{CoversSupport}; Appendix~\ref{app:lean}). By Gibbs' inequality, $\mathbb{E}[-\ln q(X \mid O)] \ge H(X \mid O)$ for every support-covering predictor (\thmtag{A29}). For a classifier kernel $D : \mathcal{O} \to \Delta(\mathcal{X})$ producing $\hat{X}$ under $X - O - \hat{X}$, classification error is $\Pe := \Pr(\hat{X} \neq X)$. For any kernel $K : \mathcal{Y} \to \Delta(\mathcal{Z})$ and distribution $P \in \Delta(\mathcal{Y})$, we write $(K P)(z) := \sum_y P(y)\,K(z \mid y)$ for the pushforward law; given a second kernel $D : \mathcal{Z} \to \Delta(\mathcal{X})$, we write $(D \circ K)(x \mid y) := \sum_z K(z \mid y)\,D(x \mid z)$ for Kleisli composition and $\Pe(D \circ K)$ for the classification error of $(D \circ K) \triangleright P_{X,Y}$. We write $\mathrm{Bool} = \{T, F\}$ (shorthand for $\{\mathrm{true}, \mathrm{false}\}$) and $\mathbb{I}[\text{cond}] \in \mathrm{Bool}$ for the Boolean decision indicator returning $\mathrm{true}$ when $\text{cond}$ holds and $\mathrm{false}$ otherwise. For an abstaining gate $K : \mathcal{R} \to \Delta(\{\bot\} \cup \mathrm{Bool})$ producing $\hat{B} \sim K(\cdot \mid R)$ ($X - R - \hat{B}$) on a Boolean claim $\varphi : \mathcal{R} \times \mathcal{X} \to \mathrm{Bool}$ (or world claim $\varphi : \mathcal{X} \to \mathrm{Bool}$), we write
 \[
   \SelErr(K) := \Pr\big(\hat{B} \neq \bot \land \hat{B} \neq \varphi(R, X)\big), \qquad
   \Abst(K) := \Pr(\hat{B} = \bot)
@@ -212,7 +212,7 @@ Table~\ref{tab:symbols} summarizes the core notation used throughout Sections~\r
     $p_0, \eta, \varepsilon$ & Valid-claim prior $P(X = \mathrm{true})$, substrate disagreement $P(W \neq X)$, conditional disagreement bound \\
     $\alpha, \beta, p_{\mathrm{mono}}, q_j$ & False-refutation rate (on valid $X = \mathrm{true}$), false-certification rate (on defective $X = \mathrm{false}$), incumbent defect-miss rate, challenger defect-detection rate \\
     $X_{\mathrm{real}}, X_{\mathrm{sim}}, T_n$ & True world target, static finite proxy verifier/simulator, and $n$-round adaptive transcript \\
-    $\varphi, V_c, V_r, \bot$ & Boolean claim, sound certifier ($\beta = 0$), sound refuter ($\alpha = 0$), and abstention outcome \\
+    $\varphi, \Pi, V_c, V_r, \bot$ & Boolean claim, witness space $\Pi$, sound certifier ($\beta = 0$), sound refuter ($\alpha = 0$), and abstention outcome \\
     $\SelErr(K), \Abst(K)$ & Selective error and abstention probabilities of gate $K : \mathcal{R} \to \Delta(\{\bot\} \cup \mathrm{Bool})$ \\
     $\Pguess(S \mid E)$ & Bayes-optimal guessing probability $\sum_e \max_s P_{S,E}(s, e)$ \\
     $R_{\mathrm{int}}, R_{\mathrm{pub}}, M$ & Internal record, public disclosure, and stochastic/deterministic disclosure kernel $M : \mathcal{R}_{\mathrm{int}} \to \Delta(\mathcal{R}_{\mathrm{pub}})$ \\
@@ -420,23 +420,367 @@ Finally, Theorem~\ref{thm:monoculture} does \emph{not} imply that drawing multip
 Proposition~\ref{prop:refinery-sep} prevents a common misreading of oversight conservation laws: intra-substrate multi-sampling ($Z_1 \to (Z_1, Z_2)$) genuinely climbs toward $I(X; W_1)$ by averaging out decoding noise, whereas escaping $W_1$'s blind spots ($X_2$) requires either a decorrelated substrate $W_2$ or an external grounding channel.
 
 % ============================================================
-% [Units 2 & 3 stubs below so cross-references compile cleanly during Unit 1 review]
 \section{Bare-Voucher Impossibility, Sound Witness Semilattices, and Observer-Relative Defeasibility}
 \label{sec:witness}
 % ============================================================
-\emph{(Drafted in the next unit.)}
+
+Section~\ref{sec:conservation} bounded what correlated ensembles and static proxies can learn about $X$. We now fix an aggregation stage over multiple outputs and ask what separates rules that fail under Sybil replication, blind spots, or hidden records from rules that converge reliably. The dividing line is the \textbf{Voucher--Witness Aggregation Duality}: counting bare verdicts ($\mathrm{Bool}^n$) collapses to Le~Cam indistinguishability and Sybil quorum failure, whereas sound witness verification relative to a declared record $R$ lifts aggregation onto an idempotent join-semilattice---at the cost that soundness and defeasibility become strictly relative to the record visible to each observer.
+
+\subsection{Bare-Voucher Impossibility, Sybil Quorum Collapse, and Mixing Degradation}
+\label{sec:voucher}
+
+Suppose $n$ evaluators submit bare binary verdicts $v \in \mathrm{Bool}^n$ without checkable witnesses (here $v_j = \mathrm{true}$ denotes an active flag or refutation vote). An aggregator $A : \mathrm{Bool}^n \to \Delta(\mathrm{Bool})$ is \textbf{anonymous} (permutation-invariant) if $A(\cdot \mid v \circ \sigma) = A(\cdot \mid v)$ for every permutation $\sigma \in S_n$ and every $v \in \mathrm{Bool}^n$. Write $\#(v) := |\{j \in \{1, \dots, n\} : v_j = \mathrm{true}\}| \in \{0, \dots, n\}$ for the scalar vote count, $P^{\#} \in \Delta(\{0, \dots, n\})$ for the pushforward vote-count marginal of $P \in \Delta(\mathrm{Bool}^n)$ under $\#$, and $\mathrm{Thr}_\tau(v) := \mathbb{I}[\#(v) \ge \tau] \in \mathrm{Bool}$ for the deterministic count-quorum rule at threshold $\tau \in \mathbb{N}$.
+
+\begin{theorem}[Anonymous Count Factorization and Bare-Vote Impossibility; \thmtag{C11}--\thmtag{C12}]
+  \label{thm:bare-vote}
+  \leavevmode
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{Exact count factorization}} \thmtag{C11}: A stochastic aggregator $A : \mathrm{Bool}^n \to \Delta(\mathrm{Bool})$ is permutation-invariant if and only if there exists a reduced kernel $A_{\#}: \{0, \dots, n\} \to \Delta(\mathrm{Bool})$ such that $A(b \mid v) = A_{\#}(b \mid \#(v))$ for all $v, b$ (equivalently, $A P = A_{\#} P^{\#}$ for every law $P \in \Delta(\mathrm{Bool}^n)$).
+    \item \textnormal{\textbf{Le~Cam bare-vote impossibility}} \thmtag{C12}: For any two vote-vector distributions $P_1, P_2 \in \Delta(\mathrm{Bool}^n)$ with vote-count marginals at distance $\varepsilon := \DTV(P_1^{\#}, P_2^{\#})$, every permutation-invariant aggregator $A : \mathrm{Bool}^n \to \Delta(\mathrm{Bool})$ obeys
+    \begin{equation}
+      (A P_1)(\mathrm{false}) + (A P_2)(\mathrm{true}) \;\ge\; 1 - \varepsilon,
+      \qquad
+      \max\!\big((A P_1)(\mathrm{false}),\; (A P_2)(\mathrm{true})\big) \;\ge\; \frac{1 - \varepsilon}{2},
+      \label{eq:bare-vote-lecam}
+    \end{equation}
+    with exact equality $(A P_1)(\mathrm{false}) + (A P_2)(\mathrm{true}) = 1$ whenever $P_1^{\#} = P_2^{\#}$.
+  \end{enumerate}
+\end{theorem}
+
+Operationally, interpret $P_1$ as $d$ grounded dissenters confronting $m_0$ correlated clones on a defective claim and $P_2$ as $d$ noisy cranks confronting $m_0$ valid voters on a valid claim. Whenever the two worlds induce the same vote-count distribution ($\varepsilon = 0$), anonymous bare-verdict rules cannot distinguish them better than a coin flip. The deterministic specialization sharpens this into a threshold dilemma and proves that adversarial Sybil injection breaks every count quorum outright.
+
+\begin{proposition}[Orbit Constancy and Adversarial Sybil Quorum Collapse; \thmtag{C13}, \thmtag{C13b}]
+  \label{prop:sybil}
+  \leavevmode
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{Epistemic Sybil threshold dilemma}} \thmtag{C13}: For any $m_0, d \in \mathbb{N}$ ($n = m_0 + d$), profiles with $\#(v) = d$ exist, and every deterministic permutation-invariant rule $f : \mathrm{Bool}^n \to \mathrm{Bool}$ is constant across the entire $\#(v) = d$ orbit (either always $\mathrm{false}$ or always $\mathrm{true}$). In particular, $\mathrm{Thr}_\tau(v) = \mathrm{false}$ on the orbit if $d < \tau$ and $\mathrm{true}$ if $d \ge \tau$.
+    \item \textnormal{\textbf{Sybil injection trips every count quorum}} \thmtag{C13b}: Write $\mathbf{1}_s := (\mathrm{true}, \dots, \mathrm{true}) \in \mathrm{Bool}^s$. For any $n$ honest votes $v \in \mathrm{Bool}^n$, any quorum $\tau \in \mathbb{N}$, and any $s \ge \tau$ adversarially injected $\mathrm{true}$ flags, appending $\mathbf{1}_s$ to $v$ forces $\mathrm{Thr}_\tau(v \mathbin{\Vert} \mathbf{1}_s) = \mathrm{true}$ regardless of $v$.
+  \end{enumerate}
+\end{proposition}
+
+Two further limits govern bare-verdict and unverified-channel aggregation even when identities are known: shared substrate blind spots persist independently of agent count $m = |\mathcal{J}|$, and unverified convex mixing of a strong kernel with a corrupted kernel degrades error linearly.
+
+\begin{theorem}[Shared Blind-Spot Floor and Unverified Mixing Degradation; \thmtag{C14}, \thmtag{C15a}, \thmtag{C15}]
+  \label{thm:blindspot-mix}
+  \leavevmode
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{Total-variation overlap identity and $m$-agent blind-spot floor}} \thmtag{C14}: For any $Q_1, Q_2 \in \Delta(\mathcal{W})$, $\DTV(Q_1, Q_2) = 1 - \sum_{w} \min(Q_1(w), Q_2(w))$. Consequently, for any $|\mathcal{J}|$-agent channel $G : \mathcal{W} \to \Delta(\mathcal{B}^{\mathcal{J}})$ modeling agents that observe reality \emph{only through the shared substrate $\mathcal{W}$} and any downstream decision kernel $K : \mathcal{B}^{\mathcal{J}} \to \Delta(\mathrm{Bool})$,
+    \begin{equation}
+      (K G Q_1)(\mathrm{false}) + (K G Q_2)(\mathrm{true})
+      \;\ge\; \sum_{w \in \mathcal{W}} \min\!\big(Q_1(w), Q_2(w)\big)
+      \;\ge\; \sum_{w \in B} Q_1(w)
+      \label{eq:blindspot-floor}
+    \end{equation}
+    for every blind-spot event $B \subseteq \mathcal{W}$ on which $Q_1(w) = Q_2(w)$, invariant to agent count $|\mathcal{J}|$. (Any agent possessing an independent private channel to reality outside $\mathcal{W}$ escapes this hypothesis.)
+    \item \textnormal{\textbf{Exact linearity of error under unverified mixing}} \thmtag{C15a}: For any base law $P \in \Delta(\mathcal{X} \times \mathcal{Y})$, kernels $K_1, K_2 : \mathcal{Y} \to \Delta(\mathcal{Z})$, mixture weight $\lambda \in [0, 1]$ forming $K_{\mathrm{mix}} := (1 - \lambda) K_1 + \lambda K_2$, and any downstream decoder $D : \mathcal{Z} \to \Delta(\mathcal{X})$,
+    \[
+      \Pe(D \circ K_{\mathrm{mix}}) \;=\; (1 - \lambda)\,\Pe(D \circ K_1) + \lambda\,\Pe(D \circ K_2).
+    \]
+    \item \textnormal{\textbf{Extremal unverified-mixing degradation witness}} \thmtag{C15}: On a uniform binary prior $P_X$ ($Y = X$), mixing a noiseless kernel $K_{\mathrm{strong}} = \mathrm{id}$ equally ($\lambda = \tfrac{1}{2}$) with a complete-inversion kernel $K_{\mathrm{bad}} = \neg$ degrades a $0$-error, $0$-log-loss predictor to Bayes error $\Pe(D \circ K_{\mathrm{mix}}) \ge \tfrac{1}{2}$ for every decoder $D$ and expected log-loss $\ge \ln 2$ for every support-covering predictor $q$.
+  \end{enumerate}
+\end{theorem}
+
+\subsection{Two-Sided Sound Witness Gates and Observer-Relative Defeasibility}
+\label{sec:sound-witness}
+
+Theorem~\ref{thm:bare-vote} and Proposition~\ref{prop:sybil} show that bare votes fail because they carry no checkable evidence grounded in $R$. We now lift the two forced one-sided admission endpoints of \citet{deherrera2026groundingtrust}---entailed certification ($\beta = 0$) and defeasible refutation ($\alpha = 0$)---directly into finite probability spaces over arbitrary (finite or infinite) witness spaces.
+
+\begin{definition}[One-Sided Sound Witness Gates]
+  \label{def:sound-witness}
+  Let $P \in \Delta(\mathcal{R} \times \mathcal{X})$ be a joint law over declared record $R$ and latent world state $X$, let $\varphi : \mathcal{R} \times \mathcal{X} \to \mathrm{Bool}$ be a Boolean claim, and let $\Pi$ be an arbitrary (finite or infinite) witness space. A deterministic checker $V : \mathcal{R} \times \Pi \to \mathrm{Bool}$ is a \textbf{sound $b$-witness gate} for $b \in \mathrm{Bool}$ relative to $(P, \varphi)$ if
+  \[
+    \forall r \in \mathcal{R},\; \forall \pi \in \Pi,\qquad
+    V(r, \pi) = \mathrm{true} \;\implies\; \forall x \in \mathcal{X},\; \big(P(r, x) > 0 \implies \varphi(r, x) = b\big).
+  \]
+  We call $V$ a \textbf{sound certifier} (the bounded/deductive endpoint, $\beta = 0$) when $b = \mathrm{true}$, and a \textbf{sound refuter} (the defeasible/scientific endpoint, $\alpha = 0$) when $b = \mathrm{false}$. Given a sound certifier $V_c : \mathcal{R} \times \Pi_c \to \mathrm{Bool}$ and sound refuter $V_r : \mathcal{R} \times \Pi_r \to \mathrm{Bool}$, we call a selective kernel $K : \mathcal{R} \to \Delta(\{\bot\} \cup \mathrm{Bool})$ a \textbf{two-sided sound witness gate} (relative to $V_c, V_r$) if $K(\mathrm{true} \mid r) > 0 \implies \exists \pi \in \Pi_c,\, V_c(r, \pi) = \mathrm{true}$ and $K(\mathrm{false} \mid r) > 0 \implies \exists \pi \in \Pi_r,\, V_r(r, \pi) = \mathrm{true}$ for every $r \in \mathcal{R}$.
+\end{definition}
+
+Note the exact Boolean duality: $V$ is a sound refuter for $\varphi$ if and only if $V$ is a sound certifier for $\neg \varphi$ (\thmtag{C16}). Linking Definition~\ref{def:sound-witness} to Paper~1's determination bridge (\thmtag{A32}--\thmtag{A37}) establishes both when closed sound gates succeed and when grounding honesty forces them to stay silent.
+
+\begin{theorem}[Sound Witness Determination Bridge and Grounding Honesty; \thmtag{C16}, \thmtag{C17a}--\thmtag{C17b}]
+  \label{thm:witness-bridge}
+  Let $P \in \Delta(\mathcal{R} \times \mathcal{X})$ and $\varphi : \mathcal{R} \times \mathcal{X} \to \mathrm{Bool}$.
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{Fiber determination and coverage}} \thmtag{C16}: Whenever a sound $b$-witness gate $V$ accepts $(r, \pi)$, $\varphi(r, x) = b$ is constant across all $x$ with $P(r, x) > 0$. Given a sound certifier $V_c : \mathcal{R} \times \Pi \to \mathrm{Bool}$ and sound refuter $V_r : \mathcal{R} \times \Pi \to \mathrm{Bool}$, if every record $r \in \supp(P_R)$ admits either $\pi \in \Pi$ with $V_c(r, \pi) = \mathrm{true}$ or $\pi \in \Pi$ with $V_r(r, \pi) = \mathrm{true}$, then $\varphi$ is determined on support and $H(\varphi(R, X) \mid R) = 0$.
+    \item \textnormal{\textbf{Grounding honesty on ambiguous fibers}} \thmtag{C17a}: On any record fiber $r \in \mathcal{R}$ admitting $x_1, x_2 \in \mathcal{X}$ with $P(r, x_1) > 0$, $P(r, x_2) > 0$, and $\varphi(r, x_1) \neq \varphi(r, x_2)$, \emph{every} sound certifier $V_c : \mathcal{R} \times \Pi_c \to \mathrm{Bool}$ and \emph{every} sound refuter $V_r : \mathcal{R} \times \Pi_r \to \mathrm{Bool}$ (over arbitrary finite or infinite witness spaces $\Pi_c, \Pi_r$) satisfies $V_c(r, \pi) = \mathrm{false}$ and $V_r(r, \pi) = \mathrm{false}$ for all $\pi$.
+    \item \textnormal{\textbf{Two-sided selective-abstention bridge}} \thmtag{C17b}: Every two-sided sound witness gate $K$ satisfies $\SelErr(K) = 0$ unconditionally. Moreover, whenever $\varphi$ is \emph{not} determined on support, there exists a strictly positive constant $c_{\mathrm{abst}} > 0$ depending \emph{only} on $(P, \varphi)$---uniform across all witness spaces $(\Pi_c, \Pi_r)$, sound checkers $(V_c, V_r)$, and gates $K$---such that every two-sided sound witness gate abstains with probability $1$ on every ambiguous record and obeys $\Abst(K) \ge c_{\mathrm{abst}} > 0$.
+  \end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:witness-bridge} carries a direct operational consequence when different observers hold different records. Suppose an internal party (such as a model developer) observes a rich internal record $R_{\mathrm{int}}$ (training provenance, evaluation suites, red-team logs), while an external public observes only a coarsened or redacted disclosure $R_{\mathrm{pub}}$ generated through a stochastic or deterministic disclosure kernel $M : \mathcal{R}_{\mathrm{int}} \to \Delta(\mathcal{R}_{\mathrm{pub}})$ (covering deterministic projections, randomized redactions, and noisy audit summaries). Let $P_{\mathrm{pub}} \in \Delta(\mathcal{R}_{\mathrm{pub}} \times \mathcal{X})$ be the induced public law under $X - R_{\mathrm{int}} - R_{\mathrm{pub}}$, and consider any world-state claim $\varphi : \mathcal{X} \to \mathrm{Bool}$ (with any insider-dependent provenance embedded in the full latent state $X$, as in Theorem~\ref{thm:bilateral}).
+
+\begin{theorem}[Record Coarsening and Observer-Relative Determination Loss; \thmtag{C17c}]
+  \label{thm:coarsening}
+  For any insider law $P \in \Delta(\mathcal{R}_{\mathrm{int}} \times \mathcal{X})$, any stochastic or deterministic disclosure kernel $M : \mathcal{R}_{\mathrm{int}} \to \Delta(\mathcal{R}_{\mathrm{pub}})$ inducing $P_{\mathrm{pub}}$ under $X - R_{\mathrm{int}} - R_{\mathrm{pub}}$, and any world claim $\varphi : \mathcal{X} \to \mathrm{Bool}$:
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{Exact sufficiency-gap identity:}} Coarsening incurs conditional-entropy loss
+    \begin{equation}
+      H\big(\varphi(X) \mid R_{\mathrm{pub}}\big) - H\big(\varphi(X) \mid R_{\mathrm{int}}\big)
+      \;=\; I\big(\varphi(X); R_{\mathrm{int}} \mid R_{\mathrm{pub}}\big) \;\ge\; 0,
+      \label{eq:coarsening-gap}
+    \end{equation}
+    with equality $H(\varphi(X) \mid R_{\mathrm{pub}}) = H(\varphi(X) \mid R_{\mathrm{int}})$ if and only if $R_{\mathrm{pub}}$ is a sufficient statistic for $\varphi(X)$ relative to $R_{\mathrm{int}}$ ($\varphi(X) - R_{\mathrm{pub}} - R_{\mathrm{int}}$ is Markov).
+    \item \textnormal{\textbf{One-way determination lift:}} If $\varphi$ is determined on support relative to $P_{\mathrm{pub}}$, then $\varphi$ is determined on support relative to $P$ (the converse fails strictly; Theorem~\ref{thm:bilateral}).
+    \item \textnormal{\textbf{One-way sound witness lift:}} Every sound $b$-witness gate $V_{\mathrm{pub}} : \mathcal{R}_{\mathrm{pub}} \times \Pi \to \mathrm{Bool}$ (over arbitrary finite or infinite $\Pi$) lifts to a sound $b$-witness gate $V_{\mathrm{int}} : \mathcal{R}_{\mathrm{int}} \times \Pi \to \mathrm{Bool}$ on $P$ accepting every witness accepted on any reachable disclosure $r_{\mathrm{pub}}$ ($M(r_{\mathrm{pub}} \mid r_{\mathrm{int}}) > 0$).
+    \item \textnormal{\textbf{Forced public abstention and Bayes floors:}} Whenever $\varphi$ is \emph{not} determined on support relative to $P_{\mathrm{pub}}$, there exist strictly positive constants $c_{\mathrm{abst}} > 0$ and $c_{\mathrm{err}} > 0$ depending only on $(P_{\mathrm{pub}}, \varphi)$ such that:
+    \begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+      \item every two-sided sound witness gate $K$ on $R_{\mathrm{pub}}$ (over arbitrary $\Pi_c, \Pi_r$) has $\SelErr(K) = 0$, abstains with probability $1$ on every ambiguous public record, and obeys $\Abst(K) \ge c_{\mathrm{abst}}$;
+      \item every selective rule $K : \mathcal{R}_{\mathrm{pub}} \to \Delta(\{\bot\} \cup \mathrm{Bool})$ obeys $\SelErr(K) + \tfrac{1}{2}\Abst(K) \ge c_{\mathrm{err}}$, and every forced-choice rule $D : \mathcal{R}_{\mathrm{pub}} \to \Delta(\mathrm{Bool})$ suffers Bayes error $\Pe(D) \ge c_{\mathrm{err}}$.
+    \end{itemize}
+  \end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:coarsening} handles one-way withholding. Real deployment governance is symmetric: a closed developer holds internal training and evaluation evidence $E_{\mathrm{int}}$ while remaining blind to unobserved external deployment conditions $X_{\mathrm{ext}}$, whereas an excluded public observes external outcomes $X_{\mathrm{ext}}$ while remaining blind to $E_{\mathrm{int}}$. Even if internal evaluations and external safety are strongly correlated (for instance, $99.9\%$ correlated), full support alone---meaning neither side is omniscient---locks \emph{both} closed silos out of soundly certifying composite alignment $\varphi_{\mathrm{both}} := E_{\mathrm{int}} \land X_{\mathrm{ext}}$.
+
+\begin{theorem}[Bilateral Observer-Relative Defeasibility Under Arbitrary Correlation; \thmtag{C17d}]
+  \label{thm:bilateral}
+  Let $P_0 \in \Delta(\mathrm{Bool} \times \mathrm{Bool})$ be \emph{any} full-support binary joint distribution on $X = (E_{\mathrm{int}}, X_{\mathrm{ext}})$ ($\forall x,\, P_0(x) > 0$). Compare the open shared record $R_{\mathrm{open}} = (E_{\mathrm{int}}, X_{\mathrm{ext}})$ against its two deterministic projections $R_{\mathrm{lab}} = E_{\mathrm{int}}$ and $R_{\mathrm{ext}} = X_{\mathrm{ext}}$ on internal provenance $\varphi_{\mathrm{int}}(x) := x_1$, external safety $\varphi_{\mathrm{ext}}(x) := x_2$, and composite alignment $\varphi_{\mathrm{both}}(x) := x_1 \land x_2$ (over arbitrary finite or infinite witness spaces $\Pi_c, \Pi_r$). Define the strictly positive floor constants
+  \begin{align*}
+    c_{\mathrm{int}} &:= \min\!\big(P_0(T, F), P_0(F, F)\big) + \min\!\big(P_0(T, T), P_0(F, T)\big), &
+    c_{\mathrm{lab}} &:= \min\!\big(P_0(T, T), P_0(T, F)\big), \\
+    c_{\mathrm{ext}} &:= \min\!\big(P_0(F, T), P_0(F, F)\big) + \min\!\big(P_0(T, T), P_0(T, F)\big), &
+    c_{\mathrm{pub}} &:= \min\!\big(P_0(T, T), P_0(F, T)\big).
+  \end{align*}
+  Then:
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{Open shared-record completeness:}} Relative to $R_{\mathrm{open}}$, all three claims $(\varphi_{\mathrm{int}}, \varphi_{\mathrm{ext}}, \varphi_{\mathrm{both}})$ are determined on support with $H(\varphi \mid R_{\mathrm{open}}) = 0$ and admit exact two-sided sound witness gates achieving $\SelErr = 0$ and $\Abst = 0$.
+    \item \textnormal{\textbf{Cross-domain 100\% sound-gate collapse:}} Relative to $R_{\mathrm{lab}}$, $\varphi_{\mathrm{int}}$ is determined with $H = 0$, $\SelErr = 0$, $\Abst = 0$; relative to $R_{\mathrm{ext}}$, $\varphi_{\mathrm{int}}$ is undetermined ($H > 0$), every sound certifier satisfies $V_c \equiv \mathrm{false}$, every sound refuter satisfies $V_r \equiv \mathrm{false}$, every two-sided sound witness gate has exact $\Abst(K) = 1$ ($100\%$ abstention regardless of correlation), and every selective/forced-choice rule satisfies $\SelErr(K) + \tfrac{1}{2}\Abst(K) \ge c_{\mathrm{int}}$ and $\Pe(D) \ge c_{\mathrm{int}}$ ($= \tfrac{1}{2}$ at uniform $P_0$). The exact mirror holds for $\varphi_{\mathrm{ext}}$ (determined on $R_{\mathrm{ext}}$; $V_c \equiv \mathrm{false}$, $V_r \equiv \mathrm{false}$, $\Abst(K) = 1$, and tight floor $c_{\mathrm{ext}}$ on $R_{\mathrm{lab}}$).
+    \item \textnormal{\textbf{Bilateral uncertifiability and cross-party refuter blindness on $\varphi_{\mathrm{both}}$:}} Neither $R_{\mathrm{lab}}$ nor $R_{\mathrm{ext}}$ determines $\varphi_{\mathrm{both}}$ ($H > 0$, strictly witnessing non-invertibility of Theorem~\ref{thm:coarsening}(2)). On the closed lab record $R_{\mathrm{lab}}$:
+    \begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+      \item every sound certifier satisfies $V_c(r, \pi) = \mathrm{false}$ for all $r, \pi$ ($0\%$ certification);
+      \item every sound refuter is completely blind on internal passes ($V_r(T, \pi) = \mathrm{false}$ for all $\pi$, missing the deployment failure $(T, F)$), even though the canonical sound refuter $V_r(r, \star) := \neg r$ fires on internal failures ($V_r(F, \star) = \mathrm{true}$);
+      \item every two-sided sound witness gate obeys $K(T \mid r) = 0$ for all $r$, $K(\bot \mid T) = 1$, and $\Abst(K) \ge P_0(E_{\mathrm{int}} = T)$ (approaching $1$ as internal pass rates approach $1$, and $= \tfrac{1}{2}$ at uniform $P_0$);
+      \item every selective/forced-choice rule obeys $\SelErr(K) + \tfrac{1}{2}\Abst(K) \ge c_{\mathrm{lab}}$ and $\Pe(D) \ge c_{\mathrm{lab}}$ ($= \tfrac{1}{4}$ at uniform $P_0$).
+    \end{itemize}
+    The exact mirror holds on the excluded public record $R_{\mathrm{ext}}$: $V_c \equiv \mathrm{false}$, the canonical sound refuter fires on external failures ($X_{\mathrm{ext}} = F$) yet every sound refuter satisfies $V_r(T, \pi) = \mathrm{false}$ on external passes (missing the internal failure $(F, T)$), $\Abst(K) \ge P_0(X_{\mathrm{ext}} = T)$, and Bayes/selective error is floored at $c_{\mathrm{pub}}$ ($= \tfrac{1}{4}$ at uniform $P_0$).
+  \end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope Precision: Sufficiency vs.\ Raw Disclosure, Cryptographic Attestations, Correlation vs.\ Bayes Risk, and Partial Refutation]
+  \label{rem:c17-scope}
+  Four technical boundaries prevent misreading Theorems~\ref{thm:coarsening} and~\ref{thm:bilateral}:
+  \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+    \item \textbf{Sufficient public projection, not raw data dumps.} By \eqref{eq:coarsening-gap}, eliminating public determination loss requires only a sufficient public projection $R_{\mathrm{pub}}$ with $I(\varphi(X); R_{\mathrm{int}} \mid R_{\mathrm{pub}}) = 0$, \emph{not} publishing full raw training corpora or weight tensors ($M = \mathrm{id}$).
+    \item \textbf{Zero-knowledge proofs and hardware attestations.} Definition~\ref{def:sound-witness} models unconditional deductive verification over a fixed record $R_{\mathrm{pub}}$. Evidence-bearing cryptographic attestations---such as zero-knowledge proofs of training provenance, trusted-execution-environment (TEE) quotes, or statistically or computationally bound third-party audits---do not circumvent Theorem~\ref{thm:coarsening}; they operate by \emph{extending the public record} $R_{\mathrm{pub}} \mapsto (R_{\mathrm{pub}}, E_{\mathrm{att}})$ across Paper~1's empirical tollbooth (\thmtag{A17}). That extension closes determination on $\varphi_{\mathrm{int}}$ only up to negligible cryptographic or hardware soundness error ($\varepsilon_{\mathrm{crypt}} > 0$) and only when the attestation is physically bound to the real state $X$ (preventing valid zero-knowledge proofs over fabricated inputs). Even a perfect one-way internal attestation leaves the lab's symmetric blindness to unobserved external deployment state $X_{\mathrm{ext}}$ intact (Theorem~\ref{thm:bilateral}(2)--(3)).
+    \item \textbf{Strict zero-error soundness vs.\ forced-choice Bayes risk.} Under strong positive correlation (small off-diagonal masses $P_0(T, F), P_0(F, T) \ll 1$), forced-choice Bayes error floors $c_{\mathrm{int}}, c_{\mathrm{ext}}, c_{\mathrm{lab}}, c_{\mathrm{pub}}$ shrink continuously toward $0$, whereas strict zero-error sound-gate abstention stays pinned at $\Abst = 1$ (cross-domain) and $\Abst \ge P_0(\text{local pass})$ (on $\varphi_{\mathrm{both}}$) for \emph{every} full-support distribution. Accepting a non-zero off-diagonal error budget shifts an observer from sound witness certification to statistical vouching.
+    \item \textbf{Partial refutation on $\varphi_{\mathrm{both}}$.} Theorem~\ref{thm:bilateral}(3) does \emph{not} claim the public cannot refute $\varphi_{\mathrm{both}}$ at all: when external harm occurs ($X_{\mathrm{ext}} = F$), public sound refutation fires ($V_r(F, \star) = \mathrm{true}$). Siloing blocks certifying $\varphi_{\mathrm{both}}$, refuting $\varphi_{\mathrm{int}}$, and catching hidden internal defects $(F, T)$ on external passes---and symmetrically, the closed lab cannot catch external deployment failures $(T, F)$ on internal passes.
+  \end{enumerate}
+\end{remark}
+
+Finally, how do sound witnesses behave as new external evidence extends the record $R \mapsto (R, E)$? Soundness persists monotonically whenever new evidence only \emph{shrinks} the support of compatible states ($(P_{\mathrm{ext}})_{R,X} \ll P$), whereas provisional ``unrefuted'' status is non-monotone because a fresh observation can shrink an ambiguous fiber onto a false state where a sound refuter suddenly fires---the finite probabilistic counterpart of \emph{Grounding Trust}'s Write-once sorting \citep{deherrera2026groundingtrust}.
+
+\begin{proposition}[Support-Shrinking Monotonicity vs.\ Provisional Non-Monotonicity; \thmtag{C18a}--\thmtag{C18b}]
+  \label{prop:monotone}
+  \leavevmode
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{Support-shrinking monotonicity ($\Mcond$)}} \thmtag{C18a}: Whenever an extended law $P_{\mathrm{ext}} \in \Delta((\mathcal{R} \times \mathcal{E}) \times \mathcal{X})$ satisfies $(P_{\mathrm{ext}})_{R,X} \ll P$ (covering both marginal-preserving joint extensions $R \mapsto (R, E)$ and conditioned posteriors $P(\cdot \mid E = e_0)$), every sound $b$-witness gate $V : \mathcal{R} \times \Pi \to \mathrm{Bool}$ (over arbitrary $\Pi$) on $(P, \varphi)$ remains a sound $b$-witness gate on $(P_{\mathrm{ext}}, (r, e) \mapsto \varphi(r, \cdot))$ via $(r, e, \pi) \mapsto V(r, \pi)$. (Model misspecification that expands support violates absolute continuity and exits this guarantee.)
+    \item \textnormal{\textbf{Provisional non-monotonicity witness}} \thmtag{C18b}: There exist a joint extension $P_{\mathrm{ext}}$ on $((\{\star\} \times \mathrm{Bool}) \times \mathrm{Bool})$ and claim $\varphi(\star, x) = x$ such that every closed sound refuter on the marginal $P$ (formalized with $\Pi = \{\star\}$, and holding over arbitrary $\Pi$ by \thmtag{C17a}) is identically $\mathrm{false}$ (holding the claim provisionally unrefuted), yet a sound refuter $V_{\mathrm{ext}}$ on $P_{\mathrm{ext}}$ fires with positive probability on the extended record $(\star, \mathrm{false})$.
+  \end{enumerate}
+\end{proposition}
+
+\subsection{Idempotent Join-Semilattice Aggregation and Challenger Independence}
+\label{sec:semilattice}
+
+Given a checker $V : \mathcal{R} \times \Pi \to \mathrm{Bool}$, a candidate witness tuple $z = (z_j)_{j \in \mathcal{J}} \in \Pi^{\mathcal{J}}$, and any finite inspected subset $\mathcal{T} \subseteq \mathcal{J}$, define the \textbf{join-semilattice aggregator}
+\begin{equation}
+  J_V(\mathcal{T};\, r, z) \;:=\; \bigvee_{j \in \mathcal{T}} V(r, z_j) \;=\; \mathbb{I}\big[\exists j \in \mathcal{T},\; V(r, z_j) = \mathrm{true}\big],
+  \label{eq:join-witness}
+\end{equation}
+writing $J_V(r, z) := J_V(\mathcal{J};\, r, z)$ for full-pool aggregation. Because Boolean disjunction is associative, commutative, and idempotent ($v \vee v = v$), replacing count voting with \eqref{eq:join-witness} eliminates duplicate/clone amplification while preserving zero false alarms even behind an arbitrary noisy content-aware pre-verification router.
+
+\begin{theorem}[Idempotent Join-Semilattice Dominance and Routed Safety; \thmtag{C19a}--\thmtag{C20b}]
+  \label{thm:semilattice}
+  \leavevmode
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{Image invariance and clone immunity}} \thmtag{C19a}--\thmtag{C19b}: For any checker $V : \mathcal{R} \times \Pi \to \mathrm{Bool}$ over an arbitrary (finite or infinite) witness space $\Pi$ (even without soundness), any two finite inspected subsets and tuples $(\mathcal{T}_1, z_1)$, $(\mathcal{T}_2, z_2)$ sharing the same image $\{z_{1,j} : j \in \mathcal{T}_1\} = \{z_{2,k} : k \in \mathcal{T}_2\}$ yield identical output $J_V(\mathcal{T}_1; r, z_1) = J_V(\mathcal{T}_2; r, z_2)$. In particular, replicating a monoculture witness $\pi_0$ across $m_0 \ge 1$ clones alongside $d$ challengers produces the same output as keeping a single copy of $\pi_0$.
+    \item \textnormal{\textbf{Zero-false-alarm immunity under arbitrary noisy routing}} \thmtag{C20}: Let $V : \mathcal{R} \times \Pi \to \mathrm{Bool}$ be a sound $b$-witness gate relative to $(P, \varphi)$. For any finite index set $\mathcal{J}$, finite clue alphabet $\mathcal{E}$, finite candidate witness alphabet $\Pi$, any joint law $Q \in \Delta((\mathcal{R} \times \mathcal{X}) \times \mathcal{E} \times \Pi^{\mathcal{J}})$ with $(R, X)$-marginal $P$, and \emph{any} content-aware noisy router $A : \mathcal{R} \times \mathcal{E} \times \Pi^{\mathcal{J}} \to 2^{\mathcal{J}}$,
+    \[
+      \Pr_Q\Big(\varphi(R, X) = \neg b \;\land\; J_V\big(A(R, E, Z);\, R, Z\big) = \mathrm{true}\Big) \;=\; 0.
+    \]
+    Thus sound refuters ($b = \mathrm{false}$) maintain $\alpha = 0$ and sound certifiers ($b = \mathrm{true}$) maintain $\beta = 0$ under arbitrary clones, ungrounded challengers, and noisy routing.
+    \item \textnormal{\textbf{Coupled safety and positive detection}} \thmtag{C20b}: Under the same finiteness hypotheses on $(\mathcal{J}, \mathcal{E}, \Pi)$ and sound $b$-witness gate $V$, if a hidden slot $S \in \mathcal{J}$ on a joint law $Q \in \Delta((\mathcal{R} \times \mathcal{X}) \times \mathcal{E} \times \mathcal{J} \times \Pi^{\mathcal{J}})$ ($Q_{R,X} = P$) carries an accepted witness whenever $\varphi(r, x) = b$ on $\supp(Q)$, then every router $A(R, E, Z)$ simultaneously achieves zero false alarms on $\varphi = \neg b$ and detection mass at least $\Pr_Q(\varphi(R, X) = b \land S \in A(R, E, Z))$.
+  \end{enumerate}
+\end{theorem}
+
+Idempotence solves false alarms and clone inflation, but how fast do missed defects fall as $d$ challengers join? The answer bifurcates sharply on whether challengers are genuinely independent or driven by a shared substrate.
+
+\begin{proposition}[Exponential Suppression vs.\ Shared-Substrate Challenger Floor; \thmtag{C21}, \thmtag{C21b}]
+  \label{prop:challengers}
+  \leavevmode
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{Heterogeneous independent challengers}} \thmtag{C21}: On a defective state where an incumbent monoculture misses with probability $p_{\mathrm{mono}} \in [0, 1]$ and, conditionally independently of the incumbent, $d$ mutually conditionally independent challengers discover accepted refuting witnesses with probabilities $q_j \ge q$ ($q_j \in [0, 1]$), the exact missed-defect probability of the sound refutation join equals
+    \begin{equation}
+      \Pr(\text{miss}) \;=\; p_{\mathrm{mono}} \prod_{j=1}^{d} (1 - q_j) \;\le\; p_{\mathrm{mono}}\,(1 - q)^d.
+      \label{eq:exp-suppress}
+    \end{equation}
+    \item \textnormal{\textbf{Shared-substrate challenger blind-spot floor}} \thmtag{C21b}: Write $\mathbf{0} := (\mathrm{false}, \dots, \mathrm{false}) \in \mathrm{Bool}^d$. Conversely, whenever $d$ challengers are generated through a shared substrate channel $G : \mathcal{W} \to \Delta(\mathrm{Bool}^d)$ that leaves all $d$ challengers silent ($G(\mathbf{0} \mid w) = 1$) on a blind-spot event $B \subseteq \mathcal{W}$, the all-silent miss probability obeys $(G Q)(\mathbf{0}) \ge \sum_{w \in B} Q(w)$ for every substrate law $Q \in \Delta(\mathcal{W})$ and every $d \in \mathbb{N}$.
+  \end{enumerate}
+\end{proposition}
 
 % ============================================================
 \section{The \texorpdfstring{$\alpha = 0$}{alpha = 0} Phase Transition, Verifier Flood Triage, and Delegation}
 \label{sec:phase}
 % ============================================================
-\emph{(Drafted in the next unit.)}
+
+Section~\ref{sec:witness} assumed a sound witness checker ($\alpha = 0$ or $\beta = 0$) with sufficient capacity to check every submitted candidate. Two immediate operational pressures challenge that ideal: (i)~what happens when the checker is merely heuristic ($\alpha > 0$), such as an LLM judge or flaky test suite? And (ii)~even when $\alpha = 0$ holds, what happens when $K$ adversarial or low-quality submissions flood a finite verifier budget $r \ll K$? Finally, we delimit what information theory says about centralized hubs versus delegated local protocols.
+
+\subsection{Unsound Veto Paralysis and the Honest Proportional-Quorum Boundary}
+\label{sec:veto-phase}
+
+Consider an open challenge system facing a claim that is valid with prior $p_0 \in [0, 1]$ and defective with probability $1 - p_0$. An incumbent gate falsely rejects valid claims at rate $\alpha_{\mathrm{mono}} \in [0, 1]$ and misses defective claims at rate $p_{\mathrm{mono}} \in [0, 1]$. Conditionally independently of the incumbent and of one another given claim validity, $d$ challengers each emit a false refutation on valid claims with probability $\alpha \in [0, 1]$ and detect defective claims with probability $q \in [0, 1]$. Under the unilateral veto rule ($\text{incumbent} \lor \bigvee_{j=1}^d \text{chal}_j$), the exact error probability is
+\begin{equation}
+  R_{\mathrm{veto}}(d) \;:=\; p_0\big(1 - (1 - \alpha_{\mathrm{mono}})(1 - \alpha)^d\big) + (1 - p_0)\,p_{\mathrm{mono}}\,(1 - q)^d.
+  \label{eq:noisy-veto-risk}
+\end{equation}
+(We emphasize that $R_{\mathrm{veto}}(d)$ and its fixed-$k$ quorum counterpart below measure the exact error probability of the veto decision rule itself, not Bayes-optimal risk.)
+
+\begin{theorem}[Unilateral Veto Phase Transition and Optimal Challenger Horizon; \thmtag{C22}, \thmtag{C23}, \thmtag{C24a}, \thmtag{C25}]
+  \label{thm:veto-phase}
+  Over the finite joint incumbent-and-challenger law:
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{Exact risk identity}} \thmtag{C22}: The error probability of the unilateral veto rule equals $R_{\mathrm{veto}}(d)$ in \eqref{eq:noisy-veto-risk}.
+    \item \textnormal{\textbf{Sharp $\alpha_{\mathrm{mono}} = 0 \land \alpha = 0$ bifurcation}} \thmtag{C23}: For $p_0 > 0$ and $q \in (0, 1]$,
+    \[
+      \lim_{d \to \infty} R_{\mathrm{veto}}(d) = 0 \quad\iff\quad \alpha_{\mathrm{mono}} = 0 \;\land\; \alpha = 0.
+    \]
+    \item \textnormal{\textbf{Uniform positive floor and asymptotic paralysis}} \thmtag{C24a}: Whenever $p_0 \in (0, 1)$, $p_{\mathrm{mono}} > 0$, $\alpha \in (0, 1]$, and $q \in (0, 1]$, every $d \in \mathbb{N}$ obeys
+    \[
+      R_{\mathrm{veto}}(d) \;\ge\; \min\!\Big((1 - p_0)\,p_{\mathrm{mono}} + p_0\,\alpha_{\mathrm{mono}},\; p_0\big(\alpha_{\mathrm{mono}} + (1 - \alpha_{\mathrm{mono}})\,\alpha\big)\Big) \;>\; 0,
+    \]
+    and $\lim_{d \to \infty} R_{\mathrm{veto}}(d) = p_0$ (asymptotically rejecting every valid claim).
+    \item \textnormal{\textbf{Exact improvement threshold and finite optimal horizon}} \thmtag{C25}: For $p_0 > 0$, $\alpha_{\mathrm{mono}} \in [0, 1)$, and $0 < \alpha < q \le 1$: adding the first challenger lowers error ($R_{\mathrm{veto}}(1) < R_{\mathrm{veto}}(0)$) if and only if
+    \[
+      p_0\,(1 - \alpha_{\mathrm{mono}})\,\alpha \;<\; (1 - p_0)\,p_{\mathrm{mono}}\,q.
+    \]
+    Whenever this strict inequality holds, there exists a least finite optimal horizon $D \ge 1$ such that $R_{\mathrm{veto}}(d + 1) < R_{\mathrm{veto}}(d)$ for all $d < D$ (including $R_{\mathrm{veto}}(D) < R_{\mathrm{veto}}(D - 1)$), $R_{\mathrm{veto}}(D) \le R_{\mathrm{veto}}(d)$ for all $d \in \mathbb{N}$, and $R_{\mathrm{veto}}(d) \le R_{\mathrm{veto}}(d + 1)$ for all $d \ge D$.
+  \end{enumerate}
+\end{theorem}
+
+A natural reaction to Theorem~\ref{thm:veto-phase} is to require a quorum of $k$ challengers rather than a unilateral veto. Let $F_k(p, d) := \Pr(\mathrm{Bin}(d, p) \ge k)$ denote the upper-tail probability that at least $k$ of $d$ i.i.d.\ $\mathrm{Bernoulli}(p)$ challengers fire. Does raising $k$ rescue an unsound gate? The answer splits sharply between fixed quorums $k$, honest proportional quorums $\lceil c d \rceil$, and open adversarial Sybil participation.
+
+\begin{theorem}[Fixed-$k$ Quorum Paralysis vs.\ Honest Proportional-Quorum Convergence; \thmtag{C24b}--\thmtag{C24c}]
+  \label{thm:quorum-phase}
+  \leavevmode
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{Fixed-$k$ quorum risk and paralysis}} \thmtag{C24b}: For any fixed $k \in \mathbb{N}$ ($k \ge 1$ substantive quorum; $k = 0$ degenerate always-veto), the error probability of the fixed-$k$ quorum veto rule $\text{incumbent} \lor \mathbb{I}[\#(\mathrm{chal}) \ge k]$ equals
+    \[
+      R_{\mathrm{quorum}}(k, d) \;=\; p_0\big(\alpha_{\mathrm{mono}} + (1 - \alpha_{\mathrm{mono}})\,F_k(\alpha, d)\big) + (1 - p_0)\,p_{\mathrm{mono}}\big(1 - F_k(q, d)\big).
+    \]
+    Whenever $\alpha \in (0, 1]$ and $q \in (0, 1]$, both $F_k(\alpha, d) \to 1$ and $F_k(q, d) \to 1$, so $\lim_{d \to \infty} R_{\mathrm{quorum}}(k, d) = p_0$ for every $\alpha_{\mathrm{mono}} \in [0, 1]$: fixed-$k$ quorums still collapse to paralysis.
+    \item \textnormal{\textbf{Scope-honesty witness: honest i.i.d.\ proportional quorum}} \thmtag{C24c}: If the incumbent is sound ($\alpha_{\mathrm{mono}} = 0$) and challengers are \emph{honest i.i.d.}\ with known separated rates $0 \le \alpha < c < q \le 1$, then scaling the quorum proportionally as $k_d := \lceil c d \rceil$ drives error to zero:
+    \[
+      \lim_{d \to \infty} \Big(p_0\,F_{\lceil c d \rceil}(\alpha, d) + (1 - p_0)\,p_{\mathrm{mono}}\big(1 - F_{\lceil c d \rceil}(q, d)\big)\Big) \;=\; 0.
+    \]
+  \end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:quorum-phase}(2) demarcates the honest-identity boundary: under \emph{honest i.i.d.}\ noise with known $\alpha < c < q$ and curated identities (or stake-weighted / proof-of-personhood committees bounding the adversarial share strictly below $c$), proportional quorums do escape paralysis without requiring $\alpha = 0$. In unweighted permissionless pools, however, Proposition~\ref{prop:sybil}(2) (\thmtag{C13b}, instantiated at $\tau := \lceil c(d + s) \rceil$) alongside unknown or correlated $\alpha$ breaks proportional count quorums outright: once $s \ge c d / (1 - c)$ adversarial $\mathrm{true}$ flags are injected (so $s \ge \tau$), the proportional quorum fires unconditionally on every valid claim, whereas a sound witness join (\thmtag{C20}) stays at exact $\alpha = 0$ under arbitrary Sybil injection.
+
+\subsection{Brandolini Flooding and the Route-Then-Verify Asymmetry}
+\label{sec:rtv}
+
+Even when $\alpha = 0$ holds, verifying each submitted witness consumes finite compute or human bandwidth. Suppose a sound verifier can check at most $r \in \mathbb{N}$ submissions (distinct from record realizations $r \in \mathcal{R}$ in Section~\ref{sec:witness}) out of $K$ candidates (one genuine counterexample at hidden slot $S$ buried inside $K - 1$ spam or mimicry decoys). Without pre-verification triage, Brandolini's asymmetry overwhelms the verifier as $r / K$; placing a noisy heuristic strictly \emph{upstream} of the sound gate as a triage router lifts the detection ceiling multiplicatively via Paper~2's $\Pguess(S \mid E)$ lever while keeping $\alpha = 0$ identically (\thmtag{C20}).
+
+\begin{theorem}[Route-Then-Verify Ceiling, Flooding Ceiling, and Coupled Dominance; \thmtag{C26a}--\thmtag{C26d}]
+  \label{thm:rtv}
+  \leavevmode
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{Route-Then-Verify budget ceiling}} \thmtag{C26a}: For any non-empty finite submission set $\mathcal{J}$, joint law $P_{S,E}$ over hidden valid slot $S \in \mathcal{J}$ and triage clue $E \in \mathcal{E}$, and any $r$-budget router $A : \mathcal{E} \to 2^{\mathcal{J}}$ with $|A(e)| \le r$ for all $e$,
+    \begin{equation}
+      \Pr\big(S \in A(E)\big) \;\le\; \min\!\big(1,\; r\,\Pguess(S \mid E)\big).
+      \label{eq:rtv-ceil}
+    \end{equation}
+    Whenever $P_S(s) \le p_{\max}$ for all $s$, $\Pr(S \in A(E)) \le \min(1,\, r\,|\mathcal{E}|\,p_{\max})$ (so a $k_{\mathrm{clue}}$-bit clue alphabet $|\mathcal{E}| = 2^{k_{\mathrm{clue}}}$ multiplies the budget ceiling by up to $2^{k_{\mathrm{clue}}}$). (By convexity over mixtures of deterministic $r$-budget routers, both ceilings extend to randomized $r$-budget routers.)
+    \item \textnormal{\textbf{Unrouted flooding ceiling}} \thmtag{C26b}: Facing $1$ valid witness placed uniformly among $K \ge 1$ submissions, any unrouted $r$-slot subset $A$ ($|A| \le r$) detects the witness with probability at most $r / K$.
+    \item \textnormal{\textbf{Bucket-triage tightness}} \thmtag{C26c}: Over $K = m \ell$ ($m, \ell \ge 1$) uniform submissions indexed by $S = (S_1, S_2) \in \{1, \dots, m\} \times \{1, \dots, \ell\}$ (partitioned into $m$ buckets of size $\ell$) with noiseless bucket clue $E = S_1 \in \{1, \dots, m\}$, $\Pguess(S \mid E) = 1/\ell$ and an $E$-routed $r$-budget router attains exact detection probability $\min(1, r / \ell)$---achieving an $m\times$ gain over unrouted $r / (m \ell)$ for $1 \le r \le \ell$ and saturating \eqref{eq:rtv-ceil}.
+    \item \textnormal{\textbf{Coupled routed sound-witness dominance}} \thmtag{C26d}: For any $m, \ell \ge 1$ and $r \in \mathbb{N}$, there exist a coupled balanced valid/defective law $(P, Q, \varphi)$ ($\Pr(\varphi = T) = \Pr(\varphi = F) = \tfrac{1}{2}$) over $K = m \ell$ submissions, a sound refuter $V$, and an $r$-budget bucket router $A$ simultaneously achieving $\Pguess(S \mid E) = 1/\ell$, exact $0$ false-rejection mass on the $\tfrac{1}{2}$-mass valid records, and exact $\tfrac{1}{2}\min(1, r / \ell)$ defective detection mass (conditional detection $\min(1, r / \ell)$ on defective records, ruling out vacuous $V \equiv \mathrm{false}$ for $r \ge 1$).
+  \end{enumerate}
+\end{theorem}
+
+The operational rule unifying Papers~2 and~3 follows immediately from Theorems~\ref{thm:veto-phase} and~\ref{thm:rtv}: \emph{an unsound heuristic ($\alpha > 0$) is fatal as a final veto gate, yet acts as a multiplicative flood defense when placed strictly as a pre-verification router ahead of an $\alpha = 0$ sound gate.}
+
+\subsection{Local Decision-Rights Delegation vs.\ Channel Topology and Ownership}
+\label{sec:topology}
+
+Finally, we formalize what finite information conservation says---and explicitly does \emph{not} say---about centralized hubs versus decentralized local coordination. Importing Paper~2's capacity conservation directly (\thmtag{B12}), we separate \textbf{delegation of decision rights to local information $X_i$} from both network topology and corporate ownership.
+
+\begin{theorem}[Non-Delegated Hub Dilution and Three-Arm Delegation Dominance; \thmtag{C27}--\thmtag{C28}]
+  \label{thm:delegation}
+  \leavevmode
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{Non-delegated hub dilution}} \thmtag{C27}: Suppose $m \ge 1$ mutually independent local site states $X = (X_1, \dots, X_m)$ ($\TC(X) = 0$) pass through a fixed-capacity hub $Z_{\mathrm{hub}} \in \mathcal{Z}_{\mathrm{hub}}$ and each site's action $A_i$ is \emph{non-delegated}---meaning $A_i$ factors through $Z_{\mathrm{hub}}$ alone without observing local $X_i$ ($X_i - Z_{\mathrm{hub}} - A_i$). Then some site $i$ suffers
+    \[
+      I(X_i; A_i) \;\le\; \frac{\ln |\mathcal{Z}_{\mathrm{hub}}|}{m}.
+    \]
+    \item \textnormal{\textbf{Three-arm matched 1-bit delegation witness}} \thmtag{C28}: Let $m \ge 2$ sites hold uniform independent binary local states $X = (X_1, \dots, X_m)$, let $U_{\mathrm{glob}} \in \mathrm{Bool}$ be an independent uniform global invariant, and define coupled site targets $Y_i^{\mathrm{site}} := X_i \oplus U_{\mathrm{glob}}$. Comparing three matched $1$-bit channels:
+    \begin{itemize}[leftmargin=1.3em, itemsep=2pt]
+      \item \emph{Arm~1 (non-delegated $1$-bit hub):} Every hub encoder $K_{\mathrm{hub}}(z \mid x, u)$ and non-delegated decoder family $D_i(Z_{\mathrm{hub}})$ (without local $X_i$) suffers $I(Y_i^{\mathrm{site}}; Z_{\mathrm{hub}}) \le (\ln 2) / m < \ln 2$ and strictly positive error $\Pe > 0$ on some site $i$.
+      \item \emph{Arm~2 (delegated $1$-bit protocol broadcast, zero upward telemetry):} There exist a $1$-bit broadcast kernel $K_{\mathrm{proto}}(z \mid u)$ observing \emph{only} $U_{\mathrm{glob}}$ and local decoders $D_{\mathrm{loc},i}(X_i, Z_{\mathrm{proto}})$ achieving $H(Y_i^{\mathrm{site}} \mid X_i, Z_{\mathrm{proto}}) = 0$ and $\Pe = 0$ on every site $i$.
+      \item \emph{Arm~3 (ownership-neutral delegated $1$-bit central-hub control):} There likewise exist a $1$-bit central hub $K_{\mathrm{hub}}(z \mid x, u)$ and local decoders $D_{\mathrm{ctrl},i}(X_i, Z_{\mathrm{hub}})$ retaining local $X_i$ that achieve $H(Y_i^{\mathrm{site}} \mid X_i, Z_{\mathrm{hub}}) = 0$ and $\Pe = 0$ on every site $i$.
+    \end{itemize}
+  \end{enumerate}
+\end{theorem}
+
+Arm~3 of Theorem~\ref{thm:delegation} separates delegation from ownership: information theory bounds \emph{non-delegated bottlenecks} where local actors are stripped of local state $X_i$, not corporate ownership or centralized communication fabrics per se (a horizontally sharded multidivisional firm \citep{williamson1975} satisfies Arm~3 privately, setting aside incentive constraints on preserving delegation, which are quarantined in Section~\ref{sec:discussion}). Two companion boundary witnesses complete the delegation geometry by marking where purely local action fails and where uncoded single-shot observation splitting loses information.
+
+\begin{proposition}[Coupled Local Floor and Uncoded Single-Shot Budget-Split Loss; \thmtag{C29}--\thmtag{C30}]
+  \label{prop:topo-bounds}
+  \leavevmode
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{Coupled non-separable joint-action floor}} \thmtag{C29}: For independent uniform binary local states $(X_1, X_2)$ and non-separable global target $Y_{\mathrm{glob}} := X_1 \oplus X_2$, any single purely local policy $A_1(X_1)$ with zero cross-site communication leaves $I(Y_{\mathrm{glob}}; X_1) = 0$, $H(Y_{\mathrm{glob}} \mid X_1) = \ln 2$, and Bayes error $\Pe \ge \tfrac{1}{2}$ (whereas broadcasting $1$ bit of $X_2$ drops error to $0$, matching Theorem~\ref{thm:delegation}).
+    \item \textnormal{\textbf{Resource-matched single-shot observation-budget split}} \thmtag{C30}: Over the same uniform binary target $X$, compare one noiseless observer ($I(X; Z_{\mathrm{conc}}) = \ln 2$, $H(X \mid Z_{\mathrm{conc}}) = 0$, $\Pe = 0$) against two conditionally independent ($Z_1 \perp Z_2 \mid X$) uncoded binary symmetric channels of crossover $\eta \approx 0.110$ (where $h_2(\eta) = \tfrac{1}{2}\ln 2$) whose individual mutual informations sum to the same $\ln 2$ budget ($I(X; Z_1) = I(X; Z_2) = \tfrac{1}{2}\ln 2$). Because repeating one uncoded bit across two identical $\mathrm{BSC}(\eta)$ channels acts as a $2$-repetition code with observation redundancy ($\TC(Z) = I(Z_1; Z_2) > 0$), joint mutual information stays strictly below $\ln 2$ ($I(X; Z_1, Z_2) < \ln 2$), leaving $H(X \mid Z_1, Z_2) > 0$ and $\Pe > 0$ for every downstream decoder. (This applies to uncoded single-shot observations of a shared target, distinct from coded parallel-channel sum capacity $C_1 + C_2 = \ln 2$, which is additive.)
+  \end{enumerate}
+\end{proposition}
 
 % ============================================================
 \section{Falsifiable Predictions and Empirical Validation}
 \label{sec:emp}
 % ============================================================
-\emph{(Drafted in the next unit and populated after upgraded empirical runs.)}
+
+The theorems of Sections~\ref{sec:conservation}--\ref{sec:phase} are unconditional mathematical statements over finite probability spaces; no experiment is needed to test whether a machine-checked inequality holds when its hypotheses hold. Empirical validation tests a different claim: whether the operational regimes isolated by the theorems---shared-substrate convergence traps, label-blind sound-witness dominance against Sybils and noisy vetoes, pre-verification triage speedup, and proxy saturation with Goodhart rollover---govern learned neural models, executable gate-level verifiers, and discrete neural bottlenecks rather than disappearing under realistic heterogeneity, architectural diversity, or practical aggregation rules.
+
+\subsection{Four Pre-Registered Falsifiable Predictions and Scope Demarcation}
+\label{sec:emp-pred}
+
+Following a strict route-then-run discipline, we state four concrete operational predictions and explicit falsification criteria before reporting multi-seed validation results in Section~\ref{sec:emp-results}, and we demarcate clearly which theorems lie outside empirical testing.
+
+\paragraph{Demarcation of purely analytical theorems.}
+Several results in Sections~\ref{sec:conservation}--\ref{sec:phase} are algebraic identities, combinatorial characterizations, or analytical scope witnesses whose force is already closed by the Lean~4 kernel and requires no neural simulation: the Watanabe identities (\thmtag{C1}--\thmtag{C3}), anonymous count factorization, Le~Cam bare-vote indistinguishability, and deterministic orbit constancy (\thmtag{C11}--\thmtag{C13}), TV overlap and linear mixing identities (\thmtag{C14}--\thmtag{C15a}, \thmtag{C15}), the determination, coarsening, and bilateral observer-relative defeasibility theorems (\thmtag{C16}--\thmtag{C18b}), the analytical bucket-triage tightness witnesses (\thmtag{C26c}--\thmtag{C26d}), and the single-shot BSC budget-split witness (\thmtag{C30}). Our four empirical predictions target the concrete neural and algorithmic regimes governed by \thmtag{C4}--\thmtag{C10}, \thmtag{C13b}, \thmtag{C19a}--\thmtag{C26b}, and \thmtag{C27}--\thmtag{C29}.
+
+\begin{enumerate}[leftmargin=1.5em, itemsep=4pt]
+  \item \textbf{Prediction 1 — Correlated-Substrate Convergence Trap and Shared-Lake Wall (\thmtag{C4}--\thmtag{C8b}, \thmtag{C10}).}
+  Evaluate binary odd-vs.-even classification ($X \in \mathrm{Bool}$, $p_0 \approx 0.50$) on the bundled offline \texttt{scikit-learn} handwritten \texttt{digits} corpus ($1{,}797$ real $8 \times 8$ images $I_{\mathrm{img}}$, zero synthetic test-time label noise) with binary judge verdicts $Z_j \in \mathrm{Bool}$ across four distinct neural architecture families (\texttt{ConvNet}, \texttt{PatchAttention}, \texttt{ResMLP}, \texttt{GatedGLU}) plus single-teacher distilled students (\thmtag{C5}). Test two complementary arms:
+  \begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+    \item \emph{Arm~A (frozen discrete perception bottleneck):} Fit an $8$-state $k$-means perception codebook $U_1(I_{\mathrm{img}}) \in \{0, \dots, 7\}$ strictly on the top-half $4 \times 8$ patch of the training split (small $|\mathcal{U}_1| = 8$ ensures low-variance held-out estimation of $I(X; U_1)$ and $H(X \mid U_1)$), defining the binary latent bottleneck event $W := \mathbb{I}[\hat{P}(X = T \mid U_1) \ge \tfrac{1}{2}] \in \mathrm{Bool}$ for exact \thmtag{C8a} verification. Train $m \in \{1, 2, 4, 8, 16\}$ judges across the four architectures on $U_1$ ($X - U_1 - Z$), evaluating naive-CI pooling (with out-of-fold Laplace-smoothed marginals guaranteeing pairwise support coverage), standard linear probability averaging / majority voting, and temperature-calibrated nonlinear meta-aggregation against a complementary-view ensemble seeing both top and bottom patches (\thmtag{C10}).
+    \item \emph{Arm~B (unbottlenecked full-image shared-lake control, matched data budgets):} Train all four heterogeneous architectures on full uncorrupted $8 \times 8$ images. In the shared-lake arm, all four train on the same $8$-digit subset $\{0\text{--}7\}$ (leaving held-out digits $\{8, 9\}$ as an organic subpopulation blind spot); in the decorrelated multi-source arm, each architecture trains on a distinct $8$-digit subset omitting a different odd/even digit pair ($\{8,9\}, \{6,7\}, \{4,5\}, \{2,3\}$), tested under both matched per-model sample size and matched union unique-sample count ($|\mathcal{D}_{\mathrm{shared}}| = |\bigcup_j \mathcal{D}_j|$). Measure exact $m = 4$ verdict-only conditional error coupling $\TC(Z \mid X)$ (marginalizing over unobserved $I_{\mathrm{img}}$, $2^4 = 16$ cells), naive-CI log-loss, and blind-spot error.
+    \item \emph{Quantitative predictions \& falsifier:} In Arm~A, naive-CI cross-entropy grows linearly above the \thmtag{C8a} lower bound when $(1 - \varepsilon)L_{\min}(j) > \varepsilon L_{\max}(j)$, while linear probability averaging, majority voting, single-teacher distillation, and calibrated meta-aggregation all saturate at or beneath $I(X; U_1)$ (\thmtag{C4}, \thmtag{C5}) and at or above $H(X \mid U_1)$ after closing single-draw headroom (\thmtag{C10}); complementary patches strictly exceed $I(X; U_1)$. In Arm~B, shared-lake models develop $\TC(Z \mid X) > 0$, naive-CI overconfidence, and a shared $\{8, 9\}$ blind-spot error wall that the budget-matched decorrelated ensemble breaks. \emph{Falsifier:} Naive-CI pooling fails to diverge linearly under positive \thmtag{C8a} tracking margin, architectural diversity / linear pooling / single-teacher distillation surpasses the empirical $I(X; U_1)$ ceiling beyond finite-sample standard error without complementary patches, or matched-budget decorrelated sources fail to reduce shared-lake blind-spot error and $\TC(Z \mid X)$.
+  \end{itemize}
+
+  \item \textbf{Prediction 2 — Veto Paralysis, Sybil Quorum Collapse, and Label-Blind Miter Sound-Join Dominance (\thmtag{C13b}, \thmtag{C19a}--\thmtag{C25}).}
+  Evaluate equivalence verification of combinational Boolean gate netlists $R = (C_{\mathrm{spec}}, C_{\mathrm{impl}})$ ($p_0 = 0.70$ valid equivalence-preserving algebraic rewrites; $0.30$ localized gate faults) using a strictly \emph{label-blind} live gate-execution miter verifier $V(R, w) := \mathbb{I}[\mathrm{eval}(C_{\mathrm{spec}}, w) \neq \mathrm{eval}(C_{\mathrm{impl}}, w)]$ (zero access to ground-truth validity or true counterexamples) across $d \in \{0, 1, \dots, 128\}$ independently trained neural challengers with calibration-only thresholds, explicit baseline incumbent ($\alpha_{\mathrm{mono}} = 0, p_{\mathrm{mono}} = 1$, plus an unsound incumbent check $\alpha_{\mathrm{mono}} = 0.08$ for \thmtag{C23}), and honest proportional quorum fraction $c = (\hat{\alpha} + \hat{q}) / 2$.
+  \begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+    \item \emph{Quantitative predictions:} (i)~At $\alpha \in \{0.05, 0.15\}$, both unilateral and fixed-$k$ ($k = 3$) noisy vetoes collapse toward $p_0 = 0.70$ by $d = 128$ (\thmtag{C24a}--\thmtag{C24b}); across $\alpha \in \{0.01, 0.05, 0.15\}$, unilateral risk exhibits a finite optimal turning point $D \ge 1$ whenever $p_0(1-\alpha_{\mathrm{mono}})\alpha < (1-p_0)p_{\mathrm{mono}}q$ (\thmtag{C25}, rising monotonically past $D$, with empirical inter-challenger correlation explicitly reported alongside the calibration-only i.i.d.\ \thmtag{C22} reference curve). (ii)~Honest i.i.d.\ proportional quorums converge toward $0$ (\thmtag{C24c}), yet injecting $s \ge \lceil c(d + s) \rceil$ adversarial $\mathrm{true}$ \emph{vote-flag Sybils} trips the quorum to error $\approx \hat{p}_0 \approx 0.70$ (\thmtag{C13b}). (iii)~The live miter join-semilattice maintains the live soundness / anti-leakage invariant $\mathrm{FA} = 0.0000$ (\thmtag{C20}) and suppresses defective error exponentially (\thmtag{C21}) even under heavy \emph{non-triggering decoy circuit inputs}, stalling only under an unrepresented high-Hamming-weight corner fault outside the challengers' input support (\thmtag{C21b}) or an unsound incumbent (\thmtag{C23}).
+    \item \emph{Falsifier:} Note that $\mathrm{FA} = 0.0000$ on valid netlists is an exact soundness / anti-leakage invariant (any $\mathrm{FA} > 0$ fails implementation validity). Empirically, the prediction is falsified if unilateral or fixed-$k = 3$ noisy vetoes at $\alpha \in \{0.05, 0.15\}$ fail to climb past their turning point toward $p_0$, if proportional quorums survive $s \ge \lceil c(d+s) \rceil$ vote-flag Sybil injection, or if live miter join fails to beat every noisy veto baseline on overall risk under crafted decoy flooding.
+  \end{itemize}
+
+  \item \textbf{Prediction 3 — Route-Then-Verify Flood Speedup at Zero Live False Alarms (\thmtag{C20}, \thmtag{C26a}--\thmtag{C26b}).}
+  Evaluate $N_{\mathrm{eval}} \ge 2{,}000$ 16-wire netlist claims ($p_0 = 0.70$ valid, padded with $K = 64$ non-triggering decoys; $0.30$ defective, holding $1$ true failing input among $63$ crafted non-triggering decoys) under a strict verifier budget of $r = 2$ live miter executions per claim. Compute strictly cheaper static/partial-cone toggle features per candidate (avoiding full miter simulation) and summarize the $K = 64$ pool into a single \emph{pool-level} $k_{\mathrm{clue}}$-bit discrete clue $E \in \{0, \dots, 2^{k_{\mathrm{clue}}} - 1\}$ ($k_{\mathrm{clue}} \in \{1, 2, 3, 4\}$, $|\mathcal{E}| = 2^{k_{\mathrm{clue}}}$, giving uniform-prior \thmtag{C26a} ceilings $6.25\%, 12.5\%, 25\%, 50\%$) selecting $|A(E)| \le r = 2$ slots from $E$ alone.
+  \begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+    \item \emph{Quantitative predictions:} Unrouted uniform selection stays within the $r / K = 3.125\%$ detection ceiling (\thmtag{C26b}); increasing clue bandwidth $k_{\mathrm{clue}}$ lifts live routed miter detection inside the \thmtag{C26a} ceiling $\min(1, r\,\Pguess(S \mid E))$ (reporting both conservative cross-fitted $\hat{P}_{\mathrm{guess}}^{\mathrm{cv}}$ and plug-in $\hat{P}_{\mathrm{guess}}^{\mathrm{plug}}$ with $95\%$ confidence intervals) while maintaining the live soundness invariant $\mathrm{FA} = 0.0000$ (\thmtag{C20}) and Pareto-dominating unrouted $r = 2$ checking and direct noisy neural vetoes (uncorrected and Bonferroni-corrected, $0$ miter calls) on total error (compared alongside a continuous-logit top-$r$ upper envelope).
+    \item \emph{Falsifier:} Routed detection breaches $\min(1, r\,\hat{P}_{\mathrm{guess}}^{\mathrm{plug}}(S \mid E))$ beyond $95\%$ finite-sample tolerance, incurs $\mathrm{FA} > 0$, or fails to reduce total error below both unrouted $r = 2$ checking and direct noisy neural vetoes.
+  \end{itemize}
+
+  \item \textbf{Prediction 4 — Frozen Neural-RM Proxy Saturation, Goodhart Pass@1 Rollover, and Delegation Control (\thmtag{C9}, \thmtag{C27}--\thmtag{C29}).}
+  Over a finite structured program domain ($|\mathcal{X}_{\mathrm{real}}| = 16$ 4-bit target specifications: $1$ base bit revealed in prompt $Y$, $2$ partial-test bits probed noisily by an instance-specific noisy public test vector $T_{\mathrm{pub}} \in \{0, 1\}^2$ drawn conditionally on $X_{\mathrm{real}}$, and $1$ hidden edge-case bit omitted from public tests), evaluate a concrete bank of $|\mathcal{C}| = 64$ candidate AST expressions carrying both functional semantics and a spurious verbosity attribute correlated with annotator preference bias. Train and freeze a PyTorch reward model $R_\theta(Y, T_{\mathrm{pub}}, \mathrm{AST})$ on noisy public-test + verbosity-biased preferences; because frozen $R_\theta$'s entire $64$-entry score table is uniquely determined by $(Y, T_{\mathrm{pub}}) \in \{0, 1\}^3$, the complete finite proxy state $X_{\mathrm{sim}} := (R_\theta(Y, T_{\mathrm{pub}}, c))_{c \in \mathcal{C}}$ has at most $8$ finite states, making $I(X_{\mathrm{real}}; Y, X_{\mathrm{sim}}) = I(X_{\mathrm{real}}; Y) + I(X_{\mathrm{real}}; X_{\mathrm{sim}} \mid Y)$ exact to machine precision with $0 < I(X_{\mathrm{real}}; X_{\mathrm{sim}} \mid Y) < H(X_{\mathrm{real}} \mid Y)$ and guaranteeing exact Markov isolation $X_{\mathrm{real}} - (Y, X_{\mathrm{sim}}, T_{t-1}) - (A_t, O_t)$ across adaptive rounds $n \in \{1, 2, 4, 8, 16, 32, 64\}$. In a companion discrete-bottleneck control across $m \in \{2, 4, 8\}$ sites, train $1$-bit Gumbel-STE neural encoders on coupled targets $Y_i^{\mathrm{site}} = X_i \oplus U_{\mathrm{glob}}$ across all three arms of \thmtag{C28} plus the coupled-parity control \thmtag{C29}.
+  \begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+    \item \emph{Quantitative predictions:} (i)~While proxy reward and proxy MI climb monotonically across $n = 1 \to 64$, calibrated variational real MI $\hat{I}_{\mathrm{cal}}(X_{\mathrm{real}}; Z_n) := H(X_{\mathrm{real}}) - \mathbb{E}[-\ln q_{\mathrm{cal}}(X_{\mathrm{real}} \mid Z_n)] \le I(X_{\mathrm{real}}; Z_n)$ (out-of-fold temperature-scaled readout; bounded above by exact MI via Gibbs' inequality \thmtag{A29}, so \thmtag{C9} applies \emph{a fortiori}) climbs early and saturates at or below the exact \thmtag{C9} ceiling $I(X_{\mathrm{real}}; Y, X_{\mathrm{sim}})$, whereas the deployed proxy-optimized policy's true spec pass@1 exhibits genuine Goodhart \emph{rollover}---peaking at moderate $n$ and declining at high $n$ as search exploits verbosity shortcuts on the omitted edge case---rescued only by external edge-case grounding. (ii)~In the delegation control, non-delegated $1$-bit hubs obey worst-site $\min_i I(Y_i^{\mathrm{site}}; Z_{\mathrm{hub}}) \le \tfrac{1}{m}\sum_i I(Y_i^{\mathrm{site}}; Z_{\mathrm{hub}}) \le (\ln 2)/m$ with worst-site $\Pe > 0$ (\thmtag{C27}, \thmtag{C28} Arm~1), both zero-telemetry delegated protocol broadcast (\thmtag{C28} Arm~2) and the ownership-neutral delegated central hub (\thmtag{C28} Arm~3) reach $\Pe \approx 0$ via gradient optimization, and purely local policies on $X_1 \oplus X_2$ stay pinned at $\Pe \approx 0.50$ (\thmtag{C29}).
+    \item \emph{Falsifiers (separated by mechanism):} (a)~The \thmtag{C9} conservation claim is falsified if calibrated real MI breaches exact $I(X_{\mathrm{real}}; Y, X_{\mathrm{sim}})$ beyond finite-sample standard error; (b)~the Goodhart misalignment prediction is falsified if deployed pass@1 climbs monotonically without rollover under verbosity-biased proxy overoptimization; (c)~the delegation control is falsified if a non-delegated $1$-bit hub breaches worst-site or mean $(\ln 2)/m$ MI on independent targets, or if delegated Arms~2--3 fail to separate sharply from Arm~1.
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Multi-Seed Empirical Validation}
+\label{sec:emp-results}
+\emph{(Populated after executing and auditing the upgraded empirical suite against the pre-registered predictions in Section~\ref{sec:emp-pred}.)}
 
 % ============================================================
 \section{Case Study, Failure Trajectories, Quarantine, and Trilogy Thesis}
