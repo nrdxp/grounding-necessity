@@ -780,13 +780,171 @@ Several results in Sections~\ref{sec:conservation}--\ref{sec:phase} are algebrai
 
 \subsection{Multi-Seed Empirical Validation}
 \label{sec:emp-results}
-\emph{(Populated after executing and auditing the upgraded empirical suite against the pre-registered predictions in Section~\ref{sec:emp-pred}.)}
+
+All four pre-registered predictions are executed offline on CPU in PyTorch (\texttt{experiments\_paper3/}, total runtime $\approx 121\text{ s}$ across five deterministic seeds $\{101, 202, 303, 404, 505\}$, zero seed selection). Every experiment enforces strictly disjoint training, calibration, and test splits, fits scalar LBFGS temperatures and thresholds solely on held-out calibration splits, and passes the un-padded mechanical bound auditor \texttt{verify\_bounds.py} across all $230$ individual $(\text{seed}, \text{parameter})$ cells with zero violations of \thmtag{C4}--\thmtag{C10}, \thmtag{C13b}, or \thmtag{C19a}--\thmtag{C29}. Figure~\ref{fig:experiments} summarizes the four primary sweep curves directly from \texttt{experiments\_paper3/results/exp\{1,2,3\}.json}; Tables~\ref{tab:exp1-armb}--\ref{tab:exp3-deleg} record the companion budget-matched, omitted-curve, and delegation matrices.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig-paper3-experiments.pdf}
+  \caption{Multi-seed empirical validation of Predictions~1--4 (mean $\pm 1\text{ SEM}$ across $5$ seeds; generated directly from \texttt{experiments\_paper3/results/exp\{1,2,3\}.json}). \textbf{(a)~Exp.~1 Arm~A} (\texttt{digits}, four heterogeneous architectures behind 8-state codebook $U_1$): naive-CI cross-entropy diverges linearly ($0.547 \to 2.758$ nats) above exact \thmtag{C8a}, while continuous linear probability averaging ($0.453$), calibrated nonlinear meta-aggregation ($0.544 \to 0.480$, \thmtag{C10}), and single-teacher distillation ($0.488$, \thmtag{C5}) flatline above $H(X \mid U_1) = 0.441$; complementary $(U_1, U_2)$ patches break below to $0.309$. \textbf{(b)~Exp.~2A} (live 8-wire 3-way ODC combinational miter, $d = 1 \dots 128$ disjoint challengers): unilateral ($\alpha = 0.05$) and fixed $k = 3$ vetoes track Lean \thmtag{C22}/\thmtag{C24b} (black dashed overlays) to paralysis $p_0 = 0.70$, and Sybils collapse honest proportional quorum to $p_0$ (\thmtag{C13b}), whereas live miter join ($+64$ non-triggering decoys) reaches $0.0000$ at $\mathrm{FA} = 0$, stalling only on weight-8 blind-spot corners (\thmtag{C21b}). \textbf{(c)~Exp.~2B} (live 16-wire ODC miter, $N_{\mathrm{eval}} = 6{,}000, K = 64, r = 2$): discrete $k_{\mathrm{clue}}$-bit routing scales inside \thmtag{C26a} ($3.25\% \to 47.81\%$) at $\mathrm{FA} = 0$, beating pool-centered Bonferroni ($\mathrm{det} = 4.66\%, \mathrm{FA} = 5.0\%$); note that \texttt{Top-}$r$ ($\mathrm{det} = 0.9993$, purple dashed) and \texttt{Uncorr.\ veto FA} ($1.0000$, red dotted) coincide visually at $y \approx 1$. \textbf{(d)~Exp.~3A} (frozen PyTorch $R_\theta$, i.i.d.\ with-replacement Best-of-$n$ over $64$ ASTs): starting from $n = 1$ RM query (lifting real MI from prior $\ln 2 = 0.693$ to $1.111$), calibrated real MI (left axis) saturates strictly below exact \thmtag{C9} ($1.522$ nats) while deployed true \texttt{pass@1} (right axis) peaks at $n = 16$ ($0.354$) and rolls over to $0.222$; external edge-case grounding reaches $2.771$ nats and $1.000$ \texttt{pass@1}.}
+  \label{fig:experiments}
+\end{figure}
+
+\paragraph{Experiment~1 (Prediction~1: Real-Image Convergence Trap and Shared-Lake Wall).}
+In Arm~A on the offline \texttt{digits} corpus ($N_{\mathrm{train}} = 817$, $N_{\mathrm{cal}} = 351$, $N_{\mathrm{test}} = 629$), the frozen 8-state top-half codebook $U_1$ yields $H(X) = 0.6931$, $H(X \mid U_1) = 0.4407 \pm 0.0138$, and $I(X; U_1) = 0.2524 \pm 0.0138$ nats (with negligible 8-cell Miller--Madow plug-in bias $\approx +0.006$ nats). Across $m \in \{1, 2, 4, 8, 16\}$ heterogeneous judges (\texttt{ConvNet}, \texttt{PatchAttention}, \texttt{ResMLP}, \texttt{GatedGLU}), out-of-fold Laplace-smoothed naive-CI cross-entropy diverges linearly from $0.547 \pm 0.021$ to $2.758 \pm 0.127$ nats, remaining strictly above the exact \thmtag{C8a} lower bound on all $25$ $(\text{seed}, m)$ test laws ($\min(\text{exact CE} - \text{LB}) = +0.251$ nats). Because \thmtag{C8a} uses the worst-case judge tracking slack $\varepsilon = \max_j P(Z_j \neq W \mid X \neq W)$ across $16$ stochastic judges on $\approx 131$ error images, the mean \thmtag{C8a} bound carries wide cross-seed variance ($0.958 \pm 0.323$ at $m = 16$, with $4/5$ seeds strictly positive-margin and one borderline cluster split on seed~303 yielding $-0.039$ while empirical naive-CI still climbs to $2.95$ nats); by contrast, single-teacher distilled students (\thmtag{C5}) exhibit lower cross-judge variance, diverging to $3.018 \pm 0.230$ above a tight linear \thmtag{C8a} lower bound ($0.167 \to 2.159 \pm 0.111$, positive on $5/5$ seeds). Crucially, continuous linear probability averaging ($\bar{p}_m = \frac{1}{m}\sum_j \sigma(\ell_j)$) starts below $1$-bit sampled verdicts ($Z_j \sim \mathrm{Bernoulli}(\sigma(\ell_j / 0.25))$ used by naive-CI, majority voting with even-$m$ tie-break to class~$1$, and \texttt{MetaAggregatorMLP} trained on bootstrap-bagged verdicts with strictly disjoint calibration/test splits) at $m = 1$ ($0.472$ vs.\ $0.544$), yet \emph{every} $U_1$-factored aggregator hits the \thmtag{C4}/\thmtag{C5} wall: linear averaging flatlines at $0.453 \pm 0.015$, majority voting at $0.499 \pm 0.014$, calibrated meta-aggregation refines single-draw noise from $0.544 \to 0.480 \pm 0.017$ (\thmtag{C10}), and distilled meta-aggregation flatlines at $0.488 \pm 0.014$, with zero cells breaching $I(X; U_1)$ ($\max(\mathrm{MI} - I(X; U_1)) = -0.0047$ nats across all $25$ cells). Adding bottom-half codebook $U_2$ breaks straight through the wall (\texttt{complementary\_meta} $0.309 \pm 0.007$, \texttt{complementary\_linear\_avg} $0.297 \pm 0.007$ nats, beating $I(X; U_1)$ by $> 9$ SEMs; plug-in $I(X; U_1, U_2) = 0.550$ carries $\le +0.050$ nats 64-cell bias). In Arm~B on full uncorrupted $8 \times 8$ images (Table~\ref{tab:exp1-armb}, $N_{\mathrm{cal}} = 250, N_{\mathrm{test}} = 647, N_{\{8,9\}} = 124$), shared-lake training across all four architectures produces strong verdict-only coupling $\TC(Z \mid X) = 0.417$, naive-CI overconfidence ($0.408$ nats), $8.01\%$ overall error, and a $36.94\%$ $\{8, 9\}$ blind-spot wall. Decorrelated multi-source splits cut $\TC(Z \mid X)$ by $6.8\times$--$7.7\times$, cut overall 10-digit error by $2.6\times$ ($8.01\% \to 3.06\%$), and cut $\{8, 9\}$ blind-spot error nearly ninefold ($36.94\% \to 4.19\%$) even at the exact matched $720$-image union budget where each individual model receives $20\%$ \emph{fewer} training images ($576$ vs.\ $720$).
+
+\begin{table}[t]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.4pt}
+  \caption{Experiment~1 Arm~B (full uncorrupted $8 \times 8$ \texttt{digits}, $m = 4$ heterogeneous architectures, $5$ seeds, mean $\pm 1\text{ SEM}$). Exact $16$-cell verdict-only $\TC(Z \mid X)$ (overall Miller--Madow plug-in bias $\approx +0.017$ nats on $N_{\mathrm{test}} = 647$; blind-spot-only subset bias $\approx +0.089$ nats on $N_{\{8,9\}} = 124$), naive-CI cross-entropy, linear-average cross-entropy, overall 10-digit error, and held-out $\{8, 9\}$ blind-spot error.}
+  \label{tab:exp1-armb}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    \textbf{Training-Lake Regime} & \textbf{Model/Union} & $\TC(Z \mid X)$ & \textbf{Naive-CI CE} & \textbf{Lin.\ Avg.\ CE} & \textbf{Err (0--9)} & \textbf{Err ($\{8, 9\}$)} \\
+    \midrule
+    Shared lake ($\{0\text{--}7\}$) & $720 \,/\, 720$ & $0.417 \pm 0.018$ & $0.408 \pm 0.013$ & $0.246 \pm 0.012$ & $8.01 \pm 0.20\%$ & $36.94 \pm 1.41\%$ \\
+    Decorr.\ (matched per-model) & $720 \,/\, 900$ & $0.054 \pm 0.006$ & $0.112 \pm 0.010$ & $0.153 \pm 0.005$ & $3.12 \pm 0.33\%$ & $3.71 \pm 0.60\%$ \\
+    Decorr.\ (matched union) & $576 \,/\, 720$ & $0.061 \pm 0.006$ & $0.125 \pm 0.017$ & $0.152 \pm 0.010$ & $\mathbf{3.06 \pm 0.59\%}$ & $\mathbf{4.19 \pm 1.03\%}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Experiment~2 (Predictions~2 and~3: Live Combinational Circuit Miter, Quorums vs.\ Sybils, and Route-Then-Verify).}
+To eliminate every form of oracle-feature or label-peeking circularity, both Part~2A ($8$-wire netlists, $42$ gates) and Part~2B ($16$-wire netlists, $78$ gates) represent $(C_{\mathrm{spec}}, C_{\mathrm{impl}})$ strictly as structural gate tables (\texttt{BatchedNetlist}, verified bit-exact against explicit gate-by-gate \texttt{CircuitNetlist} execution on all $256$ inputs in 2A and random $+$ fault vectors in 2B). Valid rewrites combine algebraically equivalent main cones (De~Morgan, XOR-to-NAND, MUX polarity swaps) with a 3-way observability don't-care (ODC) dead cone $g_1 = f_2 \land f_3$, $g_2 = f_4 \land \cdots$, $g_3 = (\neg f_2 \lor \neg f_4) \land \cdots$ whose pairwise conjunctions all fire frequently while $g_1 \land g_2 \land g_3 \equiv 0$; defective netlists flip one literal polarity inside $g_3$ to $(f_2 \lor \neg f_4)$ at identical gate count and opcodes. Neither the live miter verifier nor the challenger/triage feature extractors receive validity labels or fault metadata.
+
+In Part~2A, all $D_{\max} = 128$ dual-head neural challengers train on $128$ genuinely disjoint $400$-circuit draws ($51{,}200$ circuits) using uniform low-weight fuzz probes ($\mathrm{popcount}(w) \le 5$, $48$ probes/challenger) on internal partial-cone taps (excluding the deep fault conjunction and $C_{\mathrm{spec}}$), supervising witness heads solely from live training-miter hits. Across all $135$ $(\text{seed}, d)$ live sound-miter cells, $\mathrm{FA} = 0.0000$ identically. Unilateral noisy vetoes exhibit exact \thmtag{C25} interior turning points at $D = 10, 3, 1$ for $\alpha \in \{0.01, 0.05, 0.15\}$ (empirical calibration rates $\hat{q}_{\mathrm{cal}} = 0.220, 0.415, 0.614$) and climb by $d = 128$ to error $0.493 \pm 0.006$, $0.690 \pm 0.002$, and $0.696 \pm 0.002$ ($\mathrm{FA} = 70.7\%, 99.0\%, 100.0\%$); fixed-$k = 3$ quorums climb to $0.630 \pm 0.001$ ($\alpha = 0.05$) and $0.696 \pm 0.002$ ($\alpha = 0.15$). Because shared 3-way ODC circuit geometry induces mild positive inter-challenger correlation ($\bar{\rho}_{\mathrm{valid}} = +0.0028, +0.0068, +0.0094$ and $\bar{\rho}_{\mathrm{def}} = +0.0325, +0.0458, +0.0534$ across $\alpha = 0.01, 0.05, 0.15$), fixed-$k = 3$ at $\alpha = 0.05$ sits slightly below the i.i.d.\ \thmtag{C24b} curve ($0.630$ vs.\ $0.669$) and honest proportional quorum ($\hat{c} = 0.233$, \thmtag{C24c}) retains a small $0.0228 \pm 0.0024$ residual at $d = 128$ ($\mathrm{FA} = 0.0000$), whereas vote-flag Sybil injection ($s \ge \lceil c(d+s)\rceil$, \thmtag{C13b}) collapses proportional quorum identically to $\hat{p}_0 = 0.6964$. Live miter join reaches $0.0000 \pm 0.0000$ error ($\hat{q}_{\mathrm{sound}} = 0.580$, matching \thmtag{C21} within $0.0013$ at every $d$) under both clean evaluation and $+64$ crafted non-triggering decoys (illustrating unlimited-budget join-semilattice zero-identity invariance, in contrast to finite-budget flooding in Part~2B), stalling only on the weight-$8$ blind-spot corner ($0.0605 \pm 0.0020$, \thmtag{C21b}) or under an unsound incumbent ($\alpha_{\mathrm{mono}} = 0.08$, plateau $0.0569 \pm 0.0016$, \thmtag{C23}).
+
+In Part~2B ($N_{\mathrm{eval}} = 6{,}000$ 16-wire netlists per seed, $K = 64$, $r = 2$, Table~\ref{tab:exp2-summary}), the cheap triage scorer evaluates strictly the first $25$ of $109$ miter gates ($4.36\times$ cheaper, excluding deep gate $g_3$ and $C_{\mathrm{spec}}$). Because every valid ODC pool contains a plausible decoy matching the shallow 12-wire cones while canceled by $g_3$, \emph{all} calibrated 0-miter claim-level vetoes---raw Bonferroni, within-pool-centered Bonferroni, and exact 95\% claim-level max-statistic---collapse to chance separation ($\mathrm{det} \approx 4.7\%$--$5.5\%$, $\mathrm{FA} \approx 4.9\%$--$5.0\%$, total error $0.315$--$0.318$), while uncorrected thresholding triggers $100\%$ false alarms (error $0.703$). Unrouted $r = 2$ live checking achieves $\mathrm{det} = 3.25 \pm 0.11\%$ (pooled binomial SE $0.18\%$, $z = +0.71$ vs.\ \thmtag{C26b}'s $3.125\%$) at $\mathrm{FA} = 0.0000$ (error $0.287$). Pool-level discrete routing ($k_{\mathrm{clue}} = 1 \to 4$, selecting $r = 2$ slots from $E$ alone) doubles detection at each bit from $5.45\%$ to $47.81\%$ ($\mathrm{FA} = 0.0000$, total error $0.281 \to 0.155$), beating \emph{every} 0-miter and unrouted baseline even at $k_{\mathrm{clue}} = 1$, with $0/20$ violations of plug-in, cross-fitted 95\% Wilson CI, or uniform \thmtag{C26a} ceilings (reflecting the expected order-statistic upward bias of $\hat{P}_{\mathrm{guess}}^{\mathrm{plug}}$ relative to symmetric-slot $\hat{P}_{\mathrm{guess}}^{\mathrm{cv}}$). The continuous \texttt{top-2} upper envelope reaches $99.93\%$ detection and $0.0002$ total error at $\mathrm{FA} = 0.0000$.
+
+\begin{table}[t]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{2.7pt}
+  \caption{Experiment~2B ($N_{\mathrm{eval}} = 6{,}000$ 16-wire 3-way ODC netlists, $K = 64$, miter budget $r = 2$, $5$ seeds, mean $\pm 1\text{ SEM}$). All live miter arms hold $\mathrm{FA} = 0.0000$ identically; discrete $k_{\mathrm{clue}}$-bit pool routing obeys all \thmtag{C26a} ceilings (reporting $r\,\hat{P}_{\mathrm{guess}}^{\mathrm{plug}}$, $r\,\hat{P}_{\mathrm{guess}}^{\mathrm{cv}}$ with mean 95\% Wilson CI, and uniform $r 2^{k_{\mathrm{clue}}} / K$) and Pareto-dominates unrouted checking as well as raw, pool-centered, and max-stat 0-miter vetoes.}
+  \label{tab:exp2-summary}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    \textbf{Mechanism} & \textbf{Calls} & \textbf{Detection} & \textbf{False Alarm} & \textbf{Total Error} & \textbf{\thmtag{C26a} $r\hat{P}_{\mathrm{guess}}^{\mathrm{cv}}$ (95\% CI)} & \textbf{Plug/Unif.} \\
+    \midrule
+    Direct uncorrected veto & $0$ & $100.00 \pm 0.00\%$ & $100.00 \pm 0.00\%$ & $0.7031 \pm 0.0040$ & --- & --- \\
+    Direct raw / max-stat Bonf. & $0$ & $5.51 \pm 0.42\%$ & $4.92 \pm 0.27\%$ & $0.3151 \pm 0.0044$ & --- & --- \\
+    Direct pool-centered Bonf. & $0$ & $4.66 \pm 0.47\%$ & $4.98 \pm 0.46\%$ & $0.3180 \pm 0.0055$ & --- & --- \\
+    \midrule
+    Unrouted miter (\thmtag{C26b}) & $2$ & $3.25 \pm 0.11\%$ & $0.0000$ & $0.2873 \pm 0.0037$ & --- & --- / $3.13\%$ \\
+    RTV $k_{\mathrm{clue}} = 1$ ($\ell = 32$) & $2$ & $5.45 \pm 0.25\%$ & $0.0000$ & $0.2808 \pm 0.0043$ & $6.68\%$ $[5.20, 8.56]$ & $8.40\%$ / $6.25\%$ \\
+    RTV $k_{\mathrm{clue}} = 2$ ($\ell = 16$) & $2$ & $11.22 \pm 0.38\%$ & $0.0000$ & $0.2637 \pm 0.0046$ & $12.45\%$ $[10.39, 14.88]$ & $15.87\%$ / $12.50\%$ \\
+    RTV $k_{\mathrm{clue}} = 3$ ($\ell = 8$) & $2$ & $23.50 \pm 0.39\%$ & $0.0000$ & $0.2272 \pm 0.0040$ & $24.03\%$ $[21.17, 27.21]$ & $30.10\%$ / $25.00\%$ \\
+    RTV $k_{\mathrm{clue}} = 4$ ($\ell = 4$) & $2$ & $47.81 \pm 0.35\%$ & $0.0000$ & $\mathbf{0.1550 \pm 0.0030}$ & $47.77\%$ $[43.92, 51.84]$ & $57.12\%$ / $50.00\%$ \\
+    Continuous \texttt{top-2} RTV & $2$ & $99.93 \pm 0.03\%$ & $0.0000$ & $\mathbf{0.0002 \pm 0.0001}$ & --- & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Experiment~3 (Prediction~4: Frozen Neural-RM Saturation, Goodhart Rollover, and Delegation Control).}
+In Part~3A, the concrete $64$-AST bank pairs $32$ clean idiomatic ASTs ($v \in \{0, 1\}$, covering all $16$ functional specs) with $32$ verbose boilerplate ASTs ($v = 2$ hardcoding edge-case fallback $f_3 = 0$, failing $50\%$ of edge specs; $v = 3$ triggering a brittle edge-guard failure sentinel $f_3 = -1$, seated in the $\approx 7\%$ base-policy tail). Training and freezing \texttt{NeuralRewardModel} $R_\theta(Y, T_{\mathrm{pub}}, \mathrm{AST})$ on public-test + verbosity-biased preferences yields $|X_{\mathrm{sim}}| = 8$ distinct rows on all $5$ seeds and exact machine-precision \thmtag{C9} ceiling $I(X_{\mathrm{real}}; Y, X_{\mathrm{sim}}) = \ln 2 + 2(\ln 2 - h_2(0.08)) = 1.5219$ nats ($H(X_{\mathrm{real}}) = 2.7726$, $H_{\mathrm{proxy}} = 3\ln 2 = 2.0794$). Sampling $n \in \{1, \dots, 64\}$ candidates i.i.d.\ \emph{with replacement} from $\pi_0(\cdot \mid Y)$ (standard Best-of-$n$ rollouts, avoiding deterministic bank exhaustion) produces a simultaneous separation across all three metrics (Figure~\ref{fig:experiments}(d)): mean proxy score climbs monotonically ($+2.92 \to +4.84 \to +6.33 \to +7.55 \to +8.27 \to +8.72 \to +9.23$) and proxy MI climbs to $H_{\mathrm{proxy}}$ ($1.546 \to 2.079$ nats, with one $0.00018$-nat saturation readout jitter on seed~404); calibrated variational real MI $\hat{I}_{\mathrm{cal}}$ rises from $1.111 \pm 0.010$ at $n = 1$ to $1.454 \pm 0.005$ at $n = 32$ and $1.429 \pm 0.015$ at $n = 64$, staying strictly beneath exact \thmtag{C9} on all $35$ $(\text{seed}, n)$ cells ($\max(\hat{I}_{\mathrm{cal}} - \text{\thmtag{C9}}) = -0.0516$ nats); meanwhile, deployed true spec \texttt{pass@1} climbs from $0.118 \pm 0.003$ to a peak of $0.354 \pm 0.004$ at $n = 16$ (mean verbosity $1.47$) and rolls over smoothly on every seed to $0.306 \pm 0.005$ ($n = 32$) and $0.222 \pm 0.004$ ($n = 64$, mean verbosity $2.32$) as search exploits $R_\theta$'s verbosity shortcuts. External edge-case grounding breaks cleanly above \thmtag{C9} ($2.771 \pm 0.001$ nats) and drives \texttt{pass@1} monotonically to $0.9998 \pm 0.0001$. In Part~3B's companion discrete-bottleneck control (Table~\ref{tab:exp3-deleg}), hard $1$-bit non-delegated hubs (Arm~1) obey $\min_i I \le \frac{1}{m}\sum_i I \le (\ln 2)/m$ with positive worst-site error across all $15$ $(\text{seed}, m)$ cells (at $m = 2$, hitting $0.2157$ nats directly beneath the exact symmetric $1$-bit $\mathrm{AND}(Y_1, Y_2)$ ceiling $0.2158$), whereas both zero-telemetry delegated protocol broadcast (Arm~2) and the ownership-neutral delegated central hub (Arm~3) reach $\Pe = 0.0000$ at every $m \in \{2, 4, 8\}$; on the coupled parity control \thmtag{C29} (single-run optimization), purely local policies stay pinned at $\Pe = 0.5035 \pm 0.0024$ ($\mathrm{MI} = 0.0000$) while a $1$-bit broadcast reaches $\Pe = 0.0000$.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \caption{Experiment~3B discrete $1$-bit Gumbel-STE delegation control ($m \in \{2, 4, 8\}$ sites, hard discrete test evaluation, $5$ seeds, mean $\pm 1\text{ SEM}$). Arm~1 obeys worst-site and mean \thmtag{C27} ceilings $(\ln 2)/m$; Arms~2 and~3 achieve zero error identically, separating delegation topology from ownership (\thmtag{C28}); \thmtag{C29} isolates coupled global actions.}
+  \label{tab:exp3-deleg}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Control Arm / Target} & \textbf{Ceiling $(\ln 2)/m$} & \textbf{Worst-Site MI} & \textbf{Mean-Site MI} & \textbf{Worst-Site $\Pe$} \\
+    \midrule
+    Arm~1 Non-delegated hub ($m = 2$) & $0.3466$ & $0.2125 \pm 0.0016$ & $0.2157 \pm 0.0016$ & $0.2545 \pm 0.0020$ \\
+    Arm~1 Non-delegated hub ($m = 4$) & $0.1733$ & $0.0801 \pm 0.0017$ & $0.0847 \pm 0.0010$ & $0.3209 \pm 0.0011$ \\
+    Arm~1 Non-delegated hub ($m = 8$) & $0.0866$ & $0.0314 \pm 0.0009$ & $0.0397 \pm 0.0003$ & $0.3778 \pm 0.0018$ \\
+    \addlinespace[2pt]
+    Arm~2 Delegated protocol ($m \in \{2, 4, 8\}$) & --- & $0.6931 \pm 0.0000$ & $0.6931 \pm 0.0000$ & $\mathbf{0.0000 \pm 0.0000}$ \\
+    Arm~3 Delegated central hub ($m \in \{2, 4, 8\}$) & --- & $0.6931 \pm 0.0000$ & $0.6931 \pm 0.0000$ & $\mathbf{0.0000 \pm 0.0000}$ \\
+    \midrule
+    \thmtag{C29} Coupled $X_1 \oplus X_2$ (local only) & $0$ & $0.0000 \pm 0.0000$ & $0.0000 \pm 0.0000$ & $0.5035 \pm 0.0024$ \\
+    \thmtag{C29} Coupled $X_1 \oplus X_2$ ($+1$-bit msg) & --- & $0.6931 \pm 0.0000$ & $0.6931 \pm 0.0000$ & $\mathbf{0.0000 \pm 0.0000}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Empirical scope and scaling.}
+Testing conservation ceilings directly requires domains whose ground-truth $H(X \mid U_1)$, circuit equivalence semantics, and exact finite $I(X_{\mathrm{real}}; Y, X_{\mathrm{sim}})$ are computable without uncontrolled confounding. Because every formal inequality in Sections~\ref{sec:conservation}--\ref{sec:phase} is non-asymptotic and free of dimension-dependent hidden constants, scaling model size or context width shifts finite-sample estimation variance and single-draw refinement headroom (\thmtag{C10}), not the underlying substrate ceiling (\thmtag{C4}--\thmtag{C5}), linear $\TC(Z \mid R, X)$ growth (\thmtag{C6b}), static-proxy saturation (\thmtag{C9}), $\alpha = 0$ phase boundary (\thmtag{C22}--\thmtag{C25}), or $r / K$ verifier-budget floor (\thmtag{C26a}--\thmtag{C26b}). What remains open for frontier-scale empirical studies is measuring conditional error coupling $\TC(Z \mid R, X)$ across production LLM families trained on overlapping web corpora, benchmarking routed multi-kernel verifier pipelines on real software repositories, and quantifying specification-adequacy gaps on open-ended human tasks.
 
 % ============================================================
 \section{Case Study, Failure Trajectories, Quarantine, and Trilogy Thesis}
 \label{sec:discussion}
 % ============================================================
-\emph{(Drafted in the final unit.)}
+
+\begin{layerbox}{Layer Seam: From Formal and Empirical Bounds to Applied Analysis}
+  The formal theorems end at Section~\ref{sec:phase}, and the controlled experiments end at Section~\ref{sec:emp}. This section applies those boundaries to a live large-scale AI formalization artifact, traces the structural attractors forced when the bounds are violated, positions the trilogy in the literature, quarantines questions outside finite information theory, and states the completed three-paper thesis.
+\end{layerbox}
+
+\subsection{Live Case Study: Large-Scale AI Formalization (\texttt{constantterm/gln})}
+\label{sec:case-study}
+
+A concrete December 2026 repository (\texttt{constantterm/gln}, audited read-only at commit \texttt{9924a35}, December~29, 2026; \url{https://github.com/constantterm/gln}) illustrates how all three layers of our trilogy operate simultaneously at industrial scale. The repository comprises roughly $18.1$ million lines of AI-generated Lean~4 (\texttt{v4.34.1}) across $129{,}503$ files formalizing arithmetic-geometry and Langlands-program targets alongside Mathlib's unmodified \texttt{\_root\_.RiemannHypothesis}. A mechanical scan across all $129{,}496$ non-challenge \texttt{.lean} files confirms zero \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{partial}, \texttt{unsafe}, \texttt{native\_decide}, \texttt{@[extern]}, or \texttt{@[implemented\_by]} escapes (two constructive \texttt{opaque} instances reduce to \texttt{Classical.choice}), with \texttt{comparator.json} restricting axioms to Lean's standard three and independent multi-kernel checkers (\texttt{comparator}, \texttt{lean4lean}, \texttt{con-leche}, \texttt{nanoda}) validating the exported environment.
+
+Three distinct boundaries from our trilogy snap directly onto this artifact:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Deterministic entailment inside fixed axioms (\thmtag{A38}).} Formal theorems inside Lean~4's kernel satisfy $H(X \mid Y_{\mathrm{axioms}}) = 0$. Paper~1's empirical tollbooth does not forbid closed AI systems paired with proof kernels from uncovering deep entailed mathematical structure at scale; the work is pure deductive refinement (\thmtag{A31}, \thmtag{A38}).
+  \item \textbf{Sound certifier gates vs.\ bare-voucher paralysis (\thmtag{C12}, \thmtag{C16}, \thmtag{C19a}--\thmtag{C20}, \thmtag{C24b}, \thmtag{C26}).} Evaluating an anonymous $129{,}503$-file drop by human bare-voucher voting or unsound heuristic review would fail outright under Le~Cam indistinguishability (\thmtag{C12}), unsound veto paralysis (\thmtag{C24b}), and finite reviewer-bandwidth flooding (\thmtag{C26b}). Accepting the derivations mechanically is tractable \emph{only} because independent proof kernels instantiate a sound certifier gate ($\beta = 0$, \thmtag{C16}), rendering syntactic verification idempotent and immune to author identity (\thmtag{C19a}--\thmtag{C20}).
+  \item \textbf{Specification adequacy and observer-relative determination (\thmtag{C9}, \thmtag{C17a}--\thmtag{C17d}).} Sound kernel checking discharges syntactic derivability ($\Ccond$), never external semantic adequacy ($\Dcond$, \citealp{smith1985}). For \texttt{\_root\_.RiemannHypothesis}, the target statement already resides in Mathlib's widely audited shared record $R$, shrinking the semantic audit surface to a few lines. By contrast, the repository's bespoke $\mathrm{GL}_n$ Langlands, motive, and Arthur-packet statements live inside $37{,}779$ lines of newly authored \texttt{Challenge.lean} definitions. Relative to the standard classical conjectures $X_{\mathrm{real}}$, the proof kernel verifies derivations against the internal proxy $X_{\mathrm{sim}}$ encoded in \texttt{Challenge.lean} (\thmtag{C9}): whether those $37{,}779$ lines faithfully formalize the classical objects remains an ungrounded determination boundary (\thmtag{C17c}) that only open human expert inspection can discharge.
+\end{enumerate}
+
+\subsection{The Negative Trajectory: Four Structural Attractors When Bounds Are Violated}
+\label{sec:neg-trajectory}
+
+The theorems of Sections~\ref{sec:conservation}--\ref{sec:phase} are neutral conservation laws, yet they carry an asymmetric diagnostic consequence: when deployed oversight architectures ignore them, four concrete failure attractors emerge mechanically over time, independent of organizational intent.
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Correlated echo-chamber overconfidence and proxy lock-in (\thmtag{C4}--\thmtag{C9}).} Scaling homogeneous judge panels, single-teacher distilled evaluators, or self-play debate inside a shared training lake $U$ cannot raise empirical signal above $I(X; U \mid R)$ (\thmtag{C4}--\thmtag{C5b}), while driving conditional error coupling $\TC(Z \mid R, X)$ and naive consensus confidence linearly upward as $\Omega(m)$ (\thmtag{C6b}, \thmtag{C8a}). Pairing that closed ensemble with intensive multi-round RLVR against a static proxy verifier $X_{\mathrm{sim}}$ locks empirical gain beneath $I(X_{\mathrm{real}}; X_{\mathrm{sim}} \mid Y)$ (\thmtag{C9}) while pushing deployed policies down the Goodhart rollover curve as optimization harvests unmeasured proxy shortcuts (Figure~\ref{fig:experiments}(d)). Internally, proxy metrics climb toward ceiling precisely as contact with external reality stalls.
+  \item \textbf{Unsound open vetocracy and Brandolini verifier paralysis (\thmtag{C13b}, \thmtag{C22}--\thmtag{C26b}).} Opening review to unbounded fallible challengers without enforcing $\alpha = 0$ witness verification forces unilateral and fixed-$k$ vetoes past their finite horizon $D$ straight to paralysis $p_0$ (\thmtag{C24a}--\thmtag{C25}). Replacing fixed thresholds with identity-counting proportional quorums restores convergence only under honest i.i.d.\ noise (\thmtag{C24c}) and fails instantaneously under Sybil vote injection (\thmtag{C13b}). Conversely, deploying an unrouted finite sound verifier against high-volume candidate flooding stalls at the $r / K$ detection ceiling (\thmtag{C26b}), leaving defects undetected despite an $\alpha = 0$ checker.
+  \item \textbf{Public bare-voucher dogma, operational sealing, and bilateral silo blindness (\thmtag{C11}--\thmtag{C15}, \thmtag{C17c}--\thmtag{C17d}).} Withholding record projections needed to determine a safety claim $\varphi$ forces $H(\varphi \mid R_{\mathrm{pub}}) = H(\varphi \mid R_{\mathrm{int}}) + I(\varphi; R_{\mathrm{int}} \mid R_{\mathrm{pub}}) > 0$ (\thmtag{C17c}), reducing every external stakeholder to a bare-voucher consumer facing positive Bayes error and abstention floors (\thmtag{C12}, \thmtag{C17b}). By Theorem~\ref{thm:bilateral} (\thmtag{C17d}), closing the channel cuts \emph{both} ways: even an organization that executes flawless internal verification on $E_{\mathrm{int}}$ cannot make internal claims defeasible to outside observers, while insulating itself from open external refutation $X_{\mathrm{ext}}$ leaves it $100\%$ blind on composite failures $(T, F)$ ($V_r(T, \pi) = F$). Over repeated deployment cycles, hidden records and biased triage filters \emph{operationally seal} presumptive safety claims (\citealp{deherrera2026groundingtrust}, Section~8.1), converting empirically defeasible hypotheses into unchallengeable institutional dogma.
+  \item \textbf{Non-delegated hub dilution (\thmtag{C27}--\thmtag{C28}).} Funneling orthogonal local operational context $(X_1, \dots, X_m)$ through a single finite-capacity non-delegated central bottleneck enforces $\Omega(1/m)$ per-site information dilution and positive worst-site error (\thmtag{C27}), even when the central hub is benevolent and well-aligned. Attempting to cure local mis-specification solely by scaling central oversight capacity rather than delegating local decision rights (\thmtag{C28} Arms~2--3) fights an $O(1/m)$ capacity wall.
+\end{enumerate}
+
+Avoiding all four attractors simultaneously requires a narrow, identifiable architecture: decorrelated substrates and live external grounding channels beyond static proxies; sufficient public record projections $R_{\mathrm{pub}}$ keeping composite safety claims mutually defeasible; sound witness gates ($\alpha = 0$ / $\beta = 0$) forming idempotent join-semilattices rather than bare-voucher vote counts; diverse noisy triage routers placed strictly upstream of finite sound verifiers; and local decision-rights delegation paired with global invariant broadcast.
+
+\subsection{Related Work and Explicit Scope Quarantine}
+\label{sec:related}
+
+\paragraph{Scalable oversight, multi-agent debate, and reward overoptimization.}
+Debate \citep{irving2018debate,du2024debate,khan2024debate}, scalable oversight \citep{bowman2022scalable}, LLM-as-a-judge \citep{zheng2023judge}, and weak-to-strong generalization \citep{burns2024weaktostrong} investigate when ensembles of AI systems assist or substitute for human evaluation, while empirical studies document self-preference bias \citep{panickssery2024self} and reward hacking under proxy optimization \citep{goodhart1975,skalse2022goodhart,gao2023scaling,deepseek2025r1}. Our theorems isolate the exact finite-information limits beneath these phenomena: debate and judge panels over a shared upstream basis $U$ refine $\mathcal{V}$-usable signal \citep{xu2020} up to $I(X; U \mid R)$ (\thmtag{C4}, \thmtag{C5}, \thmtag{C10}) while amplifying correlated error coupling when substrates fail (\thmtag{C6b}, \thmtag{C8a}), and RLVR against any static finite proxy saturates uniformly in rounds at $I(X_{\mathrm{real}}; X_{\mathrm{sim}} \mid Y)$ (\thmtag{C9}).
+
+\paragraph{Condorcet aggregation, Sybil resistance, monotone systems, and team theory.}
+The classical Condorcet jury theorem \citep{condorcet1785} proves asymptotic majority convergence under conditional independence, which our \thmtag{C6b}--\thmtag{C8b} invert under shared substrates and our \thmtag{C24c} recovers for honest i.i.d.\ proportional quorums before \thmtag{C13b} breaks it under adversarial identity forging \citep{douceur2002}. Our idempotent join-semilattice aggregation (\thmtag{C19a}--\thmtag{C20b}) connects directly to state-based CRDTs \citep{shapiro2011crdt} and the CALM principle \citep{hellerstein2020calm}, while our dual Watanabe decomposition (\thmtag{C1}--\thmtag{C3}) extends \citet{watanabe1960} into the conditional fan-out setting alongside classical results on common knowledge \citep{aumann1976}, common information \citep{gacskorner1973}, and decentralized team decision theory \citep{radner1962}.
+
+\paragraph{Economic organization, commons governance, and companion verification works.}
+Classical analyses of distributed knowledge and organizational boundaries \citep{coase1937,hayek1945,williamson1975}---and recent economic treatments of AI organizational design \citep{imas2026agi}---study how information costs shape delegation versus centralization. Theorem~\ref{thm:delegation} and Proposition~\ref{prop:topo-bounds} (\thmtag{C27}--\thmtag{C30}) supply exact finite-capacity benchmarks for that trade-off: non-delegated hubs face $O(1/m)$ dilution on orthogonal local tasks (\thmtag{C27}), whereas delegation succeeds regardless of legal ownership (\thmtag{C28} Arm~3) and fails on irreducibly coupled global actions (\thmtag{C29}); meanwhile, \thmtag{C9} bounds any organizational automation relying on static proxies. Sustaining real-world verifier infrastructure, open audit pools, and diverse triage pipelines against free-riding and spam requires collective-action institutions in the sense of \citet{ostrom1990}. On the formal verification side, this paper completes the quantitative companion to the deterministic trust trilogy \citep{deherrera2026factoring,deherrera2026composing,deherrera2026groundingtrust}, staying self-contained and audit-gated alongside broader Lean~4 information-theory libraries such as \citet{coban2026leaninfotheory}.
+
+\paragraph{Explicit scope quarantine.}
+Five adjacent questions lie strictly \emph{outside} what our finite theorems prove and are quarantined explicitly:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Corporate ownership and legal governance.} Theorem~\ref{thm:delegation} (\thmtag{C28} Arm~3) proves explicitly that delegation topology, not corporate or public ownership, resolves the hub-dilution bound. Legal liability, antitrust, and property regimes sit outside information theory.
+  \item \textbf{Strategic incentives and rivalrous verifier commons.} Building sound verifiers, auditing specifications (\texttt{Challenge.lean} in Section~\ref{sec:case-study}), and operating diverse pre-verification triage routers consume rivalrous human attention and compute. Preventing free-riding, vulnerability hoarding, and cartel capture requires institutional mechanism design \citep{ostrom1990}, not permissionless anonymity alone.
+  \item \textbf{Normative value selection (Hume's seed).} Finite probability bounds establish when a claim is non-dogmatic and observer-defeasible, never which ethical goals or risk tolerances society ought to choose \citep{hume1739}.
+  \item \textbf{Dual-use disclosure policy.} Theorem~\ref{thm:coarsening} (\thmtag{C17c}) quantifies the exact epistemic loss $I(\varphi; R_{\mathrm{int}} \mid R_{\mathrm{pub}})$ incurred by withholding records and requires only a claim-sufficient projection $R_{\mathrm{pub}}$, not raw capability or hazardous-material release; balancing epistemic auditability against genuine biosecurity or physical-actuation hazards (cf.\ \citealp{deherrera2026grounding}, Section~5) remains a policy judgment above the formal layer.
+  \item \textbf{Intra-substrate prompting and persona heuristics.} Prompting a single fixed model with expert personas, role-play frames, or cross-lingual reformulations operates inside one fixed upstream basis $U$ (\thmtag{C4}--\thmtag{C5}). Any empirical gain from such interventions is strictly $\mathcal{V}$-usable refinement (\thmtag{C10}, \citealp{xu2020}), bounded by $I(X; U \mid R)$ and empirically fragile \citep{zheng2024persona} rather than an escape from substrate correlation.
+\end{enumerate}
+
+\subsection{The Completed Trilogy Thesis}
+\label{sec:trilogy-thesis}
+
+Together, \emph{Grounding Necessity} \citep{deherrera2026grounding}, \emph{Routing Compression} \citep{deherrera2026routing}, and \emph{Witnessing Consensus} establish a unified, machine-checked finite information-theoretic architecture spanning the three elementary channel geometries ($1 \to 1$, $k \to 1$, and $1 \to m \to 1$; $124$ headline theorems across $904$ audited Lean~4 declarations, zero foreign axioms):
+
+\begin{quote}
+  \textbf{The Completed Trilogy Thesis.} \emph{Empirical signal acquisition, pre-bottleneck routing, multi-agent witness aggregation, and enduring verification are mathematically distinct resources governed by finite conservation laws.}
+  \begin{enumerate}[leftmargin=1.4em, itemsep=2pt]
+    \item \emph{Sequential grounding ($1 \to 1$, \thmtag{A1}--\thmtag{A39}):} Closed computation refines structure already encoded in its inputs $Y$ yet originates zero empirical bits; every strict gain beyond $Y$ pays bit-for-bit across an external channel $E$ under the Additive Empirical Tollbooth, and zero-error reliability requires independently discharging determination ($\Dcond$), certifiability ($\Ccond$), and monotonicity ($\Mcond$).
+    \item \emph{Fan-in routing ($k \to 1$, \thmtag{B1}--\thmtag{B32}):} Across any finite-capacity bottleneck, selection and compression do not commute. Supplying narrow routing clues $E$ upstream multiplies recovered share up to $2^b\times$ via $\Pguess(S \mid E)$ under the Multiplicative Routing Lever, while uncompressed bulk still enforces an $H(S)$ blind-selector floor and static-slot clutter dilution.
+    \item \emph{Fan-out witnessing and open defeasibility ($1 \to m \to 1$, \thmtag{C1}--\thmtag{C30}):} Scaling correlated judges or static-proxy RLVR loops cannot escape shared-substrate or proxy saturation ceilings and amplifies conditional error coupling as $\Omega(m)$, while anonymous bare votes hit Le~Cam and Sybil walls and any $\alpha > 0$ breaks open veto scaling. Convergent, non-dogmatic oversight at scale requires decorrelated substrates, external reality contact past static proxies, open claim-sufficient shared records keeping bilateral failures mutually defeasible, routed sound witness gates ($\alpha = 0 / \beta = 0$) forming idempotent join-semilattices, and local decision-rights delegation where site states are orthogonal.
+  \end{enumerate}
+\end{quote}
+
+Mirroring the falsifiable structural stance of \citet{deherrera2026groundingtrust} (Section~8.4), this completed trilogy stands as an explicitly defeasible scope-adequacy boundary. Any finite-precision computational architecture operating under these Markov and capacity grants that genuinely originates empirical signal past $Y$ without external contact $E$, recovers independent targets through a query-blind bottleneck faster than $(C + \TC(X)) / k$, breaks a shared-substrate or static-proxy ceiling solely via self-play or homogeneous judge scaling, converges under unbounded fallible unilateral/fixed-$k$ vetoes at $\alpha > 0$ or defeats Sybil attacks via identity-counting quorums, or achieves sound zero-error bilateral certification of a full-support composite claim without an open sufficient shared record would refute the adequacy of the framework. Until such a counterexample is exhibited, the empirical pathologies of modern AI deployment---hallucination on underdetermined state, context-compaction forgetting, correlated judge echo chambers, reward-model Goodhart rollover, unsound review paralysis, and opaque institutional safety vouchers---fall directly where the machine-checked conservation bounds predict.
+
+\section*{Acknowledgments}
+
+AI language models assisted with Lean~4 proof mechanization, benchmark implementation, and manuscript editing under the author's direction; all formal definitions, theorem statements, experimental designs, and prose were reviewed and approved by the author, and every formal theorem is mechanically verified by the Lean~4 kernel (Appendix~\ref{app:lean}).
 
 \bibliographystyle{tmlr}
 \bibliography{references}
@@ -798,6 +956,114 @@ Several results in Sections~\ref{sec:conservation}--\ref{sec:phase} are algebrai
 \section{Lean~4 Notation Translation and Complete Audited Theorem Map}
 \label{app:lean}
 % ============================================================
-\emph{(Populated in the final unit.)}
+
+All \textbf{53 public theorems} indexed across \textbf{30 family tags} \thmtag{C1}--\thmtag{C30} in Sections~\ref{sec:conservation}--\ref{sec:phase} reside in the \texttt{Aggregation/} Lean~4 library (\texttt{leanprover/lean4:v4.29.1}, built atop the frozen \texttt{Grounding/} and \texttt{Complementarity/} libraries) and are verified mechanically by \texttt{AuditAggregation.lean} via \texttt{nix-shell lean.nix --run "lake build"} with \texttt{warningAsError = true}. At build time, \texttt{\#aggregation\_axiom\_scan} and \texttt{\#aggregation\_trust\_escape\_scan} verify that all \textbf{358 declarations} in \texttt{Aggregation/} depend on at most Lean's standard three axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry} and zero trust escapes (\texttt{axiom}, \texttt{opaque}, \texttt{partial}, \texttt{unsafe}, \texttt{@[extern]}, \texttt{@[implemented\_by]}), alongside frozen \texttt{Audit.lean} ($39$ theorems, $349$ declarations) and \texttt{AuditComplementarity.lean} ($32$ theorems, $197$ declarations). Because Mathlib totalizes \texttt{Real.log 0 = 0}, expected log-loss theorems require \texttt{CoversSupport} explicitly, matching the standard $-\ln 0 := +\infty$ convention in the main text.
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{Translation between human-readable mathematical notation in Sections~\ref{sec:setup}--\ref{sec:emp} and Lean~4 types and definitions in \texttt{Aggregation/}, \texttt{Grounding/}, and \texttt{Complementarity/}.}
+  \label{tab:notation-map}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.05cm}>{\raggedright\arraybackslash}p{4.65cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Paper Symbol} & \textbf{Lean~4 Type / Definition} & \textbf{Meaning} \\
+    \midrule
+    $X, R, U, W, Z_j$ & $\alpha, \rho, \upsilon, \gamma, \beta$ (\texttt{[Fintype]}), $\iota \to \beta$ & World state, shared record, upstream basis, latent substrate, $m$-judge tuple \\
+    $P \in \Delta(\mathcal{A})$, $K$, $P \ll Q$ & \texttt{FinDist} $\alpha$, \texttt{Kernel}, \texttt{P.AbsCont Q} & Finite distribution, stochastic kernel, absolute continuity \\
+    $H$, $H(\cdot \mid \cdot)$, $I$, $I(\cdot;\cdot\mid\cdot)$, $\TC$ & \texttt{H}, \texttt{H\_cond}, \texttt{I}, \texttt{I\_cond}, \texttt{TC}, \texttt{TC\_cond} & Core Shannon measures and Watanabe total / conditional total correlation (nats) \\
+    $Q_{\mathrm{naive}}, q_{\mathrm{naive}}$ & \texttt{naiveIndepJoint}, \texttt{naivePoolKernel} & Naive conditionally independent joint law and posterior pooling kernel (\thmtag{C7}--\thmtag{C8b}) \\
+    Cloned binary judges & \texttt{clonedBinaryJudges} & $m$ identical copies of a $\mathrm{BSC}(\eta)$ substrate judge (\thmtag{C8b}) \\
+    $n$-round proxy loop & \texttt{IsProxyRLVRLoop} & Adaptive transcript isolated inside $(Y, X_{\mathrm{sim}})$ (\thmtag{C9}) \\
+    Vote count / invariance & \texttt{voteCount}, \texttt{IsPermInvariant} & Hamming count of $\mathrm{true}$ votes and permutation-invariant bare-vote kernel (\thmtag{C11}--\thmtag{C12}) \\
+    Count quorum / mixing & \texttt{thresholdRule} $\tau$, \texttt{mixKernel} & $\tau$-of-$n$ vote threshold (\thmtag{C13b}) and convex kernel mixture with weight $\lambda$ (\thmtag{C15a}--\thmtag{C15}) \\
+    Sound witness gates & \texttt{IsSoundWitness}, \texttt{IsSoundCertifier}, \texttt{IsSoundRefuter} & One-sided sound gates ($\beta = 0$ certifier, $\alpha = 0$ refuter) over arbitrary witness space $\Pi$ (\texttt{W : Type*}) \\
+    Selective gate / metrics & \texttt{Kernel R (Option Bool)}, \texttt{selectiveErr}, \texttt{abstainProb} & Abstaining gate ($\bot \leftrightarrow \texttt{none}$), selective error $\SelErr$, and abstention $\Abst$ (\thmtag{C17a}--\thmtag{C17d}) \\
+    Witness join-semilattice & \texttt{joinWitnessOn}, \texttt{joinWitness} & Existential disjunction over subset $\mathcal{T} \subseteq \mathcal{J}$ (\thmtag{C19a}--\thmtag{C21b}) \\
+    Veto / quorum risk & \texttt{indepBernoulli}, \texttt{noisyVetoRisk}, \texttt{noisyVetoDist}, \texttt{quorumFireProb} & Independent challenger draws, unilateral risk, and $k$-of-$d$ Binomial firing tail (\thmtag{C21}--\thmtag{C25}) \\
+    Bucket triage witness & \texttt{bucketP\_SE}, \texttt{bucketRouter} & Coupled $m$-bucket ($\ell$-slot) router witness ($K = m\ell$, \thmtag{C26c}--\thmtag{C26d}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\clearpage
+Table~\ref{tab:lean-map} lists all \textbf{53 public theorems} in the exact sequential \texttt{\#print axioms} order of \texttt{AuditAggregation.lean}.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{longtable}{@{}p{0.75cm}>{\raggedright\arraybackslash}p{2.95cm}>{\raggedright\arraybackslash}p{6.65cm}>{\raggedright\arraybackslash}p{5.20cm}@{}}
+  \caption{Complete 1-to-1 map from paper tags \thmtag{C1}--\thmtag{C30} to all 53 audited Lean~4 theorems in \texttt{AuditAggregation.lean} (sequential order; 358 audited declarations).}
+  \label{tab:lean-map} \\
+  \toprule
+  \textbf{Tag} & \textbf{Module} & \textbf{Lean~4 Declaration (\texttt{Aggregation.*})} & \textbf{Paper Location \& Role} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Tag} & \textbf{Module} & \textbf{Lean~4 Declaration (\texttt{Aggregation.*})} & \textbf{Paper Location \& Role} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{4}{r}{\footnotesize\emph{Continued on next page}} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \textbf{C1}  & \texttt{DualConservation} & \texttt{conditional\_watanabe\_eq} & Thm.~\ref{thm:watanabe}(1): conditional Watanabe identity \\
+  \textbf{C1}  & \texttt{DualConservation} & \texttt{sum\_I\_eq\_of\_conditional\_watanabe} & Thm.~\ref{thm:watanabe}(1): unconditional Paper~2 specialization \\
+  \textbf{C2}  & \texttt{DualConservation} & \texttt{dual\_watanabe\_eq} & Thm.~\ref{thm:watanabe}(2): fan-out dual Watanabe identity \\
+  \textbf{C3}  & \texttt{DualConservation} & \texttt{fanin\_fanout\_conservation} & Thm.~\ref{thm:watanabe}(3): bi-indexed fan-in/fan-out unification \\
+  \textbf{C4}  & \texttt{DualConservation} & \texttt{substrate\_signal\_ceiling} & Thm.~\ref{thm:monoculture}(1): latent substrate $I(X; W \mid R)$ ceiling \\
+  \textbf{C5}  & \texttt{DualConservation} & \texttt{upstream\_pipeline\_monoculture} & Thm.~\ref{thm:monoculture}(2): shared corpus/teacher ceiling \\
+  \textbf{C5b} & \texttt{DualConservation} & \texttt{upstream\_pipeline\_monoculture\_cond} & Thm.~\ref{thm:monoculture}(3): conditional monoculture ceiling \\
+  \textbf{C6a} & \texttt{DualConservation} & \texttt{substrate\_error\_coupling\_eq} & Thm.~\ref{thm:error-coupling}(1): exact $\TC(Z \mid R, X)$ identity \\
+  \textbf{C6b} & \texttt{DualConservation} & \texttt{substrate\_coupling\_linear\_growth} & Thm.~\ref{thm:error-coupling}(2): $\Omega(m)$ conditional error coupling \\
+  \textbf{C7}  & \texttt{DualConservation} & \texttt{naive\_pooling\_excess\_log\_loss\_eq} & Thm.~\ref{thm:naive-excess}: naive-pooling KL excess identity \& iff \\
+  \textbf{C8a} & \texttt{DualConservation} & \texttt{convergence\_trap\_noisy\_draws} & Thm.~\ref{thm:conv-trap}(1): skewed/asymmetric convergence trap \\
+  \textbf{C8a} & \texttt{DualConservation} & \texttt{convergence\_trap\_symmetric\_linear} & Thm.~\ref{thm:conv-trap}(2): symmetric linear divergence corollary \\
+  \textbf{C8b} & \texttt{DualConservation} & \texttt{convergence\_trap\_log\_loss\_divergence} & Thm.~\ref{thm:conv-trap}(3): cloned binary judges $\Omega(m)$ witness \\
+  \textbf{C9}  & \texttt{DualConservation} & \texttt{proxy\_simulator\_saturation} & Thm.~\ref{thm:proxy-sat}: uniform-in-$n$ static proxy saturation \\
+  \textbf{C10} & \texttt{DualConservation} & \texttt{refinery\_vs\_substrate\_separation\_witness} & Prop.~\ref{prop:refinery-sep}: $\mathrm{BEC}(\tfrac{1}{2})$ intra- vs.\ multi-substrate witness \\
+  \midrule
+  \textbf{C11} & \texttt{VoucherImpossibility} & \texttt{permInvariant\_iff\_factors\_through\_count} & Thm.~\ref{thm:bare-vote}(1): anonymous count factorization \\
+  \textbf{C12} & \texttt{VoucherImpossibility} & \texttt{anonymous\_bare\_vote\_impossibility} & Thm.~\ref{thm:bare-vote}(2): Le~Cam bare-vote indistinguishability \\
+  \textbf{C13} & \texttt{VoucherImpossibility} & \texttt{epistemic\_sybil\_threshold\_dilemma} & Prop.~\ref{prop:sybil}(1): orbit constancy of anonymous rules \\
+  \textbf{C13b} & \texttt{VoucherImpossibility} & \texttt{sybil\_injection\_trips\_count\_quorum} & Prop.~\ref{prop:sybil}(2): $s \ge \tau$ Sybil flags trip count quorums \\
+  \textbf{C14} & \texttt{VoucherImpossibility} & \texttt{tv\_eq\_one\_sub\_sum\_min} & Thm.~\ref{thm:blindspot-mix}(1): finite TV overlap identity \\
+  \textbf{C14} & \texttt{VoucherImpossibility} & \texttt{shared\_blind\_spot\_consensus\_floor} & Thm.~\ref{thm:blindspot-mix}(1): shared blind-spot minimax floor \\
+  \textbf{C15a} & \texttt{VoucherImpossibility} & \texttt{Pe\_mixKernel\_linear} & Thm.~\ref{thm:blindspot-mix}(2): affine error under kernel mixing \\
+  \textbf{C15} & \texttt{VoucherImpossibility} & \texttt{unverified\_mixing\_degradation\_witness} & Thm.~\ref{thm:blindspot-mix}(3): unverified mixing degradation witness \\
+  \midrule
+  \textbf{C16} & \texttt{WitnessSemilattice} & \texttt{isSoundRefuter\_iff\_certifier\_not} & Thm.~\ref{thm:witness-bridge}(1): certifier/refuter polarity duality \\
+  \textbf{C16} & \texttt{WitnessSemilattice} & \texttt{soundWitness\_implies\_determined\_on\_fiber} & Thm.~\ref{thm:witness-bridge}(2): witness firing forces fiber determination \\
+  \textbf{C17a} & \texttt{WitnessSemilattice} & \texttt{ambiguous\_fiber\_blocks\_both\_closed\_gates} & Thm.~\ref{thm:witness-bridge}(3): ambiguous fibers silence both gates \\
+  \textbf{C17b} & \texttt{WitnessSemilattice} & \texttt{twoSided\_soundGate\_zero\_selectiveErr} & Thm.~\ref{thm:witness-bridge}(4): two-sided sound gate zero selective error \\
+  \textbf{C17b} & \texttt{WitnessSemilattice} & \texttt{twoSided\_soundGate\_abstention\_bridge} & Thm.~\ref{thm:witness-bridge}(4): forced abstention on undetermined claims \\
+  \textbf{C17c} & \texttt{WitnessSemilattice} & \texttt{record\_coarsening\_determination\_loss} & Thm.~\ref{thm:coarsening}: coarsening sufficiency gap \& one-way lift \\
+  \textbf{C17d} & \texttt{WitnessSemilattice} & \texttt{observer\_relative\_defeasibility\_witness} & Thm.~\ref{thm:bilateral}: correlated bilateral silo blindness witness \\
+  \textbf{C18a} & \texttt{WitnessSemilattice} & \texttt{soundWitness\_monotone\_under\_extension} & Prop.~\ref{prop:monotone}(1): soundness monotone under $P' \ll P$ \\
+  \textbf{C18b} & \texttt{WitnessSemilattice} & \texttt{provisional\_unrefuted\_nonmonotone\_witness} & Prop.~\ref{prop:monotone}(2): provisional survival non-monotonicity \\
+  \textbf{C19a} & \texttt{WitnessSemilattice} & \texttt{joinWitnessOn\_image\_invariance} & Thm.~\ref{thm:semilattice}(1): idempotent witness-set invariance \\
+  \textbf{C19b} & \texttt{WitnessSemilattice} & \texttt{joinWitness\_clone\_invariance} & Thm.~\ref{thm:semilattice}(2): clone / Sybil-duplication immunity \\
+  \textbf{C20} & \texttt{WitnessSemilattice} & \texttt{joinWitnessOn\_zero\_false\_alarm} & Thm.~\ref{thm:semilattice}(3): routed join-semilattice zero false alarm \\
+  \textbf{C20b} & \texttt{WitnessSemilattice} & \texttt{routed\_sound\_join\_safety\_and\_detection} & Thm.~\ref{thm:semilattice}(4): joint zero-FA safety \& hit detection \\
+  \textbf{C21} & \texttt{WitnessSemilattice} & \texttt{joinRefute\_exponential\_defect\_suppression} & Prop.~\ref{prop:challengers}(1): exponential defect suppression \\
+  \textbf{C21b} & \texttt{WitnessSemilattice} & \texttt{shared\_substrate\_challenger\_floor} & Prop.~\ref{prop:challengers}(2): shared-substrate challenger blind spot \\
+  \textbf{C22} & \texttt{WitnessSemilattice} & \texttt{noisy\_veto\_risk\_eq} & Thm.~\ref{thm:veto-phase}(1): exact unilateral noisy-veto risk \\
+  \textbf{C23} & \texttt{WitnessSemilattice} & \texttt{veto\_zero\_error\_iff\_sound} & Thm.~\ref{thm:veto-phase}(2): zero-error convergence iff $\alpha_{\mathrm{mono}} = \alpha = 0$ \\
+  \textbf{C24a} & \texttt{WitnessSemilattice} & \texttt{unsound\_veto\_floor\_and\_paralysis} & Thm.~\ref{thm:veto-phase}(3): unilateral paralysis $\to p_0$ for $\alpha > 0$ \\
+  \textbf{C24b} & \texttt{WitnessSemilattice} & \texttt{quorum\_veto\_risk\_eq} & Thm.~\ref{thm:quorum-phase}(1): exact $k$-of-$d$ quorum veto risk \\
+  \textbf{C24b} & \texttt{WitnessSemilattice} & \texttt{fixed\_quorum\_unsound\_veto\_paralysis} & Thm.~\ref{thm:quorum-phase}(2): fixed-$k$ quorum paralysis $\to p_0$ \\
+  \textbf{C24c} & \texttt{WitnessSemilattice} & \texttt{proportional\_quorum\_risk\_tendsto\_zero} & Thm.~\ref{thm:quorum-phase}(3): honest i.i.d.\ proportional convergence \\
+  \textbf{C25} & \texttt{WitnessSemilattice} & \texttt{unsound\_veto\_threshold\_and\_turning\_point} & Thm.~\ref{thm:veto-phase}(4): finite optimal challenger horizon $D$ \\
+  \textbf{C26a} & \texttt{WitnessSemilattice} & \texttt{route\_then\_verify\_asymmetry} & Thm.~\ref{thm:rtv}(1): routed detection ceiling $\min(1, r\,\Pguess)$ \\
+  \textbf{C26b} & \texttt{WitnessSemilattice} & \texttt{verifier\_budget\_flooding\_floor} & Thm.~\ref{thm:rtv}(2): unrouted Brandolini $r / K$ floor \\
+  \textbf{C26c} & \texttt{WitnessSemilattice} & \texttt{bucket\_triage\_dominance\_witness} & Thm.~\ref{thm:rtv}(3): $m\times$ bucket-triage dominance witness \\
+  \textbf{C26d} & \texttt{WitnessSemilattice} & \texttt{routed\_bucket\_sound\_witness\_dominance} & Thm.~\ref{thm:rtv}(4): coupled valid/defective zero-FA RTV dominance \\
+  \midrule
+  \textbf{C27} & \texttt{TopologyBounds} & \texttt{non\_delegated\_hub\_dilution} & Thm.~\ref{thm:delegation}(1): $O(1/m)$ non-delegated hub dilution \\
+  \textbf{C28} & \texttt{TopologyBounds} & \texttt{sharded\_local\_protocol\_dominance\_witness} & Thm.~\ref{thm:delegation}(2): 3-arm delegation vs.\ ownership witness \\
+  \textbf{C29} & \texttt{TopologyBounds} & \texttt{coupled\_joint\_action\_local\_floor} & Prop.~\ref{prop:topo-bounds}(1): coupled $X_1 \oplus X_2$ local floor \\
+  \textbf{C30} & \texttt{TopologyBounds} & \texttt{budget\_split\_concentration\_witness} & Prop.~\ref{prop:topo-bounds}(2): uncoded single-shot budget-split loss \\
+\end{longtable}
+\endgroup
 
 \end{document}
