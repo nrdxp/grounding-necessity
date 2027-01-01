@@ -1,0 +1,459 @@
+\documentclass[10pt]{article}
+\usepackage[preprint]{tmlr}
+
+% Standard math, theorem, table, and hyperlink packages (tmlr.sty geometry untouched)
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{hyperref}
+
+\definecolor{SlateAccent}{HTML}{2B4C7E}
+\definecolor{CalloutBg}{HTML}{F6F8FA}
+\definecolor{CalloutRule}{HTML}{2B4C7E}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=SlateAccent,
+  citecolor=SlateAccent,
+  urlcolor=SlateAccent,
+  pdftitle={Witnessing Consensus: Information-Theoretic Limits of Correlated Oversight and Defeasible Aggregation},
+  pdfauthor={Tim DeHerrera}
+}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Clean callout box for layer demarcation
+\newtcolorbox{layerbox}[1]{
+  enhanced,
+  colback=CalloutBg,
+  colframe=CalloutRule,
+  colbacktitle=CalloutBg,
+  coltitle=SlateAccent,
+  boxrule=0pt,
+  leftrule=2.5pt,
+  arc=1pt,
+  left=8pt,
+  right=8pt,
+  top=4pt,
+  bottom=6pt,
+  toptitle=5pt,
+  bottomtitle=1pt,
+  fonttitle=\sffamily\bfseries\small,
+  title={#1}
+}
+
+% Mathematical notation macros (clean human-readable symbols; Lean translation in Appendix A)
+\newcommand{\TC}{\mathrm{TC}}
+\newcommand{\Pguess}{P_{\mathrm{guess}}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\DTV}{D_{\mathrm{TV}}}
+\newcommand{\Pe}{P_e}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\SelErr}{\mathrm{SelErr}}
+\newcommand{\Abst}{\mathrm{Abst}}
+\newcommand{\Dcond}{\mathsf{D}}
+\newcommand{\Ccond}{\mathsf{C}}
+\newcommand{\Mcond}{\mathsf{M}}
+\newcommand{\thmtag}[1]{\textnormal{[\textbf{#1}]}}
+
+\title{Witnessing Consensus: Information-Theoretic Limits of\\ Correlated Oversight and Defeasible Aggregation}
+
+\author{\name Tim DeHerrera}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Scalable oversight, multi-agent debate, LLM-as-a-judge panels, and reinforcement learning from verifiable rewards (RLVR) aggregate multiple model outputs to evaluate claims about a world state $X$ given a shared record $R$. We prove a finite, one-shot information-theoretic framework for this $1 \to m \to 1$ fan-out geometry---the arrow-dual of fan-in routing compression \citep{deherrera2026routing} and the multi-agent capstone to single-channel grounding necessity \citep{deherrera2026grounding}. First, reversing Watanabe's decomposition ties aggregate signal to conditional error coupling $\TC(Z \mid R, X)$. Under any shared upstream corpus, teacher, or latent bottleneck, scaling $m$ judges caps empirical signal at $O(1)$, while non-vanishing artifact from an imperfect bounded-entropy bottleneck or close tracking of a flawed latent event drives error coupling and naive conditional-independence pooling log-loss to $+\infty$ as $\Omega(m)$, even under skewed priors and asymmetric judge errors. Likewise, arbitrary $n$-round adaptive RLVR loops querying a static finite proxy verifier $X_{\mathrm{sim}}$ saturate uniformly in $n$ in empirical gain beyond $Y$ at $I(X_{\mathrm{real}}; X_{\mathrm{sim}} \mid Y)$. Second, we prove a \emph{Voucher--Witness Aggregation Duality}: anonymous bare-verdict aggregators hit a Le~Cam indistinguishability floor and Sybil quorum collapse, whereas sound witness gates (zero false refutations $\alpha = 0$ or zero false certifications $\beta = 0$) form idempotent, clone-immune join-semilattices driving missed defects down exponentially across independent challengers at zero false alarms. Any $\alpha > 0$ collapses open unilateral and fixed-$k$ quorum vetoes to paralysis, while proportional quorums recover convergence under honest i.i.d.\ noise yet still break under Sybil injection; even at $\alpha = 0$, a finite verifier budget $r$ faces an unrouted $r / K$ detection ceiling unless preceded by a noisy triage router. Third, we prove \emph{observer-relative defeasibility}: coarsening an internal record loses $I(\varphi; R_{\mathrm{int}} \mid R_{\mathrm{pub}})$ nats of determination, and on any full-support correlated bilateral state neither closed silo can soundly certify composite alignment or detect cross-domain failures. All 53 public theorems (30 family tags \thmtag{C1}--\thmtag{C30}, 358 audited declarations) are machine-checked in Lean~4; empirical validations, a formalization case study, and quarantined institutional consequences follow in Sections~\ref{sec:emp}--\ref{sec:discussion}.
+\end{abstract}
+
+% ============================================================
+\section{Introduction}
+\label{sec:intro}
+% ============================================================
+
+Modern deployment and oversight pipelines rely increasingly on ensembles of learned transducers rather than isolated forward passes. Multi-agent debate pits model instances against one another to critique reasoning \citep{irving2018debate,du2024debate,khan2024debate}; LLM-as-a-judge panels pool model verdicts in place of human annotation \citep{zheng2023judge}; weak-to-strong supervision elicits capabilities from stronger students using weaker labels \citep{burns2024weaktostrong}; and reinforcement learning from verifiable rewards (RLVR) executes thousands of adaptive rounds against compilers, unit tests, or learned reward models \citep{deepseek2025r1,gao2023scaling}. Beneath these distinct engineering practices lies one mathematical question: \emph{when does aggregating many model outputs produce reliable epistemic convergence, and when does it amplify correlated blind spots, proxy artifacts, or adversarial noise?}
+
+Answering that question requires separating three structurally distinct problems routinely conflated under the label ``the alignment problem'':
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Normative value selection (Hume's seed).} Choosing which human aims, trade-offs, and risk tolerances a deployed system ought to serve is an external normative commitment \citep{hume1739}. Finite probability inequalities do not derive moral axioms from statistical correlations, and our theorems make no attempt to do so.
+  \item \textbf{Specification and proxy adequacy.} Translating a declared human aim $X_{\mathrm{real}}$ into a concrete checkable specification, test suite, reward model, or simulator $X_{\mathrm{sim}}$ leaves an irreducible uncertainty floor $H(X_{\mathrm{real}} \mid Y, X_{\mathrm{sim}})$ whenever the proxy under-specifies the real objective. Optimizing harder inside the proxy cannot cross that saturation ceiling (\thmtag{C9}).
+  \item \textbf{Epistemic oversight, disclosure visibility, and scalable coordination.} Given declared records, checkable claims, and multiple fallible or adversarial evaluators, determining which aggregation rules and disclosure topologies converge without hardening into dogma or collapsing into paralysis is a mathematical problem governed by finite information conservation, Le~Cam indistinguishability, observer-relative determination, and witness soundness (\thmtag{C1}--\thmtag{C8b}, \thmtag{C10}--\thmtag{C30}).
+\end{enumerate}
+
+This paper formalizes Layers~2 and~3 while holding Layer~1 strictly outside its boundary. Doing so completes a three-paper finite information-theoretic program spanning the three elementary finite-channel geometries (Table~\ref{tab:trilogy}).
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Trilogy geometric symmetry over finite probability spaces (\texttt{FinDist} in Lean~4, with bottleneck capacity $C := \ln |\mathcal{Z}|$). Paper~3 is the arrow-dual of Paper~2: fan-out aggregation ($1 \to m \to 1$) replaces fan-in compression ($k \to 1$), unified by the bi-indexed Watanabe identity \thmtag{C3}.}
+  \label{tab:trilogy}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.95cm}>{\raggedright\arraybackslash}p{3.15cm}>{\raggedright\arraybackslash}p{4.05cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Paper \& Library} & \textbf{Diagram Geometry} & \textbf{Core Finite Law} & \textbf{Operational Consequence} \\
+    \midrule
+    \textbf{Paper~1:} \emph{Grounding Necessity} \citep{deherrera2026grounding} (\texttt{Grounding}, \thmtag{A1}--\thmtag{A39}) & Sequential chain ($1 \to 1$): $X \to (Y, E) \to Z$ & \textbf{Additive Empirical Tollbooth:} $I(X; Z) - I(X; Y) \le I(X; E \mid Y) \le \ln |\mathcal{E}|$ & One closed transducer refines inputs; empirical gain requires external contact $E$. \\
+    \addlinespace[4pt]
+    \textbf{Paper~2:} \emph{Routing Compression} \citep{deherrera2026routing} (\texttt{Complementarity}, \thmtag{B1}--\thmtag{B32}) & Fan-in quotient ($k \to 1$): $(X_1, \dots, X_k) \to Z \to \hat{X}_S$ & \textbf{Watanabe Conservation \& Multiplicative Routing Lever:} $I(X_S; Z \mid S) \le \min(C, \Pguess(S \mid E)(C + \TC(X)))$ & Selection and compression do not commute; route before every lossy boundary. \\
+    \addlinespace[4pt]
+    \textbf{Paper~3:} \emph{Witnessing Consensus} (this paper; \texttt{Aggregation}, \thmtag{C1}--\thmtag{C30}) & \textbf{Fan-out aggregation} ($1 \to m \to 1$): $X \to (R, U) \to W \to (Z_1, \dots, Z_m) \xrightarrow{A(R, \cdot)} \hat{X}$ & \textbf{Voucher--Witness Duality \& Observer-Relative Defeasibility:} Dual Watanabe, Proxy Saturation, $\alpha = 0$ Semilattice Transition, Coarsening Loss & Correlated bare-voucher consensus, closed silos, and unsound vetoes fail; open, routed, sound witness gates over decorrelated substrates converge. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{The Fan-Out Duality and Three Main Results}
+\label{sec:intro-overview}
+
+Think of five copies of the same flawed weather forecast versus a single direct thermometer reading. Polling the five copies yields unanimous agreement, and treating them as independent forecasters drives your confidence exponentially toward certainty on the wrong temperature. One independent check against a calibrated thermometer overrides all five copies, whereas allowing any unverified passerby to veto the forecast on a whim paralyzes planning altogether.
+
+Finite information theory governs multi-model oversight by the discrete counterpart of this asymmetry. In \emph{Routing Compression} \citep{deherrera2026routing}, one bottleneck $Z$ absorbs $k$ targets $(X_1, \dots, X_k)$: Watanabe's identity $\sum_i I(X_i; Z) = I(X; Z) + \TC(X) - \TC(X \mid Z)$ shows that shared input redundancy $\TC(X)$ lets one bottleneck serve many targets simultaneously. Reversing target and observers---feeding one target $X$ through $m$ observers $(Z_1, \dots, Z_m)$ conditioned on a shared record $R$---flips the operational role of total correlation. Here $\TC(Z \mid R, X)$ measures \emph{conditional error coupling}: the tendency of separate judges to fail together on the same mistakes. Throughout the paper, for binary validity claims ($X = \mathrm{true}$ valid, $X = \mathrm{false}$ defective), $\alpha$ denotes the false-refutation rate on valid claims and $\beta$ the false-certification rate on defective claims. Figure~\ref{fig:aggregation} previews the three regimes proved in this paper.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig-aggregation.pdf}
+  \caption{The three conservation and aggregation regimes in \emph{Witnessing Consensus}. \textbf{(a)}~Fan-out over a shared upstream basis $U$ or latent bottleneck $W$ caps aggregate signal at $O(1)$; when judges retain non-vanishing artifact $\gamma_0 > 0$ from an imperfect bounded-entropy bottleneck $W$ or closely track a shared blind spot $\eta = P(W \neq X) > 0$, conditional error coupling $\TC(Z \mid R, X)$ and naive conditional-independence pooling log-loss grow as $\Omega(m)$, while anonymous bare-vote rules hit a Le~Cam floor between vote laws $P_1, P_2$ within count-TV distance $\varepsilon$ (\thmtag{C4}--\thmtag{C8b}, \thmtag{C11}--\thmtag{C15}). \textbf{(b)}~Replacing bare votes with a sound ($\alpha = 0$ / $\beta = 0$) witness gate over a shared record $R$ yields an idempotent, clone-immune join-semilattice driving missed defects down at rate $\le p_{\mathrm{mono}} \prod_j (1 - q_j)$ across independent challengers with detection rates $q_j$ (incumbent miss rate $p_{\mathrm{mono}}$); noisy heuristics belong strictly in a pre-verification triage router raising the $r / K$ spam-flood detection ceiling up to $\min(1, r\,\Pguess(S \mid E))$ (\thmtag{C16}, \thmtag{C19a}--\thmtag{C26d}). \textbf{(c)}~One-way coarsening $R_{\mathrm{int}} \xrightarrow{M} R_{\mathrm{pub}}$ loses $I(\varphi; R_{\mathrm{int}} \mid R_{\mathrm{pub}})$ nats of determination (\thmtag{C17c}), and splitting internal state $E_{\mathrm{int}}$ and external safety $X_{\mathrm{ext}}$ across closed silos leaves both unable to soundly certify composite alignment $\varphi_{\mathrm{both}} = E_{\mathrm{int}} \land X_{\mathrm{ext}}$ ($V_c \equiv \mathrm{false}$) or catch cross-domain failure cells $(T, F)$ / $(F, T)$ (\thmtag{C17d}).}
+  \label{fig:aggregation}
+\end{figure}
+
+Three groups of finite theorems anchor the paper:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Correlated oversight saturation and proxy lock-in (Section~\ref{sec:conservation}, \thmtag{C1}--\thmtag{C10}).} Every conditional fan-out ensemble obeys the dual Watanabe identity (\thmtag{C1}--\thmtag{C3}). When $m$ judges derive from one latent bottleneck $W$ or one upstream training/distillation basis $U$---covering both closed single-lake model families and open-weight models distilled from one teacher---aggregate signal saturates at $O(1)$ (\thmtag{C4}--\thmtag{C5b}). Whenever judges retain non-vanishing artifact $\gamma_0 > 0$ from an imperfect bounded-entropy bottleneck $W$, conditional error coupling grows linearly as $\Omega(m)$ (\thmtag{C6a}--\thmtag{C6b}); whenever informative judges closely track a flawed binary latent event $W$ ($\eta = P(W \neq X) > 0$), naive conditional-independence pooling drives expected log-loss linearly to $+\infty$ even under arbitrary prior skew $p_0 \in (0,1)$ and asymmetric judge errors (\thmtag{C7}--\thmtag{C8b}). Separately, any $n$-round adaptive RLVR loop querying a static finite proxy verifier $X_{\mathrm{sim}}$ (even with white-box access to $X_{\mathrm{sim}}$) obeys the uniform-in-$n$ empirical-gain ceiling $I(X_{\mathrm{real}}; Z) - I(X_{\mathrm{real}}; Y) \le I(X_{\mathrm{real}}; X_{\mathrm{sim}} \mid Y)$ (\thmtag{C9}), distinguished from legitimate intra-substrate multi-sample recovery up to $I(X; W)$ (\thmtag{C10}).
+  \item \textbf{The Voucher--Witness Duality and the $\alpha = 0$ phase transition (Sections~\ref{sec:witness}--\ref{sec:phase}, \thmtag{C11}--\thmtag{C16}, \thmtag{C18a}--\thmtag{C30}).} Every permutation-invariant aggregator over bare binary verdicts factors through the vote count (\thmtag{C11}), obeys a Le~Cam indistinguishability floor (\thmtag{C12}) and Sybil count-quorum collapse (\thmtag{C13}--\thmtag{C13b}), inherits shared blind-spot floors (\thmtag{C14}), and degrades linearly under unverified mixing (\thmtag{C15a}--\thmtag{C15}). Replacing bare votes with two-sided sound witness gates ($\beta = 0$ certifiers and $\alpha = 0$ refuters over a shared record $R$, the quantitative counterpart of the Pareto-undominated admission endpoints of \citealp{deherrera2026groundingtrust}) switches aggregation to an idempotent, clone-immune join-semilattice with zero false alarms and exponential defect suppression across independent challengers (\thmtag{C16}, \thmtag{C19a}--\thmtag{C21b}). Relaxing $\alpha = 0$ by any $\alpha > 0$ breaks open convergence: unilateral vetoes hit a finite optimal horizon $D \ge 1$ whenever the first challenger improves risk (\thmtag{C25}), both unilateral and fixed-$k$ quorum vetoes ($q > 0$) collapse asymptotically to paralysis $\to p_0$ (\thmtag{C22}--\thmtag{C24b}), and proportional quorums recover convergence under honest i.i.d.\ noise (with a sound incumbent $\alpha_{\mathrm{mono}} = 0$ and threshold $\alpha < c < q$, \thmtag{C24c}) yet remain vulnerable to Sybil injection (\thmtag{C13b}). Even at $\alpha = 0$, finite verifier capacity $r$ facing $K$ candidate witness submissions faces an unrouted $r / K$ detection ceiling (the finite counterpart of Brandolini's asymmetry, where generating spam is cheaper than verifying it), raised without sacrificing $\alpha = 0$ by placing noisy heuristics strictly in a pre-verification triage router (\thmtag{C26a}--\thmtag{C26d}). Finally, delegating decision rights to local state dominates non-delegated hubs regardless of corporate ownership (\thmtag{C27}--\thmtag{C28}; scope boundaries \thmtag{C29}--\thmtag{C30}).
+  \item \textbf{Observer-relative defeasibility (Section~\ref{sec:witness}, \thmtag{C17a}--\thmtag{C17d}).} Defeasibility is relative to the record visible to each observer rather than an intrinsic attribute of a claim in isolation. For any world claim $\varphi(X)$ under $X - R_{\mathrm{int}} - R_{\mathrm{pub}}$, coarsening an internal record $R_{\mathrm{int}}$ to a public disclosure $R_{\mathrm{pub}}$ through any stochastic or deterministic channel $M$ induces exact conditional-entropy loss $H(\varphi \mid R_{\mathrm{pub}}) - H(\varphi \mid R_{\mathrm{int}}) = I(\varphi; R_{\mathrm{int}} \mid R_{\mathrm{pub}}) \ge 0$, lifts determination and sound witnesses only one way ($R_{\mathrm{pub}} \to R_{\mathrm{int}}$), and forces positive abstention or Bayes error whenever $R_{\mathrm{pub}}$ fails to determine $\varphi$ (\thmtag{C17c}). On any full-support correlated bilateral state $(E_{\mathrm{int}}, X_{\mathrm{ext}})$---even at arbitrarily high correlation---neither closed silo can soundly certify composite alignment $E_{\mathrm{int}} \land X_{\mathrm{ext}}$, cross-domain sound gates collapse to $100\%$ abstention, and each silo's sound refuters are blind on every local pass (\thmtag{C17d}).
+\end{enumerate}
+
+\subsection{Formal Verification Discipline and Layer Separation}
+\label{sec:intro-discipline}
+
+All \textbf{53 public theorems} (indexed across \textbf{30 family tags} \thmtag{C1}--\thmtag{C30}, including lettered sub-theorems such as \thmtag{C6a}--\thmtag{C6b}, \thmtag{C17a}--\thmtag{C17d}, and \thmtag{C26a}--\thmtag{C26d}, across \textbf{358 audited declarations} in \texttt{Aggregation/}) are machine-checked in Lean~4 (\texttt{v4.29.1}, \citealp{demoura2021lean4}) atop the frozen \texttt{Grounding} (\thmtag{A1}--\thmtag{A39}, 349 declarations) and \texttt{Complementarity} (\thmtag{B1}--\thmtag{B32}, 197 declarations) libraries, passing \texttt{AuditAggregation.lean} with zero warnings, zero \texttt{sorry}, zero foreign axioms (at most \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), and zero kernel trust escapes. Source code, audit gates, and reproducible experiment scripts reside at \url{https://github.com/nrdxp/grounding-necessity}.
+
+\begin{layerbox}{Strict Separation of Formal, Empirical, and Institutional Layers}
+  \textbf{Formal layer (Sections~\ref{sec:setup}--\ref{sec:phase} and Appendix~\ref{app:lean}):} Machine-checked finite information theory and probability over finite sets and $\mathbb{R}$. Every result states its probabilistic hypotheses explicitly and links via \thmtag{C1}--\thmtag{C30} to its audited Lean~4 proof.\\
+  \textbf{Empirical validation layer (Section~\ref{sec:emp}):} Four pre-registered falsifiable predictions and multi-seed CPU PyTorch and gate-level verification experiments testing the operational regimes of the bounds without circular ground-truth peeking.\\
+  \textbf{Applied and institutional layer (Section~\ref{sec:discussion}):} A live formalization case study, a theorem-anchored analysis of failure trajectories when the bounds are violated, related literature, an explicit scope quarantine (corporate ownership, strategic incentives, dual-use disclosure policy, normative value selection, and intra-substrate prompting heuristics), and the completed trilogy thesis.
+\end{layerbox}
+
+% ============================================================
+\section{Formal Setting, Trilogy Inheritance, and Notation}
+\label{sec:setup}
+% ============================================================
+
+We work over finite probability spaces without measure-theoretic machinery, inheriting core definitions directly from \citet{deherrera2026grounding} and \citet{deherrera2026routing} while aligning conceptually with the deterministic verification trilogy of \citet{deherrera2026factoring,deherrera2026composing,deherrera2026groundingtrust}.
+
+\subsection{Finite Probability, Kernels, and Information Measures}
+\label{sec:setup-prob}
+
+All base alphabets---world state $\mathcal{X}$, shared record $\mathcal{R}$, upstream data or teacher basis $\mathcal{U}$, latent substrate $\mathcal{W}$, proxy state $\mathcal{X}_{\mathrm{sim}}$, per-agent output $\mathcal{B}$, agent index set $\mathcal{J}$ ($m = |\mathcal{J}|$), and target index set $\mathcal{I}$ ($k = |\mathcal{I}|$)---are finite sets. Let $\Delta(\mathcal{A})$ denote the simplex of probability distributions on a finite set $\mathcal{A}$, with support $\supp(P) := \{a \in \mathcal{A} : P(a) > 0\}$. A distribution $P \in \Delta(\mathcal{A})$ is \textbf{absolutely continuous} with respect to $Q \in \Delta(\mathcal{A})$ (written $P \ll Q$) when $Q(a) = 0 \implies P(a) = 0$ for all $a \in \mathcal{A}$. A \textbf{stochastic kernel} $K : \mathcal{Y} \to \Delta(\mathcal{Z})$ assigns a distribution $K(\cdot \mid y) \in \Delta(\mathcal{Z})$ to each $y \in \mathcal{Y}$; extending a base law $P_{X,Y} \in \Delta(\mathcal{X} \times \mathcal{Y})$ by $K$ defines the joint law $(K \triangleright P_{X,Y})(x, y, z) := P_{X,Y}(x, y)\,K(z \mid y)$. A joint law $P$ on $(V_1, V_2, V_3)$ satisfies the division-free \textbf{Markov condition} $V_1 - V_2 - V_3$ whenever
+\[
+  P(v_1, v_2, v_3)\,P_{V_2}(v_2) \;=\; P_{V_1,V_2}(v_1, v_2)\,P_{V_2,V_3}(v_2, v_3) \qquad \forall (v_1, v_2, v_3),
+\]
+which holds if and only if $P$ is the kernel extension of $P_{V_1,V_2}$ by some $K : \mathcal{V}_2 \to \Delta(\mathcal{V}_3)$ (\thmtag{A1}).
+
+All entropies, mutual informations, and divergences are measured in natural logarithms (\textbf{nats}, $\ln$), with $0 \ln 0 := 0$ and binary entropy $h_2(p) := -p \ln p - (1 - p) \ln(1 - p)$:
+\begin{gather*}
+  H(X) := -\sum_x P_X(x) \ln P_X(x), \qquad
+  H(X \mid Y) := H(X, Y) - H(Y), \qquad
+  I(X; Z) := H(X) - H(X \mid Z), \\
+  I(X; Z \mid R) := H(X \mid R) - H(X \mid R, Z), \qquad
+  \KL(P \,\|\, Q) := \sum_{x \in \supp(P)} P(x) \ln \frac{P(x)}{Q(x)} \quad (P \ll Q), \\
+  \DTV(P, Q) := \frac{1}{2} \sum_x |P(x) - Q(x)|.
+\end{gather*}
+For a tuple $A = (A_i)_{i \in \mathcal{I}} \in \mathcal{A}^{\mathcal{I}}$, \textbf{total correlation} is $\TC(A) := \sum_{i \in \mathcal{I}} H(A_i) - H(A) \ge 0$, and \textbf{conditional total correlation} (Watanabe multi-information, \citealp{watanabe1960}) given $V \in \mathcal{V}$ is
+\[
+  \TC(A \mid V) \;:=\; \sum_{i \in \mathcal{I}} H(A_i \mid V) - H(A \mid V) \;\ge\; 0,
+\]
+vanishing if and only if the coordinates $(A_i)_{i \in \mathcal{I}}$ are mutually conditionally independent given $V = v$ for every $v \in \supp(P_V)$ (\thmtag{B3}--\thmtag{B8}).
+
+For any predictive kernel $q : \mathcal{O} \to \Delta(\mathcal{X})$ on a joint law $P$ over $(X, O)$, we adopt the standard proper-scoring convention $-\ln 0 := +\infty$, so expected log-loss $\mathbb{E}[-\ln q(X \mid O)]$ is finite precisely when $q$ satisfies pairwise \textbf{support coverage} ($P(x, o) > 0 \implies q(x \mid o) > 0$, recorded in Lean via \texttt{CoversSupport}; Appendix~\ref{app:lean}). By Gibbs' inequality, $\mathbb{E}[-\ln q(X \mid O)] \ge H(X \mid O)$ for every support-covering predictor (\thmtag{A29}). For a classifier kernel $D : \mathcal{O} \to \Delta(\mathcal{X})$ producing $\hat{X}$ under $X - O - \hat{X}$, classification error is $\Pe := \Pr(\hat{X} \neq X)$. For an abstaining gate $K : \mathcal{R} \to \Delta(\{\bot\} \cup \mathrm{Bool})$ producing $\hat{B} \sim K(\cdot \mid R)$ ($X - R - \hat{B}$) on a Boolean claim $\varphi : \mathcal{R} \times \mathcal{X} \to \mathrm{Bool}$ (or world claim $\varphi : \mathcal{X} \to \mathrm{Bool}$), we write
+\[
+  \SelErr(K) := \Pr\big(\hat{B} \neq \bot \land \hat{B} \neq \varphi(R, X)\big), \qquad
+  \Abst(K) := \Pr(\hat{B} = \bot)
+\]
+for its selective error probability and abstention probability, where $\bot$ denotes abstention (\texttt{none} in Lean). Finally, for a joint law on $(S, E)$, Bayes-optimal guessing probability is $\Pguess(S \mid E) := \sum_e \max_s P_{S,E}(s, e) \le |\mathcal{E}| \max_s P_S(s)$ (\thmtag{B15}--\thmtag{B17}).
+
+\subsection{Inheritance From Papers 1--2 and the Deterministic Trust Trilogy}
+\label{sec:setup-inherit}
+
+Two companion lines of machine-checked work converge in Paper~3 and fix its scope:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Quantitative conservation base (\citealp{deherrera2026grounding,deherrera2026routing}).} Paper~1 proves the KL and mutual-information data-processing inequalities (\thmtag{A12}, \thmtag{A14}--\thmtag{A15}), the zero-gain invariance of closed synthetic augmentation (\thmtag{A16}), the single- and $n$-round adaptive action-observation tollbooth (\thmtag{A17}--\thmtag{A21}), Le~Cam's TV minimax floor (\thmtag{A4}--\thmtag{A7}), expected log-loss bounds (\thmtag{A29}--\thmtag{A30}), and the finite zero-error determination bridge (\thmtag{A32}--\thmtag{A37}): a Boolean claim $\varphi(R, X)$ satisfies $H(\varphi \mid R) = 0$ if and only if $\varphi$ is \textbf{determined on the support} of $P_{R,X}$ (whenever $P(r, x) > 0$ and $P(r, x') > 0$, $\varphi(r, x) = \varphi(r, x')$), and failure of determination forces both a uniform positive Bayes error floor and a selective error--abstention tradeoff $\SelErr(K) + \frac{1}{2}\Abst(K) \ge c > 0$. Throughout Paper~3, $R$ denotes the \emph{shared record} (matching Paper~1's determination bridge \thmtag{A32}--\thmtag{A37}, distinct from Paper~1's internal noise variable $R$ in \thmtag{A3}/\thmtag{A23}). Paper~2 develops total correlation $\TC$ and conditional total correlation $\TC(\cdot \mid \cdot)$ (\thmtag{B3}--\thmtag{B11}), the query-blind Markov factorization (\thmtag{B14}), and the $\Pguess(S \mid E)$ routing lever (\thmtag{B15}--\thmtag{B20}).
+  \item \textbf{Deterministic verification and defeasible admission (\citealp{deherrera2026factoring,deherrera2026composing,deherrera2026groundingtrust}).} Over deterministic evolving records, \emph{Factoring Trust} proves that enduring offline verification factors uniquely into determination ($\Dcond$), certifiability ($\Ccond$), and monotonicity ($\Mcond$), with Paper~1's \thmtag{A34} realizing the finite full-support probabilistic limit of $\Dcond$. \emph{Grounding Trust} specializes that factorization to dependency graphs over erasure-free evidence records and proves two results that frame Sections~\ref{sec:witness}--\ref{sec:discussion}: (i)~under Pareto undominance on non-empty compatible worlds with record-independent content (Section~4, \emph{Leaf exhaustion and Write-once admission sorting}; motivating there the syntactic step-mode split), \emph{entailed} (unique sound rule, zero false acceptances $\beta = 0$) and \emph{unrefuted} (unique complete rule, zero false refutations $\alpha = 0$) are the two forced one-sided admission endpoints; and (ii)~past the provenance gate, every admitted refutation either strikes a defeasible presumption or contradicts a bounded deduction, while consumer policies cannot silently seal presumptions (Section~4, \emph{Refutation sorting}), though operational triage filtering can still censor refutations in practice (\citealp{deherrera2026groundingtrust}, Section~8.1). Paper~3 proves the quantitative finite-probability counterpart of this dichotomy without importing code from the deterministic repository: every theorem in \texttt{Aggregation/} stands self-contained on \texttt{Grounding/} and \texttt{Complementarity/}.
+\end{itemize}
+
+Table~\ref{tab:symbols} summarizes the core notation used throughout Sections~\ref{sec:conservation}--\ref{sec:discussion}; Appendix~\ref{app:lean} provides the 1-to-1 map to Lean~4 types and declarations.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Summary of mathematical notation in the main text (1-to-1 Lean~4 correspondences in Appendix~\ref{app:lean}).}
+  \label{tab:symbols}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.15cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Meaning} \\
+    \midrule
+    $X, R, U, W$ & World state $X \in \mathcal{X}$, shared record $R \in \mathcal{R}$, upstream basis $U \in \mathcal{U}$, latent substrate $W \in \mathcal{W}$ \\
+    $Z = (Z_j)_{j \in \mathcal{J}}$ & $m = |\mathcal{J}|$ agent outputs / judge verdicts ($Z_j \in \mathcal{B}$) \\
+    $\TC(Z \mid R, X)$ & Conditional error coupling among $Z_1, \dots, Z_m$ given $(R, X)$ \\
+    $Q_{\mathrm{naive}}, q_{\mathrm{naive}}$ & Naive conditionally independent joint law $P_{X,R} \prod_j P_{Z_j \mid R,X}$ and its posterior kernel \\
+    $p_0, \eta, \varepsilon$ & Valid-claim prior $P(X = \mathrm{true})$, substrate disagreement $P(W \neq X)$, conditional disagreement bound \\
+    $\alpha, \beta, p_{\mathrm{mono}}, q_j$ & False-refutation rate (on valid $X = \mathrm{true}$), false-certification rate (on defective $X = \mathrm{false}$), incumbent defect-miss rate, challenger defect-detection rate \\
+    $X_{\mathrm{real}}, X_{\mathrm{sim}}, T_n$ & True world target, static finite proxy verifier/simulator, and $n$-round adaptive transcript \\
+    $\varphi, V_c, V_r, \bot$ & Boolean claim, sound certifier ($\beta = 0$), sound refuter ($\alpha = 0$), and abstention outcome \\
+    $\SelErr(K), \Abst(K)$ & Selective error and abstention probabilities of gate $K : \mathcal{R} \to \Delta(\{\bot\} \cup \mathrm{Bool})$ \\
+    $\Pguess(S \mid E)$ & Bayes-optimal guessing probability $\sum_e \max_s P_{S,E}(s, e)$ \\
+    $R_{\mathrm{int}}, R_{\mathrm{pub}}, M$ & Internal record, public disclosure, and stochastic/deterministic disclosure kernel $M : \mathcal{R}_{\mathrm{int}} \to \Delta(\mathcal{R}_{\mathrm{pub}})$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ============================================================
+\section{Fan-Out Conservation, Correlated Substrates, and Proxy Saturation}
+\label{sec:conservation}
+% ============================================================
+
+We begin by establishing what aggregating $m$ stochastic observers $Z = (Z_1, \dots, Z_m)$ can and cannot deliver about a target $X$ conditioned on a shared record $R$. The central structural result is a finite accounting identity that flips the role of total correlation from Paper~2's capacity amortization into Paper~3's correlated-error penalty.
+
+\subsection{Unified Conditional, Dual, and Bi-Indexed Watanabe Conservation}
+\label{sec:watanabe}
+
+In Paper~2, one representation $Z$ observed a vector of $k$ targets $X = (X_i)_{i \in \mathcal{I}}$. Generalizing Watanabe's identity to include an arbitrary conditioning record $V$ yields a single symmetric law from which both fan-in compression and fan-out aggregation drop out by swapping arguments.
+
+\begin{theorem}[Conditional, Dual, and Bi-Indexed Watanabe Conservation; \thmtag{C1}--\thmtag{C3}]
+  \label{thm:watanabe}
+  For every finite joint distribution over the indicated tuples:
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{Unified conditional Watanabe identity}} \thmtag{C1}: For any $P \in \Delta(\mathcal{A}^{\mathcal{I}} \times \mathcal{V} \times \mathcal{B})$ on $(A, V, B)$,
+    \begin{equation}
+      \sum_{i \in \mathcal{I}} I(A_i; B \mid V) \;-\; I(A; B \mid V) \;=\; \TC(A \mid V) \;-\; \TC(A \mid V, B).
+      \label{eq:cond-watanabe}
+    \end{equation}
+    Setting $\mathcal{V} = \{\star\}$ (a singleton) recovers Paper~2's fan-in identity $\sum_i I(X_i; Z) = I(X; Z) + \TC(X) - \TC(X \mid Z)$ identically.
+    \item \textnormal{\textbf{Fan-out dual Watanabe identity}} \thmtag{C2}: For any $P \in \Delta(\mathcal{X} \times \mathcal{R} \times \mathcal{B}^{\mathcal{J}})$ on $(X, R, Z)$,
+    \begin{equation}
+      I(X; Z \mid R) \;=\; \sum_{j \in \mathcal{J}} I(X; Z_j \mid R) \;-\; \TC(Z \mid R) \;+\; \TC(Z \mid R, X).
+      \label{eq:dual-watanabe}
+    \end{equation}
+    \item \textnormal{\textbf{Bi-indexed fan-in / fan-out conservation}} \thmtag{C3}: For any $P \in \Delta(\mathcal{A}^{\mathcal{I}} \times \mathcal{R} \times \mathcal{B}^{\mathcal{J}})$ on $(X, R, Z)$ with $X = (X_i)_{i \in \mathcal{I}}$ and $Z = (Z_j)_{j \in \mathcal{J}}$, eliminating $I(X; Z \mid R)$ between~\eqref{eq:cond-watanabe} and~\eqref{eq:dual-watanabe} yields
+    \begin{equation}
+      \sum_{i \in \mathcal{I}} I(X_i; Z \mid R) - \TC(X \mid R) + \TC(X \mid R, Z)
+      \;=\;
+      \sum_{j \in \mathcal{J}} I(X; Z_j \mid R) - \TC(Z \mid R) + \TC(Z \mid R, X).
+      \label{eq:bi-indexed}
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+Equation~\eqref{eq:dual-watanabe} separates two distinct forms of inter-agent correlation inside an ensemble $Z = (Z_1, \dots, Z_m)$:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Total judge redundancy $\TC(Z \mid R) \ge 0$:} agreement among judges overall (both when right and when wrong). Because it enters with a minus sign, duplicating identical judges reduces aggregate information back toward a single draw.
+  \item \textbf{Conditional error coupling $\TC(Z \mid R, X) \ge 0$:} residual dependence among judges \emph{even after fixing both the shared record $R$ and the ground truth $X$}. In genuine synergistic codings (such as a one-time pad where $Z_1 \perp X$ and $Z_2 = Z_1 \oplus X$, \thmtag{A39}), $\TC(Z \mid R, X) > 0$ raises $I(X; Z \mid R)$ above $\sum_j I(X; Z_j \mid R)$. Under a shared substrate $X - (R, W) - Z$, however, Eqs.~\eqref{eq:dual-watanabe} and~\eqref{eq:substrate-ceil} force $\TC(Z \mid R) \ge \TC(Z \mid R, X) + \sum_j I(X; Z_j \mid R) - I(X; W \mid R)$: total redundancy offsets both $\TC(Z \mid R, X)$ and redundant marginal signal above $I(X; W \mid R)$, while leaving $\TC(Z \mid R, X)$ to corrupt naive conditional-independence aggregators (Section~\ref{sec:conv-trap}).
+\end{itemize}
+
+\subsection{Substrate Ceilings, Pipeline Monoculture, and Linear Error Coupling}
+\label{sec:substrates}
+
+When $m$ judges, personas, or debate agents are generated from one shared latent substrate $W$ (such as repeated stochastic samples, prompts, or closed multi-agent debate traces from one frozen model checkpoint), or when distinct model architectures $W = (W_1, \dots, W_m)$ are trained or distilled from a single upstream empirical source $U$ (bundling one laboratory's training corpus or one frontier teacher model), finite Markov chains cap aggregate signal at the shared upstream ancestor. Moreover, whenever judges retain non-vanishing artifact from an imperfect bounded-entropy bottleneck $W$, conditional error coupling scales linearly in $m$.
+
+\begin{theorem}[Substrate Ceilings and Upstream-Pipeline Monoculture; \thmtag{C4}, \thmtag{C5}, \thmtag{C5b}]
+  \label{thm:monoculture}
+  \leavevmode
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{Conditional substrate signal ceiling}} \thmtag{C4}: For every joint law on $(X, (R, W), Z)$ satisfying the Markov chain $X - (R, W) - Z$,
+    \begin{equation}
+      I(X; Z \mid R) \;\le\; I(X; W \mid R).
+      \label{eq:substrate-ceil}
+    \end{equation}
+    (Unconditionally, $X - W - Z \implies I(X; Z) \le I(X; W)$ directly by \thmtag{A14}.)
+    \item \textnormal{\textbf{Upstream-pipeline and distillation monoculture}} \thmtag{C5}: Suppose a joint law on $(X, (U, W), Z)$ satisfies both $X - U - W$ and $X - (U, W) - Z$ (where $W$ may itself be a tuple $W = (W_1, \dots, W_m)$ of heterogeneous architectures trained on one shared corpus $U$ or distilled from one teacher $U$). Then
+    \begin{equation}
+      I(X; Z) \;\le\; I(X; U) \qquad \text{and} \qquad H(X \mid Z) \;\ge\; H(X \mid U).
+      \label{eq:upstream-mono}
+    \end{equation}
+    \item \textnormal{\textbf{Conditional upstream monoculture}} \thmtag{C5b}: Closing the test-time conditioning loophole (where $Z$ also sees a live shared prompt or retrieval record $R$), if a joint law on $(X, ((R, U), W), Z)$ satisfies $X - (R, U) - W$ and $X - ((R, U), W) - Z$, then
+    \begin{equation}
+      I(X; Z \mid R) \;\le\; I(X; U \mid R).
+      \label{eq:upstream-mono-cond}
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:monoculture} is architecture- and license-neutral: \thmtag{C5}--\thmtag{C5b} apply identically to five proprietary architectures trained inside one closed data lake $U$ and to five open-weight models distilled from a single frontier teacher $U$. Diversity of weights or architectures raises $I(X; Z \mid R)$ only within $I(X; U \mid R)$ unless the upstream empirical bases themselves diverge (separated explicitly in Proposition~\ref{prop:refinery-sep}).
+
+Inside the substrate ceiling, how does conditional error coupling $\TC(Z \mid R, X)$ behave as the panel grows to $m = |\mathcal{J}|$ judges?
+
+\begin{theorem}[Substrate-Induced Error Coupling; \thmtag{C6a}--\thmtag{C6b}]
+  \label{thm:error-coupling}
+  Let $P \in \Delta(\mathcal{X} \times (\mathcal{R} \times \mathcal{W}) \times \mathcal{B}^{\mathcal{J}})$ satisfy $X - (R, W) - Z$ (with \emph{no} conditional-independence assumption among $Z_1, \dots, Z_m$).
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{Exact error-coupling decomposition}} \thmtag{C6a}:
+    \begin{equation}
+      \TC(Z \mid R, X) \;=\; \TC(Z \mid R, W) \;+\; \sum_{j \in \mathcal{J}} I(W; Z_j \mid R, X) \;-\; I(W; Z \mid R, X).
+      \label{eq:err-coupling-eq}
+    \end{equation}
+    \item \textnormal{\textbf{Unconditional linear ($\Omega(m)$) growth}} \thmtag{C6b}: If each judge $j \in \mathcal{J}$ retains per-judge substrate artifact $I(W; Z_j \mid R, X) \ge \gamma_0$ (for any $\gamma_0 \in \mathbb{R}$, non-vacuous for $\gamma_0 > 0$), then
+    \begin{equation}
+      m\,\gamma_0 - H(W \mid R, X) \;\le\; \TC(Z \mid R, X) \;\le\; \sum_{j \in \mathcal{J}} H(Z_j \mid R, X).
+      \label{eq:err-coupling-linear}
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope of Non-Vacuity in Theorem~\ref{thm:error-coupling}]
+  \label{rem:c6b-scope}
+  For $\gamma_0 > 0$, the lower bound $m \gamma_0 - H(W \mid R, X)$ becomes positive once $m > H(W \mid R, X) / \gamma_0$ (which requires an imperfect substrate with $H(W \mid R, X) > 0$, since $I(W; Z_j \mid R, X) \le H(W \mid R, X)$). Accordingly, $W$ in \eqref{eq:err-coupling-linear} represents a \emph{bounded-entropy per-query latent bottleneck} (such as a shared internal judgment state, shared retrieval summary, or shared binary blind-spot variable), not an uncompressed billion-parameter weight tensor whose raw entropy $H(W \mid R, X)$ dwarfs $m$. The naive-pooling blowup in Theorem~\ref{thm:conv-trap} below bypasses $H(W \mid R, X)$ entirely and yields linear $\Omega(m)$ log-loss divergence starting at $m = 1$ for any flawed correlated binary event $W$ without requiring a Markov condition.
+\end{remark}
+
+\subsection{The Convergence Trap: Linear Log-Loss Blowup Under Naive Pooling}
+\label{sec:conv-trap}
+
+Given an arbitrary joint law $P$ on $(X, R, Z)$ with $Z = (Z_j)_{j \in \mathcal{J}}$, standard Bayesian or Condorcet-style independent-judge pooling builds the \textbf{naive conditionally independent joint model}
+\[
+  Q_{\mathrm{naive}}(x, r, z) \;:=\; P_{X,R}(x, r) \prod_{j \in \mathcal{J}} P_{Z_j \mid R, X}(z_j \mid r, x)
+\]
+(set to $0$ wherever $P_{X,R}(x, r) = 0$) and forms its posterior predictor $q_{\mathrm{naive}}(x \mid r, z) := Q_{\mathrm{naive}}(x, r, z) / (Q_{\mathrm{naive}})_{R,Z}(r, z)$ (falling back to $P_X(x)$ if $(Q_{\mathrm{naive}})_{R,Z}(r, z) = 0$). Whenever judges share correlated errors, treating their votes as conditionally independent turns consensus into exponentially compounding overconfidence.
+
+\begin{theorem}[Naive-Pooling Excess Log-Loss Identity; \thmtag{C7}]
+  \label{thm:naive-excess}
+  For every finite joint distribution $P \in \Delta(\mathcal{X} \times \mathcal{R} \times \mathcal{B}^{\mathcal{J}})$, $q_{\mathrm{naive}}$ automatically satisfies pairwise support coverage for $P$, $P_{R,Z} \ll (Q_{\mathrm{naive}})_{R,Z}$, and the excess expected log-loss above the Bayes floor $H(X \mid R, Z)$ satisfies the exact identity
+  \begin{equation}
+    \mathbb{E}_{P}\!\big[-\ln q_{\mathrm{naive}}(X \mid R, Z)\big] - H(X \mid R, Z)
+    \;=\; \TC(Z \mid R, X) - \KL\!\big(P_{R,Z} \,\|\, (Q_{\mathrm{naive}})_{R,Z}\big)
+    \;\le\; \TC(Z \mid R, X).
+    \label{eq:naive-excess}
+  \end{equation}
+  In particular, naive conditional-independence pooling attains Bayes-optimal log-loss if and only if $\TC(Z \mid R, X) = \KL(P_{R,Z} \,\|\, (Q_{\mathrm{naive}})_{R,Z})$.
+\end{theorem}
+
+The subtraction of $\KL(P_{R,Z} \,\|\, (Q_{\mathrm{naive}})_{R,Z})$ in \eqref{eq:naive-excess} is mathematically essential: because $\TC(Z \mid R, X)$ and $\KL(P_{R,Z} \,\|\, (Q_{\mathrm{naive}})_{R,Z})$ can partially cancel, $\TC(Z \mid R, X) = \Omega(m)$ does \emph{not} automatically imply $\Omega(m)$ excess log-loss without a direct lower bound. The next theorem supplies that direct lower bound in full generality---allowing an arbitrary skewed prior $p_0 \in (0, 1)$, arbitrary noisy draws $Z_j$ (no Markov or conditional-independence assumption), and asymmetric per-judge error rates $(\alpha_j, \beta_j)$---and sharpens it on cloned binary judges.
+
+\begin{theorem}[The Convergence Trap; \thmtag{C8a}--\thmtag{C8b}]
+  \label{thm:conv-trap}
+  \leavevmode
+  \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textnormal{\textbf{General noisy correlated draws}} \thmtag{C8a}: Let $P \in \Delta(\mathrm{Bool} \times \mathrm{Bool} \times \mathrm{Bool}^{\mathcal{J}})$ be any finite joint law on $(X, W, Z)$ (requiring no Markov or conditional-independence assumption, with $X = \mathrm{true}$ denoting a valid claim) with prior $p_0 := P(X = \mathrm{true}) \in (0, 1)$, auxiliary disagreement mass $\eta := P(W \neq X)$, per-judge error rates $\alpha_j := P(Z_j = \mathrm{false} \mid X = \mathrm{true}) > 0$ and $\beta_j := P(Z_j = \mathrm{true} \mid X = \mathrm{false}) > 0$ satisfying $\alpha_j + \beta_j < 1$, and conditional disagreement $P(Z_j \neq W,\, W \neq X) \le \varepsilon\,\eta$ for all $j \in \mathcal{J}$. Define the per-judge log-odds bounds
+    \[
+      L_{\min}(j) := \min\!\left(\ln\frac{1 - \beta_j}{\alpha_j},\; \ln\frac{1 - \alpha_j}{\beta_j}\right), \qquad
+      L_{\max}(j) := \max\!\left(\ln\frac{1 - \beta_j}{\alpha_j},\; \ln\frac{1 - \alpha_j}{\beta_j}\right).
+    \]
+    Then naive conditional-independence pooling on $P_{X,Z}$ (with trivial record $\mathcal{R} = \{\star\}$) suffers expected log-loss at least
+    \begin{equation}
+      \mathbb{E}\!\big[-\ln q_{\mathrm{naive}}(X \mid Z)\big]
+      \;\ge\; \eta \sum_{j \in \mathcal{J}} \big((1 - \varepsilon)\,L_{\min}(j) - \varepsilon\,L_{\max}(j)\big)
+      \;-\; \eta \left|\ln\frac{p_0}{1 - p_0}\right|.
+      \label{eq:conv-trap-gen}
+    \end{equation}
+    In particular, under a uniform prior $p_0 = \tfrac{1}{2}$, symmetric errors $\alpha_j = \beta_j = \eta_j \in (0, \bar{\eta}]$ with $\bar{\eta} < \tfrac{1}{2}$, and $\varepsilon < \tfrac{1}{2}$ (symmetric corollary of \thmtag{C8a}),
+    \begin{equation}
+      \mathbb{E}\!\big[-\ln q_{\mathrm{naive}}(X \mid Z)\big]
+      \;\ge\; \eta\,(1 - 2\varepsilon)\,m\,\ln\frac{1 - \bar{\eta}}{\bar{\eta}},
+      \label{eq:conv-trap-sym}
+    \end{equation}
+    which grows linearly as $\Omega(m)$ whenever $\eta > 0$.
+    \item \textnormal{\textbf{Cloned-judge divergence vs.\ constant Bayes floor}} \thmtag{C8b}: For any $m \ge 1$ identical binary clones $Z_1 = \dots = Z_m = W$ sharing a uniform binary truth $X$ with substrate error $\eta \in (0, \tfrac{1}{2})$, every downstream classifier $D : \mathrm{Bool}^m \to \Delta(\mathrm{Bool})$ suffers Bayes error $\Pe(D) \ge \eta$ and true conditional entropy stays constant at $H(X \mid Z) = h_2(\eta)$, while naive pooling drives expected log-loss linearly to $+\infty$:
+    \begin{equation}
+      \mathbb{E}\!\big[-\ln q_{\mathrm{naive}}(X \mid Z)\big]
+      \;\ge\; \eta\,m\,\ln\frac{1 - \eta}{\eta}.
+      \label{eq:conv-trap-clone}
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+Operationally, Theorem~\ref{thm:conv-trap} explains why scaling an ungrounded committee of correlated LLM judges produces \emph{calibration collapse} rather than reliability: whenever $W$ misses $X$ (mass $\eta > 0$) and individual judges track $W$ closely enough that $(1 - \varepsilon) L_{\min}(j) > \varepsilon L_{\max}(j)$, adding judges drives $q_{\mathrm{naive}}(X \mid Z)$ down exponentially on the correlated-error event $W \neq X$---producing $\Omega(m)$ expected log-loss---while under substrate closure $X - W - Z$ true Bayes error cannot beat the single-substrate Bayes-optimal floor $P_e^*(X \mid W)$ (pinned at $\eta$ in the uniform symmetric setting of \thmtag{C8b}).
+
+\subsection{Multi-Round Proxy Saturation}
+\label{sec:proxy-sat}
+
+A natural objection to single-pass conservation bounds is modern reinforcement learning from verifiable rewards (RLVR) and test-time search against compilers, unit-test suites, or learned reward models \citep{deepseek2025r1,gao2023scaling}: in an adaptive $n$-round loop, Paper~1's action-observation bound \thmtag{A21} grows as $O(n \ln |\omega|)$. Why can massive RLVR solve closed formal mathematics while still stalling on underspecified real-world alignment objectives?
+
+Model the interaction explicitly. Let $X_{\mathrm{real}} \in \mathcal{X}$ be the true deployment objective, $Y \in \mathcal{Y}$ the prior training and prompt corpus, and $X_{\mathrm{sim}} \in \mathcal{X}_{\mathrm{sim}}$ a static finite random variable encoding the complete state of the proxy verifier, reward model, or simulator. Over finite action and observation alphabets, an \textbf{$n$-round proxy-RLVR loop} generates a transcript $T_n = ((A_1, O_1), \dots, (A_n, O_n))$ inductively from $T_0 = \star$ such that at every round $t \in \{1, \dots, n\}$:
+\[
+  X_{\mathrm{real}} - (Y, X_{\mathrm{sim}}, T_{t-1}) - A_t
+  \qquad \text{and} \qquad
+  X_{\mathrm{real}} - (Y, X_{\mathrm{sim}}, T_{t-1}, A_t) - O_t.
+\]
+Allowing $A_t$ (and the final trained policy output $Z$) full \emph{white-box} access to $X_{\mathrm{sim}}$ strictly subsumes black-box RLVR kernels that observe only $O_t$.
+
+\begin{theorem}[Multi-Round Proxy / Simulator Saturation; \thmtag{C9}]
+  \label{thm:proxy-sat}
+  For any finite $n \in \mathbb{N}$, any $n$-round proxy-RLVR loop on $(X_{\mathrm{real}}, (Y, X_{\mathrm{sim}}), T_n)$, and any downstream output $Z$ satisfying $X_{\mathrm{real}} - (Y, X_{\mathrm{sim}}, T_n) - Z$, the empirical gain beyond $Y$ and residual uncertainty about $X_{\mathrm{real}}$ saturate \emph{uniformly in $n$}:
+  \begin{equation}
+    I(X_{\mathrm{real}}; Z) - I(X_{\mathrm{real}}; Y) \;\le\; I(X_{\mathrm{real}}; X_{\mathrm{sim}} \mid Y)
+    \qquad \text{and} \qquad
+    H(X_{\mathrm{real}} \mid Z) \;\ge\; H(X_{\mathrm{real}} \mid Y, X_{\mathrm{sim}}).
+    \label{eq:proxy-sat}
+  \end{equation}
+\end{theorem}
+
+Theorem~\ref{thm:proxy-sat} separates two regimes. When $X_{\mathrm{sim}}$ is a faithful formal specification of the target (for example, a Lean~4 kernel checking a theorem statement already agreed to match the intended mathematical conjecture), $H(X_{\mathrm{real}} \mid Y, X_{\mathrm{sim}}) = 0$, so RLVR can drive error to zero without external human intervention. Whenever the proxy omits aspects of $X_{\mathrm{real}}$ not already captured in $Y$ ($H(X_{\mathrm{real}} \mid Y, X_{\mathrm{sim}}) > 0$), arbitrarily many optimization rounds $n$ cannot cross $I(X_{\mathrm{real}}; X_{\mathrm{sim}} \mid Y)$: any further adaptation can exploit only variation in the transcript $T_n$ that carries no additional information about $X_{\mathrm{real}}$ beyond $(Y, X_{\mathrm{sim}})$. Theorem~\ref{thm:proxy-sat} establishes this hard saturation ceiling rather than implying that deployed accuracy must decrease on its own; actual Goodhart \emph{rollover} (true pass@1 dropping as proxy reward climbs, \citealp{skalse2022goodhart,gao2023scaling}) depends on additional proxy--target misalignment structure and is demonstrated empirically on a frozen neural reward model in Section~\ref{sec:emp}.
+
+\subsection{Separating Intra-Substrate Recovery From Multi-Substrate Gain}
+\label{sec:refinery-sep}
+
+Finally, Theorem~\ref{thm:monoculture} does \emph{not} imply that drawing multiple samples from one stochastic model (best-of-$N$, self-consistency, or single-model debate) is useless. When a single forward draw $Z_1$ is a noisy realization of what weights $W_1$ already encode, drawing multiple samples $(Z_1, Z_2)$ from $W_1$ legitimately recovers additional Shannon mutual information up to the ceiling $I(X; W_1)$ (an intra-substrate \emph{refinery} recovery). What multi-sample decoding cannot do is cross $I(X; W_1)$ into information held only by a complementary substrate $W_2$.
+
+\begin{proposition}[Intra-Substrate Recovery vs.\ Multi-Substrate Separation Witness; \thmtag{C10}]
+  \label{prop:refinery-sep}
+  There exist a finite world-substrate law $P_{X, (W_1, W_2)}$ on $\mathrm{Bool}^2 \times \mathrm{Bool}^2$ and a single stochastic decoding kernel $K : \mathrm{Bool} \to \Delta(\{\bot\} \cup \mathrm{Bool})$ generating two conditionally i.i.d.\ draws $(Z_1, Z_2)$ from $W_1$ alone such that $X - W_1 - (Z_1, Z_2)$ is Markov and
+  \[
+    I(X; Z_1)
+    \;<\; I(X; Z_1, Z_2)
+    \;\le\; I(X; W_1)
+    \;<\; I(X; W_1, W_2).
+  \]
+  Specifically, the Lean~4 witness takes uniform independent $(X_1, X_2)$ with $W_1 = X_1$, $W_2 = X_2$, and $K = \mathrm{BEC}(\tfrac{1}{2})$, achieving the exact values $(\tfrac{1}{2}, \tfrac{3}{4}, 1, 2)\ln 2$.
+\end{proposition}
+
+Proposition~\ref{prop:refinery-sep} prevents a common misreading of oversight conservation laws: intra-substrate multi-sampling ($Z_1 \to (Z_1, Z_2)$) genuinely climbs toward $I(X; W_1)$ by averaging out decoding noise, whereas escaping $W_1$'s blind spots ($X_2$) requires either a decorrelated substrate $W_2$ or an external grounding channel.
+
+% ============================================================
+% [Units 2 & 3 stubs below so cross-references compile cleanly during Unit 1 review]
+\section{Bare-Voucher Impossibility, Sound Witness Semilattices, and Observer-Relative Defeasibility}
+\label{sec:witness}
+% ============================================================
+\emph{(Drafted in the next unit.)}
+
+% ============================================================
+\section{The \texorpdfstring{$\alpha = 0$}{alpha = 0} Phase Transition, Verifier Flood Triage, and Delegation}
+\label{sec:phase}
+% ============================================================
+\emph{(Drafted in the next unit.)}
+
+% ============================================================
+\section{Falsifiable Predictions and Empirical Validation}
+\label{sec:emp}
+% ============================================================
+\emph{(Drafted in the next unit and populated after upgraded empirical runs.)}
+
+% ============================================================
+\section{Case Study, Failure Trajectories, Quarantine, and Trilogy Thesis}
+\label{sec:discussion}
+% ============================================================
+\emph{(Drafted in the final unit.)}
+
+\bibliographystyle{tmlr}
+\bibliography{references}
+
+\clearpage
+\appendix
+
+% ============================================================
+\section{Lean~4 Notation Translation and Complete Audited Theorem Map}
+\label{app:lean}
+% ============================================================
+\emph{(Populated in the final unit.)}
+
+\end{document}
