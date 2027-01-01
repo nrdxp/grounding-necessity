@@ -7,25 +7,40 @@ import Mathlib.Topology.Order.IntermediateValue
 # Aggregation.TopologyBounds — Honest Informational-Topology Bounds & Scope Witnesses
 
 Imports `Complementarity` directly (no duplicate re-proving of Paper 2) and proves
-four scope-honesty bounds separating *informational topology* from *legal ownership*:
+four scope-honesty bounds separating *delegation of decision rights to local
+information* from *channel topology* and *legal ownership*:
 
 * `non_delegated_hub_dilution` (`C27`) — clean corollary of `Complementarity.exists_I_le_avg`
-  for `m` independent local realities funneled through a non-delegated fixed-capacity hub
-  `Z_hub` (bounding flat non-delegated hubs, not corporate ownership).
-* `sharded_local_protocol_dominance_witness` (`C28`) — ownership-neutral witness with
-  matched `1`-bit broadcast channels on coupled targets `T_i = xor (X_i) U`: any
-  non-delegated `1`-bit hub suffers `I(T_i; Z_hub) ≤ (ln 2) / m < ln 2` and `0 < Pe` on
-  some site `i`, whereas broadcasting the `1`-bit protocol `U` to locally executing nodes
-  seeing `(X_i, U)` achieves `H_cond = 0` and `Pe = 0` on *every* site `i`.
+  for `m` mutually independent local realities funneled through a *non-delegated*
+  fixed-capacity hub `Z_hub` (defined explicitly as: each site's action `A_i` factors
+  through `Z_hub` alone without local `X_i`, i.e., `X_i → Z_hub → A_i`). Bounds
+  non-delegated bottlenecks, not corporate ownership or delegated hubs.
+* `sharded_local_protocol_dominance_witness` (`C28`) — three-arm controlled witness
+  with matched `1`-bit channels on coupled targets `T_i = xor (X_i) U`:
+  1. *Non-delegated `1`-bit hub* (`A_i` factors through `Z_hub` alone without local
+     `X_i`): every hub `K_hub` and decoder family `D_i(Z_hub)` suffers
+     `I(T_i; Z_hub) ≤ (ln 2) / m < ln 2` and `0 < Pe` on some site `i`.
+  2. *Delegated `1`-bit protocol broadcast* (`K_proto : Kernel Bool Bool` seeing *only*
+     `U` — zero upward site-to-hub telemetry — paired with local decoders
+     `D_loc i (X_i, Z_proto)`): achieves `H_cond = 0` and `Pe = 0` on *every* site `i`.
+  3. *Delegated `1`-bit central-hub control arm* (`K_hub : Kernel ((Fin m → Bool) × Bool) Bool`
+     whose decoders `D_ctrl i` also retain local `X_i`): *likewise* achieves
+     `H_cond = 0` and `Pe = 0` on *every* site `i`.
+  Together, arms 1–3 isolate **delegation of decision rights to local information `X_i`**
+  as the load-bearing separator, independent of channel topology or legal ownership.
 * `coupled_joint_action_local_floor` (`C29`) — non-separable global coupling witness
-  (`G = xor X₁ X₂`) proving pure local execution `A_i(X_i)` suffers `H(G | X₁) = ln 2`
-  and Bayes error `≥ 1/2` (marking where unified global synchronization wins).
-* `budget_split_concentration_witness` (`C30`) — resource-matched anti-strawman witness
-  sharing the same target prior `P_X` (`P_split.fst = P_conc.fst`), conditional
-  independence `Z₁ ⊥ Z₂ | X`, and exact matched per-channel mutual-information budget
-  `I(X; Z₁) = I(X; Z₂) = (1/2) ln 2` (summing to `ln 2 = I(X; Z_conc)`): splitting a
-  `1`-bit budget across two noisy channels leaves `I(X; Z₁, Z₂) < ln 2`, `0 < H(X | Z₁, Z₂)`,
-  and strictly positive Bayes error `0 < Pe` for every downstream decoder.
+  (`G = xor X₁ X₂`) proving that a *single* purely local policy `A₁(X₁)` with zero
+  cross-site communication suffers `I(G; X₁) = 0`, `H(G | X₁) = ln 2`, and Bayes error
+  `≥ 1/2` (whereas a single broadcast bit of `X₂` suffices, cf. `C28`).
+* `budget_split_concentration_witness` (`C30`) — resource-matched single-shot
+  observation-budget witness sharing the same target prior `P_X`
+  (`P_split.fst = P_conc.fst`): contrasts one noiseless observer (`I(X; Z_conc) = ln 2`)
+  against two conditionally independent (`Z₁ ⊥ Z₂ | X`) noisy *observers of the same
+  single-shot target `X`* whose per-observation mutual informations sum to `ln 2`
+  (`I(X; Z₁) = I(X; Z₂) = (1/2) ln 2`, BSC crossover `η ≈ 0.110`), losing joint
+  information (`I(X; Z₁, Z₂) < ln 2`, `0 < H(X | Z₁, Z₂)`, `0 < Pe`) because their
+  observations are redundant (`TC(Z) > 0`) — *not* coded parallel-channel capacity,
+  which is additive.
 -/
 
 namespace Aggregation
@@ -144,11 +159,34 @@ private theorem exists_bsc_half_bit :
     linarith
   exact ⟨η, by linarith [hη_mem.1], hη_lt, hη_eq⟩
 
+private theorem zero_H_cond_and_Pe_of_xor_supp
+    (P : FinDist (Bool × (Bool × Bool)))
+    (hsupp : ∀ t b z : Bool, t ≠ xor b z → P.prob (t, (b, z)) = 0) :
+    H_cond P = 0 ∧
+      Pe ((Kernel.deterministic (fun q : Bool × Bool => xor q.1 q.2)).extend P).margXZ = 0 := by
+  refine ⟨?_, ?_⟩
+  · rw [H_cond_eq_zero_iff]
+    intro q _
+    refine ⟨xor q.1 q.2, fun t ht => ?_⟩
+    by_contra hne
+    exact ht.ne' (hsupp t q.1 q.2 hne)
+  · unfold Pe FinDist.margXZ Kernel.extend
+    simp only [Kernel.deterministic]
+    refine Finset.sum_eq_zero fun p _ => ?_
+    split_ifs with hne
+    · refine Finset.sum_eq_zero fun q _ => ?_
+      split_ifs with hq
+      · rw [hsupp p.1 q.1 q.2 (by rw [hq]; exact hne), zero_mul]
+      · rw [mul_zero]
+    · rfl
+
 /-- **C27 — Non-Delegated Scalar-Hub Dilution:** when `m ≥ 1` mutually independent local
-    realities `X : Fin m → α` (`TC(X) = 0`) report through a fixed-capacity hub `Z_hub : γ`
-    and local actions `A_i` factor through `Z_hub` alone (`X_i → Z_hub → A_i`), some site
-    `i` suffers mutual information at most `ln |γ| / m`. Applies strictly to *non-delegated
-    fixed-capacity hubs*, not horizontally sharded M-form ownership. -/
+    realities `X : Fin m → α` (`TC(X) = 0`) report through a *non-delegated*
+    fixed-capacity hub `Z_hub : γ` — meaning each site's action `A_i` factors through
+    `Z_hub` alone without local `X_i` (`X_i → Z_hub → A_i`) — some site `i` suffers
+    mutual information at most `ln |γ| / m`. Bounds non-delegated hubs strictly; does
+    not apply to delegated hubs or horizontally sharded M-form organizations whose
+    local actuators retain `X_i` (cf. `C28`, arms 2–3). -/
 theorem non_delegated_hub_dilution {m : ℕ} {α γ δ : Type*}
     [Fintype α] [Fintype γ] [Fintype δ] (hm : 0 < m)
     (P : FinDist ((Fin m → α) × γ))
@@ -166,15 +204,26 @@ theorem non_delegated_hub_dilution {m : ℕ} {α γ δ : Type*}
   rw [Fintype.card_fin] at h1 h2
   exact hdpi.trans (h1.trans h2)
 
-/-- **C28 — Ownership-Neutral Sharded / Polycentric Local-Protocol Dominance Witness:**
-    for `m ≥ 2` independent uniform binary local sites `X : Fin m → Bool`, shared uniform
-    binary global invariant `U : Bool`, and coupled site targets `T_i = xor (X_i) U`:
-    1. Every non-delegated `1`-bit hub `K_hub` and decoder family `D_i(Z_hub)` suffers
-       `I(T_i; Z_hub) ≤ (ln 2) / m < ln 2` and strictly positive error `0 < Pe` on some site `i`.
-    2. Broadcasting a `1`-bit global protocol `K_proto` (`U`) to locally executing nodes
-       `D_loc i (X_i, Z_proto)` achieves `H(T_i | X_i, Z_proto) = 0` and `Pe = 0` on
-       *every* site `i`. (Ownership-neutral: holds equally inside a sharded M-form
-       corporation and a polycentric open-protocol commons.) -/
+/-- **C28 — Controlled Local-Delegation Dominance Witness (3-Arm):** for `m ≥ 2`
+    independent uniform binary local sites `X : Fin m → Bool`, shared uniform binary
+    global invariant `U : Bool`, and coupled site targets `T_i = xor (X_i) U`:
+    1. *Non-delegated `1`-bit hub* (`A_i` factors through `Z_hub` alone without local
+       `X_i`): every `K_hub : Kernel ((Fin m → Bool) × Bool) Bool` and decoder family
+       `D_i(Z_hub)` suffers `I(T_i; Z_hub) ≤ (ln 2) / m < ln 2` and `0 < Pe` on some
+       site `i`.
+    2. *Delegated `1`-bit protocol broadcast* (zero upward site-to-hub telemetry):
+       there exist `K_proto : Kernel Bool Bool` seeing *only* `U` and local decoders
+       `D_loc i` seeing `(X_i, Z_proto)` achieving `H(T_i | X_i, Z_proto) = 0` and
+       `Pe = 0` on *every* site `i`.
+    3. *Delegated `1`-bit central-hub control arm*: there also exist a `1`-bit central
+       hub `K_hub : Kernel ((Fin m → Bool) × Bool) Bool` and decoders `D_ctrl i`
+       retaining local `X_i` (seeing `(X_i, Z_hub)`) achieving `H(T_i | X_i, Z_hub) = 0`
+       and `Pe = 0` on *every* site `i`.
+
+    Arms 1–3 prove explicitly that the separation is **delegation of decision rights to
+    local information `X_i`**, *not* channel topology (central hub vs. zero-telemetry
+    protocol broadcast) or legal ownership (sharded M-form firm vs. open-protocol
+    commons). -/
 theorem sharded_local_protocol_dominance_witness (m : ℕ) (hm : 2 ≤ m) :
     let P_XU : FinDist ((Fin m → Bool) × Bool) :=
       FinDist.uniformOn Finset.univ Finset.univ_nonempty
@@ -184,17 +233,23 @@ theorem sharded_local_protocol_dominance_witness (m : ℕ) (hm : 2 ≤ m) :
         I (P_TZ.map (fun (t, z) => (t i, z))) ≤ Real.log 2 / (m : ℝ) ∧
         Real.log 2 / (m : ℝ) < Real.log 2 ∧
         0 < Pe ((D i).extend (P_TZ.map (fun (t, z) => (t i, z)))).margXZ) ∧
-    (∃ (K_proto : Kernel ((Fin m → Bool) × Bool) Bool)
+    (∃ (K_proto : Kernel Bool Bool)
        (D_loc : Fin m → Kernel (Bool × Bool) Bool),
-      let P_ext := K_proto.extend (P_XU.map (fun p => (p, p)))
+      let P_proto := K_proto.extend P_XU
       ∀ i : Fin m,
-        let P_Ti := P_ext.map (fun ((x, u), _, z) => (xor (x i) u, (x i, z)))
-        H_cond P_Ti = 0 ∧ Pe ((D_loc i).extend P_Ti).margXZ = 0) := by
+        let P_Ti := P_proto.map (fun (x, u, z) => (xor (x i) u, (x i, z)))
+        H_cond P_Ti = 0 ∧ Pe ((D_loc i).extend P_Ti).margXZ = 0) ∧
+    (∃ (K_hub : Kernel ((Fin m → Bool) × Bool) Bool)
+       (D_ctrl : Fin m → Kernel (Bool × Bool) Bool),
+      let P_hub := K_hub.extend (P_XU.map (fun (x, u) => (fun i => xor (x i) u, (x, u))))
+      ∀ i : Fin m,
+        let P_Ti := P_hub.map (fun (t, (x, _), z) => (t i, (x i, z)))
+        H_cond P_Ti = 0 ∧ Pe ((D_ctrl i).extend P_Ti).margXZ = 0) := by
   classical
   dsimp only
   set P_XU : FinDist ((Fin m → Bool) × Bool) :=
     FinDist.uniformOn Finset.univ Finset.univ_nonempty
-  constructor
+  refine ⟨?_, ?_, ?_⟩
   · intro K_hub D
     set P_in := P_XU.map (fun (x, u) => (fun i => xor (x i) u, (x, u)))
     set P_TZ := (K_hub.extend P_in).margXZ
@@ -264,58 +319,68 @@ theorem sharded_local_protocol_dominance_witness (m : ℕ) (hm : 2 ≤ m) :
     refine Grounding.fano_ungrounded_error_pos ((D i).extend P_i) ((D i).extend_isMarkov P_i) ?_
     rw [(D i).extend_margXY]
     exact hHcond_pos
-  · let K_proto : Kernel ((Fin m → Bool) × Bool) Bool := Kernel.deterministic Prod.snd
+  · let K_proto : Kernel Bool Bool := Kernel.deterministic id
     let D_loc : Fin m → Kernel (Bool × Bool) Bool :=
       fun _ => Kernel.deterministic (fun q => xor q.1 q.2)
     refine ⟨K_proto, D_loc, ?_⟩
     dsimp only
-    set P_diag := P_XU.map (fun p => (p, p))
-    set P_ext := K_proto.extend P_diag
+    set P_proto := K_proto.extend P_XU
     intro i
-    set P_Ti := P_ext.map (fun ((x, u), _, z) => (xor (x i) u, (x i, z)))
-    have hdiag_zero : ∀ p₁ p₂ : (Fin m → Bool) × Bool, p₁ ≠ p₂ →
-        P_diag.prob (p₁, p₂) = 0 := by
-      intro p₁ p₂ hne
-      simp only [P_diag, FinDist.map, Prod.mk.injEq]
-      refine Finset.sum_eq_zero fun p _ => ?_
-      refine if_neg fun ⟨h1, h2⟩ => hne (h1.symm.trans h2)
+    set P_Ti := P_proto.map (fun (x, u, z) => (xor (x i) u, (x i, z)))
     have hsupp : ∀ (t b z : Bool), t ≠ xor b z → P_Ti.prob (t, (b, z)) = 0 := by
       intro t b z hne
-      simp only [P_Ti, FinDist.map, P_ext, Kernel.extend, K_proto, Kernel.deterministic]
+      simp only [P_Ti, FinDist.map, P_proto, Kernel.extend, K_proto, Kernel.deterministic, id_eq]
       refine Finset.sum_eq_zero fun w _ => ?_
-      rcases w with ⟨⟨x, u⟩, ⟨x', u'⟩, z'⟩
+      rcases w with ⟨x, u, z'⟩
       dsimp only
       split_ifs with h1 h2
       · rcases Prod.mk.inj h1 with ⟨ht, hbz⟩
         rcases Prod.mk.inj hbz with ⟨hb, hz⟩
-        by_cases hpair : (x, u) = (x', u')
-        · exfalso
-          rcases Prod.mk.inj hpair with ⟨_, hu⟩
-          exact hne (by rw [← ht, ← hb, ← hz, hu, h2])
-        · rw [hdiag_zero (x, u) (x', u') hpair, zero_mul]
+        exfalso
+        exact hne (by rw [← ht, ← hb, ← hz, h2])
       · simp
       · rfl
-    refine ⟨?_, ?_⟩
-    · rw [H_cond_eq_zero_iff]
-      intro q _
-      refine ⟨xor q.1 q.2, fun t ht => ?_⟩
-      by_contra hne
-      exact ht.ne' (hsupp t q.1 q.2 hne)
-    · unfold Pe FinDist.margXZ Kernel.extend
-      simp only [D_loc, Kernel.deterministic]
+    exact zero_H_cond_and_Pe_of_xor_supp P_Ti hsupp
+  · let K_hub : Kernel ((Fin m → Bool) × Bool) Bool := Kernel.deterministic Prod.snd
+    let D_ctrl : Fin m → Kernel (Bool × Bool) Bool :=
+      fun _ => Kernel.deterministic (fun q => xor q.1 q.2)
+    refine ⟨K_hub, D_ctrl, ?_⟩
+    dsimp only
+    set P_in := P_XU.map (fun (x, u) => (fun j => xor (x j) u, (x, u)))
+    set P_hub := K_hub.extend P_in
+    have hPin_zero : ∀ (t : Fin m → Bool) (x : Fin m → Bool) (u : Bool),
+        t ≠ (fun j => xor (x j) u) → P_in.prob (t, (x, u)) = 0 := by
+      intro t x u hne
+      simp only [P_in, FinDist.map, Prod.mk.injEq]
       refine Finset.sum_eq_zero fun p _ => ?_
-      split_ifs with hne
-      · refine Finset.sum_eq_zero fun q _ => ?_
-        split_ifs with hq
-        · rw [hsupp p.1 q.1 q.2 (by rw [hq]; exact hne), zero_mul]
-        · rw [mul_zero]
+      refine if_neg fun ⟨ht, hx, hu⟩ => ?_
+      exact hne (by rw [← ht, hx, hu])
+    intro i
+    set P_Ti := P_hub.map (fun (t, (x, _), z) => (t i, (x i, z)))
+    have hsupp : ∀ (t b z : Bool), t ≠ xor b z → P_Ti.prob (t, (b, z)) = 0 := by
+      intro t b z hne
+      simp only [P_Ti, FinDist.map, P_hub, Kernel.extend, K_hub, Kernel.deterministic]
+      refine Finset.sum_eq_zero fun w _ => ?_
+      rcases w with ⟨t', ⟨x', u'⟩, z'⟩
+      dsimp only
+      split_ifs with h1 h2
+      · rcases Prod.mk.inj h1 with ⟨ht, hbz⟩
+        rcases Prod.mk.inj hbz with ⟨hb, hz⟩
+        by_cases ht' : t' = (fun j => xor (x' j) u')
+        · exfalso
+          have hti : t' i = xor (x' i) u' := congrFun ht' i
+          exact hne (by rw [← ht, hti, hb, h2, hz])
+        · rw [hPin_zero t' x' u' ht', zero_mul]
+      · simp
       · rfl
+    exact zero_H_cond_and_Pe_of_xor_supp P_Ti hsupp
 
 /-- **C29 — Coupled Non-Separable Joint-Action Floor:** for two independent uniform
     local states `(X₁, X₂) : Bool × Bool` and non-separable global target `G = xor X₁ X₂`,
-    purely local observation of `X₁` alone leaves `I(G; X₁) = 0`, `H(G | X₁) = ln 2`, and
-    forces 0–1 Bayes error `≥ 1 / 2` for every local policy `K : Kernel Bool Bool` —
-    demarcating where unified synchronization strictly beats purely local autonomy. -/
+    a *single* purely local policy `A₁(X₁)` (`K : Kernel Bool Bool`) with zero cross-site
+    communication leaves `I(G; X₁) = 0`, `H(G | X₁) = ln 2`, and forces 0–1 Bayes error
+    `≥ 1 / 2`. This demarcates where cross-site coordination is strictly required —
+    note that a single broadcast bit of `X₂` suffices to reduce error to zero (cf. `C28`). -/
 theorem coupled_joint_action_local_floor :
     let P_base : FinDist (Bool × Bool) := FinDist.uniformOn Finset.univ Finset.univ_nonempty
     let P_GX₁ : FinDist (Bool × Bool) := P_base.map (fun (x₁, x₂) => (xor x₁ x₂, x₁))
@@ -359,13 +424,18 @@ theorem coupled_joint_action_local_floor :
     linarith
   linarith
 
-/-- **C30 — Resource-Matched Budget-Split Concentration Witness:** over the *same* target
-    prior (`P_split.fst = P_conc.fst`), concentrating a `1`-bit budget into one noiseless
-    channel achieves `I = ln 2`, `H_cond = 0`, and `Pe = 0`, whereas splitting the exact
-    same summed single-channel budget across two conditionally independent noisy half-bit
-    channels (`Z₁ ⊥ Z₂ | X`, `I(X; Z₁) = I(X; Z₂) = (1/2) ln 2`) strictly loses joint
-    information (`I(X; Z₁, Z₂) < ln 2`), retains residual uncertainty (`0 < H_cond`), and
-    forces strictly positive Bayes error `0 < Pe` for every downstream decoder. -/
+/-- **C30 — Resource-Matched Single-Shot Observation-Budget Split Witness:** over the
+    *same* target prior (`P_split.fst = P_conc.fst`), contrasts one noiseless observer
+    (`I(X; Z_conc) = ln 2`, `H_cond = 0`, `Pe = 0`) against two conditionally independent
+    (`Z₁ ⊥ Z₂ | X`) noisy *observers of the same single-shot target `X`* whose
+    per-observation mutual informations sum to `ln 2`
+    (`I(X; Z₁) = I(X; Z₂) = (1/2) ln 2`, BSC crossover `η ≈ 0.110`). Splitting the
+    observation budget across two uncoded noisy observers of the same target strictly
+    loses joint mutual information (`I(X; Z₁, Z₂) < ln 2`) because their observations
+    are redundant (`TC(Z) = I(Z₁; Z₂) > 0`), leaving residual uncertainty
+    (`0 < H(X | Z₁, Z₂)`) and strictly positive Bayes error (`0 < Pe`) for every
+    downstream decoder. (Applies to uncoded single-shot observations of a shared target,
+    *not* coded parallel-channel capacity, which is additive.) -/
 theorem budget_split_concentration_witness :
     ∃ (P_conc : FinDist (Bool × Bool)) (P_split : FinDist (Bool × (Bool × Bool))),
       P_split.fst = P_conc.fst ∧

@@ -27,6 +27,7 @@ name = "AuditComplementarity"
 
 [[lean_lib]]
 name = "Aggregation"
+globs = ["Aggregation", "Aggregation.+"]
 
 [[lean_lib]]
 name = "AuditAggregation"

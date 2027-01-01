@@ -13,25 +13,32 @@ Pure finite combinatorics and `Grounding.TVDpi`:
   aggregator `A : Kernel (Fin n → Bool) Bool` is anonymous (permutation-invariant) iff
   it factors through the scalar vote count `voteCount v ∈ Fin (n + 1)`.
 * `anonymous_bare_vote_impossibility` (`C12`) — Le Cam indistinguishability for anonymous
-  bare-voucher rules: for any two vote-vector laws `P₁` ("`d` grounded dissenters vs. `m₀`
-  blind-spot clones") and `P₂` ("`d` noisy cranks vs. `m₀` valid voters") whose vote-count
-  marginals lie within `ε` TV, *every* anonymous stochastic aggregator `A` obeys
+  bare-voucher rules: for any two arbitrary vote-vector laws `P₁, P₂` (interpreted as
+  grounded dissenters vs. noisy cranks whenever their vote-count marginals lie within
+  `ε` TV), *every* anonymous stochastic aggregator `A` obeys
   `P₁(A = false) + P₂(A = true) ≥ 1 - ε` (and `= 1` when `ε = 0`, minimax error `≥ (1 - ε) / 2`).
-* `epistemic_sybil_threshold_dilemma` (`C13`) — non-vacuous `(m₀, d)` dilemma for every
-  deterministic permutation-invariant rule `f` (plus exact `thresholdRule τ` split):
-  `(m₀ false, d true)` profiles exist, and every anonymous deterministic rule either
-  lets `m₀` blind-spot clones outvote all `d` dissenters or lets `d` noisy cranks
-  overturn `m₀` valid voters.
+* `epistemic_sybil_threshold_dilemma` (`C13`) — orbit-constancy illustration of `C11`/`C12`
+  for deterministic permutation-invariant rules `f` (plus exact `thresholdRule τ` split):
+  `(m₀ false, d true)` profiles exist, and every anonymous deterministic rule is constant
+  on that count orbit—either always `false` or always `true`.
+* `sybil_injection_trips_count_quorum` (`C13b`) — adversarial Sybil injection breaks every
+  count quorum `thresholdRule τ`: appending `s ≥ τ` injected `true` flags forces
+  `thresholdRule τ` to fire `true` regardless of all `n` honest votes.
 * `shared_blind_spot_consensus_floor` (`C14`) — exact overlap identity
   `tv P₁ P₂ = 1 - ∑ w, min (P₁ w) (P₂ w)` and `m`-agent blind-spot floor: for any
-  substrate laws `Q₁, Q₂`, *any* `m`-agent channel `M : Kernel ω (ι → β)`, and *any*
-  downstream aggregator `K : Kernel (ι → β) Bool`, combined error is bounded below by
-  `∑ w ∈ B, Q₁.prob w` on any shared substrate blind-spot event `B` where `Q₁ = Q₂`,
-  invariant to agent count `|ι|`.
-* `unverified_mixing_degradation_witness` (`C15`) — explicit convex-mixture witness
-  `K_mix = (1/2) K_strong + (1/2) K_bad` on the *same* prior `P_X`, proving unverified
-  mixing degrades a `0`-error / `0`-log-loss predictor to Bayes error `≥ 1/2` and
-  expected log-loss `≥ ln 2`.
+  substrate laws `Q₁, Q₂`, *any* `m`-agent channel `M : Kernel ω (ι → β)` modeling agents
+  observing reality *only through the shared substrate `ω`* (any agent with a private
+  channel to reality escapes the floor), and *any* downstream aggregator
+  `K : Kernel (ι → β) Bool`, combined error is bounded below by `∑ w ∈ B, Q₁.prob w` on
+  any shared substrate blind-spot event `B` where `Q₁ = Q₂`, invariant to agent count `|ι|`.
+* `Pe_mixKernel_linear` (`C15a`) — exact linearity of 0–1 error under unverified kernel
+  mixing: `Pe(mixKernel w K₁ K₂) = (1 - w) · Pe(K₁) + w · Pe(K₂)` for any joint law `P`,
+  mixture weight `w ∈ [0, 1]`, kernels `K₁, K₂`, and downstream decoder `D`.
+* `unverified_mixing_degradation_witness` (`C15`) — extremal witness
+  (`K_bad = Kernel.deterministic Bool.not`, complete inversion) illustrating
+  `Pe_mixKernel_linear` (`C15a`): pushing the *same* prior `P_X` through
+  `K_mix = (1/2) K_strong + (1/2) K_bad` degrades a `0`-error / `0`-log-loss predictor
+  to Bayes error `≥ 1/2` and expected log-loss `≥ ln 2`.
 -/
 
 namespace Aggregation
@@ -174,8 +181,9 @@ theorem permInvariant_iff_factors_through_count {n : ℕ}
     rw [hfac (v ∘ σ) b, voteCount_comp_perm σ v, ← hfac v b]
 
 /-- **C12 — Anonymous Bare-Vote Impossibility (Epistemic Sybil Ceiling):**
-    if two vote-vector scenarios `P₁` and `P₂` induce vote-count distributions within
-    total variation distance `ε = tv (P₁.map voteCount) (P₂.map voteCount)`, then
+    for any two arbitrary vote-vector laws `P₁, P₂ : FinDist (Fin n → Bool)`
+    (interpreted as grounded dissenters vs. noisy cranks whenever their vote-count
+    marginals lie within `ε = tv (P₁.map voteCount) (P₂.map voteCount)`),
     *every* permutation-invariant stochastic aggregator `A` obeys:
     1. `1 - ε ≤ (A.push P₁).prob false + (A.push P₂).prob true`,
     2. minimax error `(1 - ε) / 2 ≤ max ((A.push P₁).prob false) ((A.push P₂).prob true)`,
@@ -213,12 +221,12 @@ theorem anonymous_bare_vote_impossibility {n : ℕ}
 def thresholdRule {n : ℕ} (τ : ℕ) (v : Fin n → Bool) : Bool :=
   decide (τ ≤ (voteCount v).1)
 
-/-- **C13 — Epistemic Sybil Dichotomy for Deterministic Anonymous Rules:**
-    for any `m₀` clones and `d` challengers (`n = m₀ + d`):
+/-- **C13 — Orbit-Constancy Illustration of `C11`/`C12` for Deterministic Anonymous Rules:**
+    for any `m₀` `false` votes and `d` `true` votes (`n = m₀ + d`):
     1. Profiles with exactly `d` `true` votes and `m₀` `false` votes exist.
-    2. Every deterministic permutation-invariant rule `f` is constant on all such profiles
-       (either always `false` — clones overwhelm dissenters — or always `true` — cranks
-       overturn valid consensus).
+    2. Every deterministic permutation-invariant rule `f` is constant on the entire
+       `voteCount = d` orbit (either always `false` — clones overwhelm dissenters — or
+       always `true` — cranks overturn valid consensus).
     3. Specifically, `thresholdRule τ` yields `false` iff `d < τ` and `true` iff `τ ≤ d`. -/
 theorem epistemic_sybil_threshold_dilemma (m₀ d : ℕ) :
     (∃ v : Fin (m₀ + d) → Bool, (voteCount v).1 = d) ∧
@@ -249,6 +257,29 @@ theorem epistemic_sybil_threshold_dilemma (m₀ d : ℕ) :
     · simp only [thresholdRule, hv, decide_eq_true_eq]
       exact hle
 
+/-- **C13b — Adversarial Sybil Injection Trips Every Count Quorum:**
+    appending `s ≥ τ` injected `true` flags forces `thresholdRule τ` to fire `true`
+    regardless of all `n` honest votes `v` (whereas a sound witness join `C20`
+    remains immune to arbitrary adversarial injections). -/
+theorem sybil_injection_trips_count_quorum {n s : ℕ} (τ : ℕ) (hτ : τ ≤ s)
+    (v : Fin n → Bool) :
+    thresholdRule τ (Fin.append v (fun _ : Fin s => true)) = true := by
+  simp only [thresholdRule, decide_eq_true_eq, voteCount]
+  have hsub :
+      (Finset.univ.image (Fin.natAdd n : Fin s → Fin (n + s))) ⊆
+        Finset.univ.filter fun j : Fin (n + s) =>
+          Fin.append v (fun _ : Fin s => true) j = true := by
+    intro j hj
+    rcases Finset.mem_image.mp hj with ⟨i, _, rfl⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    exact Fin.append_right v (fun _ : Fin s => true) i
+  have hinj : Function.Injective (Fin.natAdd n : Fin s → Fin (n + s)) := by
+    intro a b h
+    exact Fin.ext (by simpa [Fin.natAdd] using congrArg Fin.val h)
+  have hcard : s = (Finset.univ.image (Fin.natAdd n : Fin s → Fin (n + s))).card := by
+    rw [Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_fin]
+  exact hτ.trans (hcard.le.trans (Finset.card_le_card hsub))
+
 /-- Exact overlap identity: `tv P Q = 1 - ∑ w, min (P.prob w) (Q.prob w)`. -/
 theorem tv_eq_one_sub_sum_min {ω : Type*} [Fintype ω] (P Q : FinDist ω) :
     tv P Q = 1 - ∑ w : ω, min (P.prob w) (Q.prob w) := by
@@ -264,8 +295,10 @@ theorem tv_eq_one_sub_sum_min {ω : Type*} [Fintype ω] (P Q : FinDist ω) :
 
 /-- **C14 — Shared Substrate Blind-Spot Overlap Floor (Invariant to Agent Count `|ι|`):**
     for any substrate distributions `Q₁, Q₂ : FinDist ω`, *any* `|ι|`-agent stochastic
-    message channel `M : Kernel ω (ι → β)`, and *any* downstream decision kernel
-    `K : Kernel (ι → β) Bool`, combined error is bounded below by the substrate overlap
+    message channel `M : Kernel ω (ι → β)` modeling agents that observe reality *only
+    through the shared substrate `ω`* (any agent with a private channel to reality
+    escapes this floor), and *any* downstream decision kernel `K : Kernel (ι → β) Bool`,
+    combined error is bounded below by the substrate overlap
     `∑ w, min (Q₁.prob w) (Q₂.prob w)` — hence on any shared blind-spot event `B` where
     `Q₁ = Q₂`, combined error is at least `∑ w ∈ B, Q₁.prob w`, regardless of `|ι|`. -/
 theorem shared_blind_spot_consensus_floor {ι ω β : Type*}
@@ -301,8 +334,55 @@ def mixKernel {α β : Type*} [Fintype α] [Fintype β]
     rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, K₁.sum_eq_one, K₂.sum_eq_one]
     ring
 
-/-- **C15 — Unverified Mixing Degradation Witness:** pushing the *same* uniform prior
-    `P_X` through an explicit 50/50 unverified convex mixture `mixKernel (1/2) K_strong K_bad`
+/-- **C15a — Exact Linearity of 0–1 Error Under Unverified Kernel Mixing:**
+    for any joint law `P`, mixture weight `w ∈ [0, 1]`, kernels `K₁, K₂`, and
+    downstream decoder `D`, 0–1 error of the unverified mixture `mixKernel w K₁ K₂`
+    equals `(1 - w) · Pe(K₁) + w · Pe(K₂)`. -/
+theorem Pe_mixKernel_linear {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
+    (P : FinDist (α × β)) (w : ℝ) (hw0 : 0 ≤ w) (hw1 : w ≤ 1)
+    (K₁ K₂ : Kernel β γ) (D : Kernel γ α) :
+    Pe (D.extend ((mixKernel w hw0 hw1 K₁ K₂).extend P).margXZ).margXZ =
+      (1 - w) * Pe (D.extend (K₁.extend P).margXZ).margXZ +
+      w * Pe (D.extend (K₂.extend P).margXZ).margXZ := by
+  have hprob : ∀ x x' : α,
+      (D.extend ((mixKernel w hw0 hw1 K₁ K₂).extend P).margXZ).margXZ.prob (x, x') =
+        (1 - w) * (D.extend (K₁.extend P).margXZ).margXZ.prob (x, x') +
+        w * (D.extend (K₂.extend P).margXZ).margXZ.prob (x, x') := by
+    intro x x'
+    simp only [FinDist.margXZ, Kernel.extend, mixKernel]
+    have hinner : ∀ z : γ,
+        (∑ y : β, P.prob (x, y) * ((1 - w) * K₁.trans y z + w * K₂.trans y z)) * D.trans z x' =
+          (1 - w) * ((∑ y : β, P.prob (x, y) * K₁.trans y z) * D.trans z x') +
+          w * ((∑ y : β, P.prob (x, y) * K₂.trans y z) * D.trans z x') := by
+      intro z
+      have hsum :
+          (∑ y : β, P.prob (x, y) * ((1 - w) * K₁.trans y z + w * K₂.trans y z)) =
+            (1 - w) * (∑ y : β, P.prob (x, y) * K₁.trans y z) +
+            w * (∑ y : β, P.prob (x, y) * K₂.trans y z) := by
+        have hterm : ∀ y : β,
+            P.prob (x, y) * ((1 - w) * K₁.trans y z + w * K₂.trans y z) =
+              (1 - w) * (P.prob (x, y) * K₁.trans y z) +
+              w * (P.prob (x, y) * K₂.trans y z) := fun y => by ring
+        simp_rw [hterm, Finset.sum_add_distrib, ← Finset.mul_sum]
+      rw [hsum]
+      ring
+    simp_rw [hinner, Finset.sum_add_distrib, ← Finset.mul_sum]
+  classical
+  unfold Pe
+  have hterm : ∀ p : α × α,
+      (if p.1 ≠ p.2 then
+        (D.extend ((mixKernel w hw0 hw1 K₁ K₂).extend P).margXZ).margXZ.prob p else 0) =
+      (1 - w) * (if p.1 ≠ p.2 then (D.extend (K₁.extend P).margXZ).margXZ.prob p else 0) +
+      w * (if p.1 ≠ p.2 then (D.extend (K₂.extend P).margXZ).margXZ.prob p else 0) := by
+    rintro ⟨x, x'⟩
+    simp only [hprob x x']
+    split_ifs <;> ring
+  simp_rw [hterm, Finset.sum_add_distrib, ← Finset.mul_sum]
+
+/-- **C15 — Unverified Mixing Degradation Witness:** extremal witness
+    (`K_bad = Kernel.deterministic Bool.not`, complete inversion) illustrating
+    `Pe_mixKernel_linear` (`C15a`): pushing the *same* uniform prior `P_X` through
+    an explicit 50/50 unverified convex mixture `mixKernel (1/2) K_strong K_bad`
     degrades a `0`-error / `0`-log-loss predictor to Bayes error `≥ 1/2` and expected
     log-loss `≥ ln 2` for every downstream decoder and predictor. -/
 theorem unverified_mixing_degradation_witness :

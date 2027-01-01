@@ -14,38 +14,45 @@ Connects `Grounding.Bridge` (`DeterminedOnSupport`, `selectiveErr`, `abstainProb
 * `IsSoundWitness` (`IsSoundCertifier := IsSoundWitness true`,
   `IsSoundRefuter := IsSoundWitness false`) & `soundWitness_implies_determined_on_fiber` (`C16`) —
   the two one-sided sound admission endpoints (Bounded/Mathematical `β = 0` vs.
-  Defeasible/Scientific `α = 0`), each forcing fiber-wise `DeterminedOnSupport` when a
-  witness fires, and together yielding `H(φ | R) = 0` via `Grounding.Bridge`.
-* `ambiguous_fiber_blocks_both_closed_gates` & `twoSided_soundGate_abstention_bridge` (`C17`) —
-  Paper 1 Grounding Honesty + direct `Grounding.Bridge` selective-abstention bridge:
-  on any undetermined fiber `r`, *neither* closed sound gate can fire, and any two-sided
-  sound witness gate on `R` has `selectiveErr = 0` and must abstain with probability `1`
-  on every ambiguous record (`c ≤ abstainProb`).
-* `soundWitness_monotone_under_extension` (`C18`) — Support-Shrinking Monotonicity under
-  `AbsCont` (covering both joint record extensions `R ↦ (R, E)` and conditioned posteriors),
-  contrasted with `provisional_unrefuted_nonmonotone_witness`.
+  Defeasible/Scientific `α = 0`) relative to declared record `R`, each forcing fiber-wise
+  `DeterminedOnSupport` when a witness fires, and together yielding `H(φ | R) = 0` via
+  `Grounding.Bridge`.
+* `ambiguous_fiber_blocks_both_closed_gates` (`C17a`), `twoSided_soundGate_zero_selectiveErr`,
+  & `twoSided_soundGate_abstention_bridge` (`C17b`) — Paper 1 Grounding Honesty + direct
+  `Grounding.Bridge` selective-abstention bridge: on any undetermined fiber `r`, *neither*
+  closed sound gate can fire, every two-sided sound witness gate on `R` unconditionally has
+  `selectiveErr = 0`, and when `¬ DeterminedOnSupport P φ` there is a floor `c > 0`
+  depending only on `(P, φ)` (quantified outside `(W, V_c, V_r)`) with `c ≤ abstainProb P K`.
+* `soundWitness_monotone_under_extension` (`C18a`) — Support-Shrinking Monotonicity
+  relative to fixed support (`AbsCont`, covering joint record extensions `R ↦ (R, E)` and
+  conditioned posteriors), contrasted with `provisional_unrefuted_nonmonotone_witness` (`C18b`).
 * `joinWitnessOn` & `joinWitnessOn_image_invariance` / `joinWitness_clone_invariance` (`C19`) —
-  algebraic Sybil/clone immunity (`v ∨ v = v`) for join-semilattice aggregation over any
-  subset `S : Finset ι`.
-* `joinWitnessOn_zero_false_alarm` (`C20`) — unified zero-false-alarm theorem parameterized
-  by target truth value `b : Bool` and arbitrary noisy router `A : E → Finset ι`: covers
-  sound refutation (`α = 0`), sound certification (`β = 0`), AND pre-verification routing
-  in one universal law.
-* `joinRefute_exponential_defect_suppression` (`C21`) — heterogeneous `indepBernoulli`
-  challengers (`q_j ≥ q`) drive missed-defect probability to
-  `p_mono · ∏ j, (1 - q_j) ≤ p_mono · (1 - q)^d`.
+  algebraic duplicate/clone immunity (`v ∨ v = v`) for join-semilattice aggregation over any
+  subset `S : Finset ι` (Sybil false-alarm immunity is `C20`; Sybil budget flooding is `C26b`).
+* `joinWitnessOn_zero_false_alarm` (`C20`) & `routed_sound_join_safety_and_detection` (`C20b`) —
+  unified zero-false-alarm theorem parameterized by target truth value `b : Bool` and
+  arbitrary content-aware noisy router `A : R → E → (ι → W) → Finset ι`, paired with the
+  coupled safety-plus-detection composite bound.
+* `joinRefute_exponential_defect_suppression` (`C21`) & `shared_substrate_challenger_floor`
+  (`C21b`) — heterogeneous `indepBernoulli` challengers (`q_j ≥ q`) drive missed-defect
+  probability to `p_mono · ∏ j, (1 - q_j) ≤ p_mono · (1 - q)^d`, contrasted with the shared
+  substrate blind-spot floor where all `d` challengers remain silent on event `B`.
 * `noisy_veto_risk_eq` (`C22`), `veto_zero_error_iff_sound` (`C23`),
-  `unsound_veto_floor_and_paralysis` + `fixed_quorum_unsound_veto_paralysis` (`C24`), and
-  `unsound_veto_threshold_and_turning_point` (`C25`) — exact `α = 0` vs. `α > 0` phase
-  transition: `lim_{d→∞} R_veto(d) = 0 ↔ α = 0`, strictly positive uniform floor
-  `0 < min((1 - p₀) p_mono, p₀ α)`, asymptotic vetocracy paralysis `→ p₀` (persisting even
-  for any fixed `k`-of-`d` quorum `k ≥ 1`!), exact `d = 1` likelihood-ratio threshold,
-  and least finite optimal challenger horizon `D`.
-* `route_then_verify_asymmetry`, `route_then_verify_card_ceiling`,
-  `verifier_budget_flooding_floor`, and `bucket_triage_dominance_witness` (`C26`) —
-  Brandolini/Sybil flooding ceiling (`≤ r / K` unrouted, `≤ min 1 (r · P_guess(S | E)) ≤
-  min 1 (r · |E| · M)` routed) and exact `m`-bucket dominance witness achieving
-  `min 1 (r / b)` detection while preserving `α = 0` via `C20`.
+  `unsound_veto_floor_and_paralysis` (`C24a`), `quorum_veto_risk_eq` +
+  `fixed_quorum_unsound_veto_paralysis` (`C24b`), `proportional_quorum_risk_tendsto_zero`
+  (`C24c`), and `unsound_veto_threshold_and_turning_point` (`C25`) — exact error probability
+  of unilateral and fixed-`k` veto rules with incumbent false-rejection rate `α_mono ∈ [0, 1]`,
+  sharp `α_mono = 0 ∧ α = 0` bifurcation, strictly positive uniform floor, asymptotic
+  vetocracy paralysis `→ p₀` for unilateral and fixed-`k` quorums, scope-honesty witness
+  that proportional quorum `⌈c · d⌉₊` (`α < c < q`) escapes paralysis under honest i.i.d.
+  noise, and exact `d = 1` likelihood-ratio threshold + finite optimal horizon `D`.
+* `route_then_verify_asymmetry` (`C26a`), `verifier_budget_flooding_floor` (`C26b`),
+  `bucket_triage_dominance_witness` (`C26c`), and `routed_bucket_sound_witness_dominance`
+  (`C26d`) — Brandolini/Sybil flooding ceiling (`≤ r / K` unrouted, `≤ min 1 (r · P_guess(S | E)) ≤
+  min 1 (r · |E| · M)` routed), noiseless `m`-bucket dominance witness saturating
+  `P_guess = 1 / b` and `min 1 (r / b)` detection, and coupled sound-refuter dominance witness
+  simultaneously achieving `α = 0` on valid records and exact `(1 / 2) · min 1 (r / b)`
+  detection on defective records.
 -/
 
 namespace Aggregation
@@ -57,9 +64,10 @@ noncomputable section
 variable {R X W E ι : Type*}
 variable [Fintype R] [Fintype X] [Fintype W] [Fintype E] [Fintype ι] [DecidableEq ι]
 
-/-- Unified one-sided sound witness predicate targeting truth value `b : Bool`:
-    an accepted witness `V r π = true` guarantees `φ r x = b` everywhere on the
-    positive-probability support of fiber `r`. -/
+/-- Unified one-sided sound witness predicate targeting truth value `b : Bool`, relative
+    to the declared record `R`: an accepted witness `V r π = true` guarantees `φ r x = b`
+    everywhere on the positive-probability support of fiber `r`. Evidence-bearing witnesses
+    that carry new external observations enter via record extension `R ↦ (R, E)` (`C18a`–`C18b`). -/
 def IsSoundWitness (b : Bool) (P : FinDist (R × X)) (φ : R → X → Bool) (V : R → W → Bool) :
     Prop :=
   ∀ r π, V r π = true → ∀ x, 0 < P.prob (r, x) → φ r x = b
@@ -111,11 +119,12 @@ theorem soundWitness_implies_determined_on_fiber
     exact ⟨hdet, (H_cond_claim_eq_zero_iff_determinedOnSupport P φ).mpr hdet⟩
 
 omit [Fintype W] in
-/-- **C17a — Grounding Honesty of Closed Sound Gates:** on any record fiber `r` where
-    `φ(r, X)` is undetermined on support (positive probability for both `true` and `false`),
-    *neither* a closed sound certifier *nor* a closed sound refuter can accept any witness.
-    Sound empirical certification or refutation strictly requires extending `R` with an
-    external grounding observation `E_ver`. -/
+/-- **C17a — Grounding Honesty of Closed Sound Gates:** soundness is relative to the
+    declared record `R`: on any record fiber `r` where `φ(r, X)` is undetermined on support
+    (positive probability for both `true` and `false`), *neither* a closed sound certifier
+    *nor* a closed sound refuter on `R` can accept any witness. Evidence-bearing witnesses
+    strictly require extending the declared record `R ↦ (R, E)` with an external grounding
+    observation (`C18a`–`C18b`). -/
 theorem ambiguous_fiber_blocks_both_closed_gates
     (P : FinDist (R × X)) (φ : R → X → Bool) (V_c V_r : R → W → Bool)
     (hc : IsSoundCertifier P φ V_c) (hr : IsSoundRefuter P φ V_r)
@@ -149,57 +158,72 @@ private theorem claimDist_prob_eq_zero_of_soundWitness
   · rfl
 
 omit [Fintype W] in
-/-- **C17b — Direct Selective-Abstention Bridge (`Grounding.Bridge`):**
-    any selective gate `K : Kernel R (Option Bool)` that commits to `some true` only on
-    records admitting a sound certifying witness `V_c` and commits to `some false` only
-    on records admitting a sound refuting witness `V_r` achieves `selectiveErr P φ K = 0`;
-    consequently, whenever `¬ DeterminedOnSupport P φ`, there is a strictly positive
-    floor `c > 0` depending only on `(P, φ)` such that every such gate abstains with
-    probability `1` on every ambiguous record and satisfies `c ≤ abstainProb P K`. -/
-theorem twoSided_soundGate_abstention_bridge
+/-- Unconditional zero selective error for any two-sided sound witness gate
+    `K : Kernel R (Option Bool)` committing to `some true` only on records admitting a sound
+    certifier `V_c` and to `some false` only on records admitting a sound refuter `V_r`. -/
+theorem twoSided_soundGate_zero_selectiveErr
     (P : FinDist (R × X)) (φ : R → X → Bool) (V_c V_r : R → W → Bool)
     (hc : IsSoundCertifier P φ V_c) (hr : IsSoundRefuter P φ V_r)
+    (K : Kernel R (Option Bool))
+    (hKc : ∀ r, 0 < K.trans r (some true) → ∃ π, V_c r π = true)
+    (hKr : ∀ r, 0 < K.trans r (some false) → ∃ π, V_r r π = true) :
+    selectiveErr P φ K = 0 := by
+  unfold selectiveErr
+  refine Finset.sum_eq_zero fun r _ => ?_
+  have hterm1 : (claimDist P φ).prob (true, r) * K.trans r (some false) = 0 := by
+    by_cases hkf : K.trans r (some false) = 0
+    · rw [hkf, mul_zero]
+    · have hkpos : 0 < K.trans r (some false) :=
+        lt_of_le_of_ne (K.nonneg r (some false)) (Ne.symm hkf)
+      obtain ⟨π, hπ⟩ := hKr r hkpos
+      have hq0 := claimDist_prob_eq_zero_of_soundWitness false P φ V_r hr r π hπ
+      simp only [Bool.not_false] at hq0
+      rw [hq0, zero_mul]
+  have hterm2 : (claimDist P φ).prob (false, r) * K.trans r (some true) = 0 := by
+    by_cases hkt : K.trans r (some true) = 0
+    · rw [hkt, mul_zero]
+    · have hkpos : 0 < K.trans r (some true) :=
+        lt_of_le_of_ne (K.nonneg r (some true)) (Ne.symm hkt)
+      obtain ⟨π, hπ⟩ := hKc r hkpos
+      have hq0 := claimDist_prob_eq_zero_of_soundWitness true P φ V_c hc r π hπ
+      simp only [Bool.not_true] at hq0
+      rw [hq0, zero_mul]
+  rw [hterm1, hterm2, add_zero]
+
+/-- **C17b — Direct Selective-Abstention Bridge (`Grounding.Bridge`):**
+    whenever `¬ DeterminedOnSupport P φ`, there is a strictly positive floor `c > 0`
+    depending *only* on `(P, φ)` — syntactically quantified outside `(W, V_c, V_r, K)` —
+    such that every selective gate `K : Kernel R (Option Bool)` committing to `some true`
+    only on records admitting a sound certifying witness `V_c` and to `some false` only on
+    records admitting a sound refuting witness `V_r` achieves `selectiveErr P φ K = 0`,
+    abstains with probability `1` on every ambiguous record, and satisfies
+    `c ≤ abstainProb P K`. -/
+theorem twoSided_soundGate_abstention_bridge
+    (P : FinDist (R × X)) (φ : R → X → Bool)
     (hnd : ¬ DeterminedOnSupport P φ) :
-    ∃ c > 0, ∀ K : Kernel R (Option Bool),
-      (∀ r, 0 < K.trans r (some true) → ∃ π, V_c r π = true) →
-      (∀ r, 0 < K.trans r (some false) → ∃ π, V_r r π = true) →
-      selectiveErr P φ K = 0 ∧
-      (∀ r, 0 < (claimDist P φ).prob (true, r) → 0 < (claimDist P φ).prob (false, r) →
-        K.trans r none = 1) ∧
-      c ≤ abstainProb P K := by
+    ∃ c > 0, ∀ {W : Type*} [Fintype W] (V_c V_r : R → W → Bool),
+      IsSoundCertifier P φ V_c → IsSoundRefuter P φ V_r →
+      ∀ K : Kernel R (Option Bool),
+        (∀ r, 0 < K.trans r (some true) → ∃ π, V_c r π = true) →
+        (∀ r, 0 < K.trans r (some false) → ∃ π, V_r r π = true) →
+        selectiveErr P φ K = 0 ∧
+        (∀ r, 0 < (claimDist P φ).prob (true, r) → 0 < (claimDist P φ).prob (false, r) →
+          K.trans r none = 1) ∧
+        c ≤ abstainProb P K := by
   obtain ⟨c, hcpos, hbridge⟩ := undetermined_zero_error_forces_abstain P φ hnd
-  refine ⟨c, hcpos, fun K hKt hKf => ?_⟩
-  have hzero : selectiveErr P φ K = 0 := by
-    unfold selectiveErr
-    refine Finset.sum_eq_zero fun r _ => ?_
-    have hterm1 : (claimDist P φ).prob (true, r) * K.trans r (some false) = 0 := by
-      by_cases hkf : K.trans r (some false) = 0
-      · rw [hkf, mul_zero]
-      · have hkpos : 0 < K.trans r (some false) :=
-          lt_of_le_of_ne (K.nonneg r (some false)) (Ne.symm hkf)
-        obtain ⟨π, hπ⟩ := hKf r hkpos
-        have hq0 := claimDist_prob_eq_zero_of_soundWitness false P φ V_r hr r π hπ
-        simp only [Bool.not_false] at hq0
-        rw [hq0, zero_mul]
-    have hterm2 : (claimDist P φ).prob (false, r) * K.trans r (some true) = 0 := by
-      by_cases hkt : K.trans r (some true) = 0
-      · rw [hkt, mul_zero]
-      · have hkpos : 0 < K.trans r (some true) :=
-          lt_of_le_of_ne (K.nonneg r (some true)) (Ne.symm hkt)
-        obtain ⟨π, hπ⟩ := hKt r hkpos
-        have hq0 := claimDist_prob_eq_zero_of_soundWitness true P φ V_c hc r π hπ
-        simp only [Bool.not_true] at hq0
-        rw [hq0, zero_mul]
-    rw [hterm1, hterm2, add_zero]
+  refine ⟨c, hcpos, fun {_W} _ V_c V_r hc hr K hKt hKf => ?_⟩
+  have hzero := twoSided_soundGate_zero_selectiveErr P φ V_c V_r hc hr K hKt hKf
   have ⟨habst, hfloor⟩ := hbridge K hzero
   exact ⟨hzero, habst, hfloor⟩
 
 omit [Fintype W] in
 /-- **C18a — Support-Shrinking Monotonicity Under Record Extension & Conditioning (`M`):**
-    whenever `P_ext : FinDist ((R × E) × X)` has `(R, X)` marginal absolutely continuous
-    with respect to `P` (covering both marginal-preserving joint extensions `R ↦ (R, E)`
-    and conditioned posteriors `P(· | E = e₀)`), any sound witness gate on `R` remains
-    sound on `(R, E)`. -/
+    monotonicity holds relative to fixed support (`AbsCont`): whenever
+    `P_ext : FinDist ((R × E) × X)` has `(R, X)` marginal absolutely continuous with
+    respect to `P` (covering marginal-preserving joint extensions `R ↦ (R, E)` and
+    conditioned posteriors `P(· | E = e₀)`), any sound witness gate on `R` remains sound
+    on `(R, E)`. Support expansion (model misspecification) violates `AbsCont` and is
+    handled by the defeasible endpoint (`C18b`). -/
 theorem soundWitness_monotone_under_extension
     (b : Bool) (P : FinDist (R × X)) (P_ext : FinDist ((R × E) × X))
     (hsupp : (P_ext.map (fun ((r, _), x) => (r, x))).AbsCont P)
@@ -269,10 +293,11 @@ abbrev joinWitness {n : ℕ} (V : R → W → Bool) (r : R) (z : Fin n → W) : 
   joinWitnessOn V Finset.univ r z
 
 omit [Fintype R] [Fintype W] in
-/-- **C19a — Idempotent Join-Semilattice Image Invariance (`v ∨ v = v`):**
+/-- **C19a — Idempotent Join-Semilattice Duplicate/Clone Immunity (`v ∨ v = v`):**
     any two inspected subsets and witness tuples with the same image of distinct witnesses
-    produce the exact same join-semilattice output (giving clone invariance, deduplication,
-    and permutation invariance in one law). -/
+    produce the exact same join-semilattice output (giving duplicate/clone invariance,
+    deduplication, and permutation invariance in one law; Sybil false-alarm immunity is
+    `C20` and Sybil budget flooding is `C26b`). -/
 theorem joinWitnessOn_image_invariance {ι₁ ι₂ : Type*}
     (V : R → W → Bool) (r : R)
     (S₁ : Finset ι₁) (z₁ : ι₁ → W) (S₂ : Finset ι₂) (z₂ : ι₂ → W)
@@ -289,9 +314,10 @@ theorem joinWitnessOn_image_invariance {ι₁ ι₂ : Type*}
     exact ⟨j, hj, hzj.symm ▸ hV⟩
 
 omit [Fintype R] [Fintype W] in
-/-- **C19b — Concrete `m₀`-Clone Immunity Corollary:** duplicating a monoculture agent
-    `m₀ ≥ 1` times alongside `d` challengers leaves the join-semilattice output identical
-    to keeping `1` copy alongside those `d` challengers. -/
+/-- **C19b — Concrete `m₀`-Duplicate/Clone Immunity Corollary:** duplicating a monoculture
+    agent `m₀ ≥ 1` times alongside `d` challengers leaves the join-semilattice output
+    identical to keeping `1` copy alongside those `d` challengers (duplicate/clone immunity;
+    Sybil false-alarm immunity is `C20` and Sybil budget flooding is `C26b`). -/
 theorem joinWitness_clone_invariance {m₀ d : ℕ} (hm₀ : 1 ≤ m₀)
     (V : R → W → Bool) (r : R) (w₀ : W) (chal : Fin d → W) :
     joinWitness V r (fun k : Fin (m₀ + d) =>
@@ -316,21 +342,21 @@ theorem joinWitness_clone_invariance {m₀ d : ℕ} (hm₀ : 1 ≤ m₀)
       have hm : ¬ m₀ + (k.1 - 1) < m₀ := by omega
       simp [hk, hm]
 
-/-- **C20 — Unified Zero-False-Alarm Immunity (Refutation, Certification, & Routed Triage):**
-    under `IsSoundWitness b P φ V`, for *any* index set `ι`, *any* arbitrary noisy router
-    `A : E → Finset ι` (including full-pool `A _ = Finset.univ`), and *any* joint law `Q`
-    whose `(R, X)` marginal equals `P`, the probability that `joinWitnessOn V (A e) r z`
-    fires on a state where `φ r x = !b` is identically `0`.
+/-- **C20 — Unified Zero-False-Alarm Immunity (Refutation, Certification, & Content-Aware Routing):**
+    under `IsSoundWitness b P φ V`, for *any* index set `ι`, *any* arbitrary content-aware
+    noisy router `A : R → E → (ι → W) → Finset ι` (including full-pool `A _ _ _ = Finset.univ`),
+    and *any* joint law `Q` whose `(R, X)` marginal equals `P`, the probability that
+    `joinWitnessOn V (A r e z) r z` fires on a state where `φ r x = !b` is identically `0`.
     - `b = false` (`IsSoundRefuter`): zero false rejections (`α = 0`), preserved under
-      arbitrary noisy pre-verification routing `A` and arbitrary ungrounded challengers.
+      arbitrary noisy content-aware pre-verification routing `A` and ungrounded challengers.
     - `b = true` (`IsSoundCertifier`): zero false acceptances (`β = 0`), preserved under
       arbitrary clones and noisy routing. -/
 theorem joinWitnessOn_zero_false_alarm
     (b : Bool) (P : FinDist (R × X)) (Q : FinDist ((R × X) × E × (ι → W)))
     (hmarg : Q.fst = P) (φ : R → X → Bool) (V : R → W → Bool)
-    (hV : IsSoundWitness b P φ V) (A : E → Finset ι) :
+    (hV : IsSoundWitness b P φ V) (A : R → E → (ι → W) → Finset ι) :
     (∑ p : (R × X) × E × (ι → W),
-      if φ p.1.1 p.1.2 = !b ∧ joinWitnessOn V (A p.2.1) p.1.1 p.2.2 = true
+      if φ p.1.1 p.1.2 = !b ∧ joinWitnessOn V (A p.1.1 p.2.1 p.2.2) p.1.1 p.2.2 = true
       then Q.prob p else 0) = 0 := by
   refine Finset.sum_eq_zero fun ⟨⟨r, x⟩, ⟨e, z⟩⟩ _ => ?_
   split_ifs with h
@@ -347,6 +373,60 @@ theorem joinWitnessOn_zero_false_alarm
     rw [hb] at hφ
     cases b <;> cases hφ
   · rfl
+
+/-- **C20b — Coupled Routed Sound-Join Safety & Positive-Detection Composite:**
+    on a single joint law `Q` over `((R, X), E, S, Z)` with `(R, X)` marginal `P`, whenever
+    `V` is a sound `b`-witness (`IsSoundWitness b P φ V`) and hidden slot `S` carries an
+    accepted witness whenever `φ r x = b` (`hcomp`), *any* content-aware router
+    `A : R → E → (ι → W) → Finset ι` simultaneously achieves:
+    1. zero false alarms on the `φ = !b` mass, AND
+    2. `φ = b` detection mass at least the routed hit mass `P(φ = b ∧ S ∈ A(R, E, Z))`. -/
+theorem routed_sound_join_safety_and_detection
+    (b : Bool) (P : FinDist (R × X)) (φ : R → X → Bool) (V : R → W → Bool)
+    (hV : IsSoundWitness b P φ V)
+    (Q : FinDist ((R × X) × E × ι × (ι → W))) (hmarg : Q.fst = P)
+    (hcomp : ∀ r x e s z, 0 < Q.prob ((r, x), e, s, z) → φ r x = b → V r (z s) = true)
+    (A : R → E → (ι → W) → Finset ι) :
+    (∑ p : (R × X) × E × ι × (ι → W),
+      if φ p.1.1 p.1.2 = !b ∧
+         joinWitnessOn V (A p.1.1 p.2.1 p.2.2.2) p.1.1 p.2.2.2 = true
+      then Q.prob p else 0) = 0 ∧
+    (∑ p : (R × X) × E × ι × (ι → W),
+      if φ p.1.1 p.1.2 = b ∧ p.2.2.1 ∈ A p.1.1 p.2.1 p.2.2.2
+      then Q.prob p else 0) ≤
+    (∑ p : (R × X) × E × ι × (ι → W),
+      if φ p.1.1 p.1.2 = b ∧
+         joinWitnessOn V (A p.1.1 p.2.1 p.2.2.2) p.1.1 p.2.2.2 = true
+      then Q.prob p else 0) := by
+  refine ⟨?_, ?_⟩
+  · refine Finset.sum_eq_zero fun ⟨⟨r, x⟩, ⟨e, s, z⟩⟩ _ => ?_
+    split_ifs with h
+    · rcases h with ⟨hφ, hjoin⟩
+      simp only [joinWitnessOn, decide_eq_true_eq] at hjoin
+      rcases hjoin with ⟨j, _, hVj⟩
+      by_contra hne
+      have hQpos : 0 < Q.prob ((r, x), (e, s, z)) := lt_of_le_of_ne (Q.nonneg _) (Ne.symm hne)
+      have hPpos : 0 < P.prob (r, x) := by
+        rw [← hmarg]
+        exact lt_of_lt_of_le hQpos
+          (Finset.single_le_sum (fun p _ => Q.nonneg ((r, x), p)) (Finset.mem_univ (e, s, z)))
+      have hb := hV r (z j) hVj x hPpos
+      rw [hb] at hφ
+      cases b <;> cases hφ
+    · rfl
+  · refine Finset.sum_le_sum fun ⟨⟨r, x⟩, ⟨e, s, z⟩⟩ _ => ?_
+    by_cases h0 : Q.prob ((r, x), (e, s, z)) = 0
+    · split_ifs <;> simp [h0]
+    · have hQpos : 0 < Q.prob ((r, x), (e, s, z)) := lt_of_le_of_ne (Q.nonneg _) (Ne.symm h0)
+      split_ifs with h1 h2
+      · exact le_rfl
+      · exfalso
+        apply h2
+        refine ⟨h1.1, ?_⟩
+        simp only [joinWitnessOn, decide_eq_true_eq]
+        exact ⟨s, h1.2, hcomp r x e s z hQpos h1.1⟩
+      · exact Q.nonneg _
+      · exact le_rfl
 
 /-- Independent heterogeneous Bernoulli product over `Fin d → Bool` with per-coordinate
     success probabilities `q_chal : Fin d → ℝ`. -/
@@ -434,23 +514,46 @@ theorem joinRefute_exponential_defect_suppression (d : ℕ)
   rw [hpow]
   exact Finset.prod_le_prod (fun j _ => by linarith [hq1 j]) (fun j _ => by linarith [hq_lo j])
 
-/-- Exact Bayes risk of unilateral veto across `d` independent challengers with
-    valid prior `p₀`, monoculture defect-miss rate `p_mono`, per-challenger false
-    refutation rate `α`, and per-challenger defect detection rate `q`. -/
-def noisyVetoRisk (p₀ p_mono α q : ℝ) (d : ℕ) : ℝ :=
-  p₀ * (1 - (1 - α) ^ d) + (1 - p₀) * p_mono * (1 - q) ^ d
+/-- **C21b — Shared-Substrate Challenger Blind-Spot Floor:**
+    resolves the conditional-independence idealization of `C21` against `C6`/`C14`: whenever
+    `d` challengers are driven through a shared substrate channel `M : Kernel ω (Fin d → Bool)`
+    that leaves every challenger silent (`fun _ => false`) with probability `1` on a blind-spot
+    event `B : Finset ω`, the all-silent miss probability is uniformly bounded below by
+    `∑ w ∈ B, Q.prob w`, invariant to challenger count `d`. -/
+theorem shared_substrate_challenger_floor {ω : Type*} [Fintype ω] {d : ℕ}
+    (Q : FinDist ω) (M : Kernel ω (Fin d → Bool)) (B : Finset ω)
+    (hB : ∀ w ∈ B, M.trans w (fun _ => false) = 1) :
+    (∑ w ∈ B, Q.prob w) ≤ (M.push Q).prob (fun _ => false) := by
+  calc ∑ w ∈ B, Q.prob w
+      = ∑ w ∈ B, Q.prob w * M.trans w (fun _ => false) :=
+        Finset.sum_congr rfl fun w hw => by rw [hB w hw, mul_one]
+    _ ≤ ∑ w : ω, Q.prob w * M.trans w (fun _ => false) :=
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ B)
+          (fun w _ _ => mul_nonneg (Q.nonneg w) (M.nonneg w _))
+    _ = (M.push Q).prob (fun _ => false) := rfl
+
+/-- Exact error probability of the unilateral-veto rule (not Bayes-optimal risk) across
+    `d` independent challengers with valid prior `p₀`, incumbent false-rejection rate
+    `α_mono`, monoculture defect-miss rate `p_mono`, per-challenger false-refutation rate
+    `α`, and per-challenger defect-detection rate `q`. -/
+def noisyVetoRisk (p₀ α_mono p_mono α q : ℝ) (d : ℕ) : ℝ :=
+  p₀ * (1 - (1 - α_mono) * (1 - α) ^ d) + (1 - p₀) * p_mono * (1 - q) ^ d
 
 /-- Finite joint model `(valid : Bool, mono_refutes : Bool, chal_refutes : Fin d → Bool)`
-    for unilateral veto under false-refutation rate `α` and detection rate `q`. -/
-def noisyVetoDist (d : ℕ) (p₀ p_mono α q : ℝ)
+    for unilateral or quorum veto under incumbent false-rejection rate `α_mono`,
+    monoculture defect-miss rate `p_mono`, per-challenger false-refutation rate `α`, and
+    per-challenger detection rate `q`. -/
+def noisyVetoDist (d : ℕ) (p₀ α_mono p_mono α q : ℝ)
     (hp₀0 : 0 ≤ p₀) (hp₀1 : p₀ ≤ 1)
+    (hαm0 : 0 ≤ α_mono) (hαm1 : α_mono ≤ 1)
     (hm0 : 0 ≤ p_mono) (hm1 : p_mono ≤ 1)
     (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
     (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
     FinDist (Bool × Bool × (Fin d → Bool)) where
   prob := fun (valid, mono, chal) =>
     if valid then
-      p₀ * (if mono then 0 else 1) * (indepBernoulli d (fun _ => α) (fun _ => hα0) (fun _ => hα1)).prob chal
+      p₀ * (if mono then α_mono else 1 - α_mono) *
+        (indepBernoulli d (fun _ => α) (fun _ => hα0) (fun _ => hα1)).prob chal
     else
       (1 - p₀) * (if mono then 1 - p_mono else p_mono) *
         (indepBernoulli d (fun _ => q) (fun _ => hq0) (fun _ => hq1)).prob chal
@@ -460,32 +563,40 @@ def noisyVetoDist (d : ℕ) (p₀ p_mono α q : ℝ)
   sum_eq_one := by
     rw [Fintype.sum_prod_type, Fintype.sum_bool]
     simp only [Fintype.sum_prod_type, Fintype.sum_bool, ↓reduceIte, Bool.false_eq_true,
-      mul_zero, zero_mul, Finset.sum_const_zero, mul_one, ← Finset.mul_sum,
-      FinDist.sum_eq_one]
+      ← Finset.mul_sum, FinDist.sum_eq_one]
     ring
 
 /-- **C22 — Exact Noisy-Veto Risk Identity:** over `noisyVetoDist`, the exact error
-    probability of unilateral veto (`mono ∨ ⋁ j chal_j`) equals `noisyVetoRisk p₀ p_mono α q d`. -/
-theorem noisy_veto_risk_eq (d : ℕ) (p₀ p_mono α q : ℝ)
+    probability of the unilateral-veto rule (not Bayes-optimal risk),
+    `mono ∨ ⋁ j chal_j`, equals `noisyVetoRisk p₀ α_mono p_mono α q d`. -/
+theorem noisy_veto_risk_eq (d : ℕ) (p₀ α_mono p_mono α q : ℝ)
     (hp₀0 : 0 ≤ p₀) (hp₀1 : p₀ ≤ 1)
+    (hαm0 : 0 ≤ α_mono) (hαm1 : α_mono ≤ 1)
     (hm0 : 0 ≤ p_mono) (hm1 : p_mono ≤ 1)
     (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
     (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
-    let Q := noisyVetoDist d p₀ p_mono α q hp₀0 hp₀1 hm0 hm1 hα0 hα1 hq0 hq1
+    let Q := noisyVetoDist d p₀ α_mono p_mono α q hp₀0 hp₀1 hαm0 hαm1 hm0 hm1 hα0 hα1 hq0 hq1
     (∑ p : Bool × Bool × (Fin d → Bool),
       let veto := p.2.1 || decide (∃ j : Fin d, p.2.2 j = true)
       if (p.1 = true ∧ veto = true) ∨ (p.1 = false ∧ veto = false) then Q.prob p else 0) =
-      noisyVetoRisk p₀ p_mono α q d := by
+      noisyVetoRisk p₀ α_mono p_mono α q d := by
   dsimp only [noisyVetoDist, noisyVetoRisk]
   rw [Fintype.sum_prod_type, Fintype.sum_bool]
   simp only [Fintype.sum_prod_type, Fintype.sum_bool, Bool.true_or, Bool.false_or,
     Bool.true_eq_false, Bool.false_eq_true, true_and, false_and, or_false, false_or,
-    ↓reduceIte, mul_zero, zero_mul, mul_one, Finset.sum_const_zero, zero_add]
+    ↓reduceIte, Finset.sum_const_zero, zero_add]
+  have h0 :
+      (∑ chal : Fin d → Bool,
+        p₀ * α_mono *
+          (indepBernoulli d (fun _ => α) (fun _ => hα0) (fun _ => hα1)).prob chal) =
+        p₀ * α_mono := by
+    rw [← Finset.mul_sum, FinDist.sum_eq_one, mul_one]
   have h1 :
       (∑ chal : Fin d → Bool,
         if decide (∃ j : Fin d, chal j = true) = true
-        then p₀ * (indepBernoulli d (fun _ => α) (fun _ => hα0) (fun _ => hα1)).prob chal
-        else 0) = p₀ * (1 - (1 - α) ^ d) := by
+        then p₀ * (1 - α_mono) *
+          (indepBernoulli d (fun _ => α) (fun _ => hα0) (fun _ => hα1)).prob chal
+        else 0) = p₀ * (1 - α_mono) * (1 - (1 - α) ^ d) := by
     have hsum := indepBernoulli_sum_anyTrue d (fun _ => α) (fun _ => hα0) (fun _ => hα1)
     simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hsum
     rw [← hsum, Finset.mul_sum]
@@ -502,66 +613,95 @@ theorem noisy_veto_risk_eq (d : ℕ) (p₀ p_mono α q : ℝ)
     rw [← hsum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun chal _ => ?_
     split_ifs <;> simp
-  rw [h1, h2]
+  rw [h0, h1, h2]
+  ring
 
-private theorem tendsto_noisyVetoRisk_of_pos (p₀ p_mono α q : ℝ)
+private theorem tendsto_noisyVetoRisk_of_pos (p₀ α_mono p_mono α q : ℝ)
     (hα0 : 0 < α) (hα1 : α ≤ 1) (hq0 : 0 < q) (hq1 : q ≤ 1) :
-    Tendsto (noisyVetoRisk p₀ p_mono α q) atTop (𝓝 p₀) := by
+    Tendsto (noisyVetoRisk p₀ α_mono p_mono α q) atTop (𝓝 p₀) := by
   have hα_lim : Tendsto (fun d : ℕ => (1 - α) ^ d) atTop (𝓝 0) :=
     tendsto_pow_atTop_nhds_zero_of_lt_one (by linarith) (by linarith)
   have hq_lim : Tendsto (fun d : ℕ => (1 - q) ^ d) atTop (𝓝 0) :=
     tendsto_pow_atTop_nhds_zero_of_lt_one (by linarith) (by linarith)
-  have h1 : Tendsto (fun d : ℕ => p₀ * (1 - (1 - α) ^ d)) atTop (𝓝 (p₀ * (1 - 0))) :=
-    (tendsto_const_nhds.sub hα_lim).const_mul p₀
+  have h1 : Tendsto (fun d : ℕ => p₀ * (1 - (1 - α_mono) * (1 - α) ^ d)) atTop
+      (𝓝 (p₀ * (1 - (1 - α_mono) * 0))) :=
+    (tendsto_const_nhds.sub (hα_lim.const_mul (1 - α_mono))).const_mul p₀
   have h2 : Tendsto (fun d : ℕ => (1 - p₀) * p_mono * (1 - q) ^ d) atTop
       (𝓝 ((1 - p₀) * p_mono * 0)) :=
     hq_lim.const_mul ((1 - p₀) * p_mono)
   have hsum := h1.add h2
   simpa [noisyVetoRisk] using hsum
 
-/-- **C23 — Sharp `α = 0` Bifurcation Theorem:** open unilateral refutation drives
-    error to `0` as challengers `d → ∞` *if and only if* the gate is strictly sound
-    (`α = 0`). -/
-theorem veto_zero_error_iff_sound (p₀ p_mono α q : ℝ)
-    (hp₀0 : 0 < p₀) (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hq0 : 0 < q) (hq1 : q ≤ 1) :
-    Tendsto (noisyVetoRisk p₀ p_mono α q) atTop (𝓝 0) ↔ α = 0 := by
+/-- **C23 — Sharp `α_mono = 0 ∧ α = 0` Bifurcation Theorem:** open unilateral refutation
+    drives error probability to `0` as challengers `d → ∞` *if and only if* both the
+    incumbent gate and the challengers are strictly sound (`α_mono = 0 ∧ α = 0`). -/
+theorem veto_zero_error_iff_sound (p₀ α_mono p_mono α q : ℝ)
+    (hp₀0 : 0 < p₀) (hαm0 : 0 ≤ α_mono) (hαm1 : α_mono ≤ 1)
+    (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hq0 : 0 < q) (hq1 : q ≤ 1) :
+    Tendsto (noisyVetoRisk p₀ α_mono p_mono α q) atTop (𝓝 0) ↔ α_mono = 0 ∧ α = 0 := by
   constructor
   · intro h0
-    by_contra hα_ne
-    have hα_pos : 0 < α := lt_of_le_of_ne hα0 (Ne.symm hα_ne)
-    have hp₀_lim := tendsto_noisyVetoRisk_of_pos p₀ p_mono α q hα_pos hα1 hq0 hq1
-    have heq : (0 : ℝ) = p₀ := tendsto_nhds_unique h0 hp₀_lim
-    linarith
-  · rintro rfl
+    have hα_eq : α = 0 := by
+      by_contra hα_ne
+      have hα_pos : 0 < α := lt_of_le_of_ne hα0 (Ne.symm hα_ne)
+      have hp₀_lim := tendsto_noisyVetoRisk_of_pos p₀ α_mono p_mono α q hα_pos hα1 hq0 hq1
+      have heq : (0 : ℝ) = p₀ := tendsto_nhds_unique h0 hp₀_lim
+      linarith
+    subst hα_eq
+    have hq_lim : Tendsto (fun d : ℕ => (1 - q) ^ d) atTop (𝓝 0) :=
+      tendsto_pow_atTop_nhds_zero_of_lt_one (by linarith) (by linarith)
+    have hlim : Tendsto (noisyVetoRisk p₀ α_mono p_mono 0 q) atTop (𝓝 (p₀ * α_mono)) := by
+      have hconst : Tendsto (fun d : ℕ => p₀ * α_mono + (1 - p₀) * p_mono * (1 - q) ^ d)
+          atTop (𝓝 (p₀ * α_mono + (1 - p₀) * p_mono * 0)) :=
+        tendsto_const_nhds.add (hq_lim.const_mul ((1 - p₀) * p_mono))
+      have heq : noisyVetoRisk p₀ α_mono p_mono 0 q =
+          fun d : ℕ => p₀ * α_mono + (1 - p₀) * p_mono * (1 - q) ^ d := by
+        funext d
+        unfold noisyVetoRisk
+        ring
+      rw [heq]
+      simpa using hconst
+    have hprod0 : p₀ * α_mono = 0 := tendsto_nhds_unique hlim h0
+    have hαm_eq : α_mono = 0 := (mul_eq_zero.mp hprod0).resolve_left hp₀0.ne'
+    exact ⟨hαm_eq, rfl⟩
+  · rintro ⟨rfl, rfl⟩
     have hq_lim : Tendsto (fun d : ℕ => (1 - q) ^ d) atTop (𝓝 0) :=
       tendsto_pow_atTop_nhds_zero_of_lt_one (by linarith) (by linarith)
     have h2 : Tendsto (fun d : ℕ => (1 - p₀) * p_mono * (1 - q) ^ d) atTop
         (𝓝 ((1 - p₀) * p_mono * 0)) :=
       hq_lim.const_mul ((1 - p₀) * p_mono)
-    have heq : noisyVetoRisk p₀ p_mono 0 q = fun d : ℕ => (1 - p₀) * p_mono * (1 - q) ^ d := by
+    have heq : noisyVetoRisk p₀ 0 p_mono 0 q = fun d : ℕ => (1 - p₀) * p_mono * (1 - q) ^ d := by
       funext d
       simp [noisyVetoRisk]
     rw [heq]
     simpa using h2
 
 /-- **C24a — Unsound Veto Strictly Positive Floor & Asymptotic Vetocracy Collapse:**
-    for any unsound gate (`α > 0`):
-    1. Error stays uniformly bounded above `0` for all `d`:
-       `0 < min ((1 - p₀) * p_mono) (p₀ * α) ≤ noisyVetoRisk p₀ p_mono α q d`.
+    for any unsound challenger gate (`α > 0`) and incumbent false-rejection rate
+    `α_mono ∈ [0, 1]`:
+    1. Error probability stays uniformly bounded above `0` for all `d`:
+       `0 < min ((1 - p₀) * p_mono + p₀ * α_mono) (p₀ * (α_mono + (1 - α_mono) * α)) ≤ noisyVetoRisk p₀ α_mono p_mono α q d`.
     2. As `d → ∞`, unilateral veto collapses to rejecting every valid claim (`→ p₀`). -/
-theorem unsound_veto_floor_and_paralysis (p₀ p_mono α q : ℝ)
-    (hp₀0 : 0 < p₀) (hp₀1 : p₀ < 1) (hm0 : 0 < p_mono)
-    (hα0 : 0 < α) (hα1 : α ≤ 1) (hq0 : 0 < q) (hq1 : q ≤ 1) :
-    0 < min ((1 - p₀) * p_mono) (p₀ * α) ∧
-    (∀ d : ℕ, min ((1 - p₀) * p_mono) (p₀ * α) ≤ noisyVetoRisk p₀ p_mono α q d) ∧
-    Tendsto (noisyVetoRisk p₀ p_mono α q) atTop (𝓝 p₀) := by
-  refine ⟨lt_min (mul_pos (by linarith) hm0) (mul_pos hp₀0 hα0), ?_,
-    tendsto_noisyVetoRisk_of_pos p₀ p_mono α q hα0 hα1 hq0 hq1⟩
+theorem unsound_veto_floor_and_paralysis (p₀ α_mono p_mono α q : ℝ)
+    (hp₀0 : 0 < p₀) (hp₀1 : p₀ < 1) (hαm0 : 0 ≤ α_mono) (hαm1 : α_mono ≤ 1)
+    (hm0 : 0 < p_mono) (hα0 : 0 < α) (hα1 : α ≤ 1) (hq0 : 0 < q) (hq1 : q ≤ 1) :
+    0 < min ((1 - p₀) * p_mono + p₀ * α_mono) (p₀ * (α_mono + (1 - α_mono) * α)) ∧
+    (∀ d : ℕ, min ((1 - p₀) * p_mono + p₀ * α_mono) (p₀ * (α_mono + (1 - α_mono) * α)) ≤
+      noisyVetoRisk p₀ α_mono p_mono α q d) ∧
+    Tendsto (noisyVetoRisk p₀ α_mono p_mono α q) atTop (𝓝 p₀) := by
+  have hpos1 : 0 < (1 - p₀) * p_mono + p₀ * α_mono := by
+    nlinarith
+  have hpos2 : 0 < p₀ * (α_mono + (1 - α_mono) * α) := by
+    have hinner : 0 < α_mono + (1 - α_mono) * α := by nlinarith
+    exact mul_pos hp₀0 hinner
+  refine ⟨lt_min hpos1 hpos2, ?_,
+    tendsto_noisyVetoRisk_of_pos p₀ α_mono p_mono α q hα0 hα1 hq0 hq1⟩
   intro d
   cases d with
   | zero =>
-    have h0 : noisyVetoRisk p₀ p_mono α q 0 = (1 - p₀) * p_mono := by
-      simp [noisyVetoRisk]
+    have h0 : noisyVetoRisk p₀ α_mono p_mono α q 0 = (1 - p₀) * p_mono + p₀ * α_mono := by
+      unfold noisyVetoRisk
+      ring
     rw [h0]
     exact min_le_left _ _
   | succ n =>
@@ -570,13 +710,16 @@ theorem unsound_veto_floor_and_paralysis (p₀ p_mono α q : ℝ)
       calc (1 - α) * (1 - α) ^ n ≤ (1 - α) * 1 :=
             mul_le_mul_of_nonneg_left (pow_le_one₀ (by linarith) (by linarith)) (by linarith)
         _ = 1 - α := mul_one _
-    have hterm1 : p₀ * α ≤ p₀ * (1 - (1 - α) ^ (n + 1)) :=
+    have hmul_pow : (1 - α_mono) * (1 - α) ^ (n + 1) ≤ (1 - α_mono) * (1 - α) :=
+      mul_le_mul_of_nonneg_left hpow (by linarith)
+    have hterm1 : p₀ * (α_mono + (1 - α_mono) * α) ≤
+        p₀ * (1 - (1 - α_mono) * (1 - α) ^ (n + 1)) :=
       mul_le_mul_of_nonneg_left (by linarith) hp₀0.le
     have hterm2 : 0 ≤ (1 - p₀) * p_mono * (1 - q) ^ (n + 1) :=
       mul_nonneg (mul_nonneg (by linarith) hm0.le) (pow_nonneg (by linarith) _)
-    calc min ((1 - p₀) * p_mono) (p₀ * α)
-        ≤ p₀ * α := min_le_right _ _
-      _ ≤ noisyVetoRisk p₀ p_mono α q (n + 1) := by
+    calc min ((1 - p₀) * p_mono + p₀ * α_mono) (p₀ * (α_mono + (1 - α_mono) * α))
+        ≤ p₀ * (α_mono + (1 - α_mono) * α) := min_le_right _ _
+      _ ≤ noisyVetoRisk p₀ α_mono p_mono α q (n + 1) := by
           unfold noisyVetoRisk
           linarith
 
@@ -788,41 +931,359 @@ private theorem tendsto_quorumFireProb_one (k : ℕ) (p : ℝ) (hp0 : 0 < p) (hp
     have h1 := tendsto_const_nhds (x := (1 : ℝ)).sub hsub_lim
     simpa using h1
 
+private theorem one_sub_quorumFireProb (k : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (d : ℕ) :
+    1 - quorumFireProb k p hp0 hp1 d =
+      ∑ v : Fin d → Bool,
+        if (voteCount v).1 < k
+        then (indepBernoulli d (fun _ => p) (fun _ => hp0) (fun _ => hp1)).prob v
+        else 0 := by
+  have htot := (indepBernoulli d (fun _ => p) (fun _ => hp0) (fun _ => hp1)).sum_eq_one
+  have hsplit :
+      quorumFireProb k p hp0 hp1 d +
+      (∑ v : Fin d → Bool,
+        if (voteCount v).1 < k
+        then (indepBernoulli d (fun _ => p) (fun _ => hp0) (fun _ => hp1)).prob v
+        else 0) =
+      ∑ v : Fin d → Bool,
+        (indepBernoulli d (fun _ => p) (fun _ => hp0) (fun _ => hp1)).prob v := by
+    unfold quorumFireProb
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun v _ => ?_
+    by_cases h : k ≤ (voteCount v).1
+    · have hlt : ¬ (voteCount v).1 < k := not_lt.mpr h
+      simp [h, hlt]
+    · have hlt : (voteCount v).1 < k := lt_of_not_ge h
+      simp [h, hlt]
+  linarith
+
+/-- **C24b (Risk Identity) — Exact Quorum-Veto Error Probability:**
+    over `noisyVetoDist`, the exact error probability of the fixed-`k` quorum veto rule
+    `mono || decide (k ≤ (voteCount chal).1)` (not Bayes-optimal risk; note `k = 0` is the
+    degenerate always-veto case, while `k ≥ 1` is the substantive quorum case) equals
+    `p₀ * (α_mono + (1 - α_mono) * quorumFireProb k α d) + (1 - p₀) * p_mono * (1 - quorumFireProb k q d)`. -/
+theorem quorum_veto_risk_eq (k d : ℕ) (p₀ α_mono p_mono α q : ℝ)
+    (hp₀0 : 0 ≤ p₀) (hp₀1 : p₀ ≤ 1)
+    (hαm0 : 0 ≤ α_mono) (hαm1 : α_mono ≤ 1)
+    (hm0 : 0 ≤ p_mono) (hm1 : p_mono ≤ 1)
+    (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
+    (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
+    let Q := noisyVetoDist d p₀ α_mono p_mono α q hp₀0 hp₀1 hαm0 hαm1 hm0 hm1 hα0 hα1 hq0 hq1
+    (∑ p : Bool × Bool × (Fin d → Bool),
+      let veto := p.2.1 || decide (k ≤ (voteCount p.2.2).1)
+      if (p.1 = true ∧ veto = true) ∨ (p.1 = false ∧ veto = false) then Q.prob p else 0) =
+      p₀ * (α_mono + (1 - α_mono) * quorumFireProb k α hα0 hα1 d) +
+      (1 - p₀) * p_mono * (1 - quorumFireProb k q hq0 hq1 d) := by
+  dsimp only [noisyVetoDist]
+  rw [Fintype.sum_prod_type, Fintype.sum_bool]
+  simp only [Fintype.sum_prod_type, Fintype.sum_bool, Bool.true_or, Bool.false_or,
+    Bool.true_eq_false, Bool.false_eq_true, true_and, false_and, or_false, false_or,
+    ↓reduceIte, Finset.sum_const_zero, zero_add]
+  have h0 :
+      (∑ chal : Fin d → Bool,
+        p₀ * α_mono *
+          (indepBernoulli d (fun _ => α) (fun _ => hα0) (fun _ => hα1)).prob chal) =
+        p₀ * α_mono := by
+    rw [← Finset.mul_sum, FinDist.sum_eq_one, mul_one]
+  have h1 :
+      (∑ chal : Fin d → Bool,
+        if decide (k ≤ (voteCount chal).1) = true
+        then p₀ * (1 - α_mono) *
+          (indepBernoulli d (fun _ => α) (fun _ => hα0) (fun _ => hα1)).prob chal
+        else 0) = p₀ * (1 - α_mono) * quorumFireProb k α hα0 hα1 d := by
+    unfold quorumFireProb
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun chal _ => ?_
+    by_cases h : k ≤ (voteCount chal).1 <;> simp [h]
+  have h2 :
+      (∑ chal : Fin d → Bool,
+        if decide (k ≤ (voteCount chal).1) = false
+        then (1 - p₀) * p_mono *
+          (indepBernoulli d (fun _ => q) (fun _ => hq0) (fun _ => hq1)).prob chal
+        else 0) = (1 - p₀) * p_mono * (1 - quorumFireProb k q hq0 hq1 d) := by
+    rw [one_sub_quorumFireProb k q hq0 hq1 d, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun chal _ => ?_
+    by_cases h : k ≤ (voteCount chal).1
+    · have hlt : ¬ (voteCount chal).1 < k := not_lt.mpr h
+      simp [h, hlt]
+    · have hlt : (voteCount chal).1 < k := lt_of_not_ge h
+      simp [h, hlt]
+  rw [h0, h1, h2]
+  ring
+
 /-- **C24b — Fixed-Quorum `k`-of-`d` Unsound Veto Still Collapses (`→ p₀`):**
-    raising the veto quorum from `1` to any fixed `k : ℕ` does *not* rescue an unsound
-    gate (`α > 0`) as open challengers `d → ∞`: `P(Bin(d, α) ≥ k) → 1` and
-    `P(Bin(d, q) < k) → 0`, so total Bayes risk still converges to `p₀` (avoiding
-    paralysis when `α > 0` requires a fractional quorum `k / d ∈ (α, q)`, not fixed `k`). -/
-theorem fixed_quorum_unsound_veto_paralysis (k : ℕ) (p₀ p_mono α q : ℝ)
+    raising the veto quorum from `1` to any fixed `k : ℕ` (`k = 0` is the degenerate
+    always-veto case; `k ≥ 1` is the substantive quorum case) does *not* rescue an unsound
+    challenger gate (`α > 0`) as open challengers `d → ∞`: `P(Bin(d, α) ≥ k) → 1` and
+    `P(Bin(d, q) < k) → 0`, so the error probability of the fixed-`k` veto rule still
+    converges to `p₀` for every incumbent false-rejection rate `α_mono ∈ [0, 1]`. -/
+theorem fixed_quorum_unsound_veto_paralysis (k : ℕ) (p₀ α_mono p_mono α q : ℝ)
+    (hαm0 : 0 ≤ α_mono) (hαm1 : α_mono ≤ 1)
     (hα0 : 0 < α) (hα1 : α ≤ 1) (hq0 : 0 < q) (hq1 : q ≤ 1) :
-    Tendsto (fun d => p₀ * quorumFireProb k α hα0.le hα1 d +
+    Tendsto (fun d => p₀ * (α_mono + (1 - α_mono) * quorumFireProb k α hα0.le hα1 d) +
         (1 - p₀) * p_mono * (1 - quorumFireProb k q hq0.le hq1 d)) atTop (𝓝 p₀) := by
+  have _ := hαm0
+  have _ := hαm1
   have hα := tendsto_quorumFireProb_one k α hα0 hα1
   have hq := tendsto_quorumFireProb_one k q hq0 hq1
-  have h1 : Tendsto (fun d => p₀ * quorumFireProb k α hα0.le hα1 d) atTop (𝓝 (p₀ * 1)) :=
-    hα.const_mul p₀
+  have h1 : Tendsto (fun d => p₀ * (α_mono + (1 - α_mono) * quorumFireProb k α hα0.le hα1 d))
+      atTop (𝓝 (p₀ * (α_mono + (1 - α_mono) * 1))) :=
+    (tendsto_const_nhds.add (hα.const_mul (1 - α_mono))).const_mul p₀
   have h2 : Tendsto (fun d => (1 - p₀) * p_mono * (1 - quorumFireProb k q hq0.le hq1 d)) atTop
       (𝓝 ((1 - p₀) * p_mono * (1 - 1))) :=
     (tendsto_const_nhds.sub hq).const_mul ((1 - p₀) * p_mono)
   simpa using h1.add h2
 
+private theorem indepBernoulli_voteCount_var (d : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    let P := indepBernoulli d (fun _ => p) (fun _ => hp0) (fun _ => hp1)
+    (∑ v : Fin d → Bool, P.prob v * (((voteCount v).1 : ℝ) - (d : ℝ) * p) ^ 2) =
+      (d : ℝ) * (p * (1 - p)) := by
+  dsimp only
+  let P := indepBernoulli d (fun _ => p) (fun _ => hp0) (fun _ => hp1)
+  let w : Bool → ℝ := fun b => if b then p else 1 - p
+  let cx : Bool → ℝ := fun b => (if b = true then (1 : ℝ) else 0) - p
+  have hw_sum : ∑ b : Bool, w b = 1 := by
+    rw [Fintype.sum_bool]; simp only [w, ↓reduceIte, Bool.false_eq_true]; ring
+  have hw_mean : ∑ b : Bool, w b * cx b = 0 := by
+    rw [Fintype.sum_bool]; simp only [w, cx, ↓reduceIte, Bool.false_eq_true]; ring
+  have hw_var : ∑ b : Bool, w b * (cx b * cx b) = p * (1 - p) := by
+    rw [Fintype.sum_bool]; simp only [w, cx, ↓reduceIte, Bool.false_eq_true]; ring
+  have hdiff : ∀ v : Fin d → Bool,
+      ((voteCount v).1 : ℝ) - (d : ℝ) * p = ∑ j : Fin d, cx (v j) := by
+    intro v
+    have hvc : ((voteCount v).1 : ℝ) = ∑ j : Fin d, if v j = true then (1 : ℝ) else 0 := by
+      rw [Finset.sum_boole]
+      rfl
+    have hdp : (d : ℝ) * p = ∑ _j : Fin d, p := by
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    rw [hvc, hdp, ← Finset.sum_sub_distrib]
+  have hdiag : ∀ i : Fin d,
+      (∑ v : Fin d → Bool, P.prob v * (cx (v i) * cx (v i))) = p * (1 - p) := by
+    intro i
+    let F : Fin d → Bool → ℝ := fun k b => if k = i then w b * (cx b * cx b) else w b
+    have hterm : ∀ v : Fin d → Bool,
+        P.prob v * (cx (v i) * cx (v i)) = ∏ k : Fin d, F k (v k) := by
+      intro v
+      change (∏ k : Fin d, w (v k)) * (cx (v i) * cx (v i)) = ∏ k : Fin d, F k (v k)
+      rw [← Finset.mul_prod_erase Finset.univ (fun k => F k (v k)) (Finset.mem_univ i),
+          ← Finset.mul_prod_erase Finset.univ (fun k => w (v k)) (Finset.mem_univ i)]
+      have hrest : ∏ k ∈ Finset.univ.erase i, F k (v k) =
+          ∏ k ∈ Finset.univ.erase i, w (v k) :=
+        Finset.prod_congr rfl fun k hk => by simp [F, (Finset.mem_erase.mp hk).1]
+      rw [hrest]
+      simp only [F, ↓reduceIte]
+      ring
+    simp_rw [hterm]
+    rw [← Fintype.prod_sum F, ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i)]
+    have hrest : ∏ k ∈ Finset.univ.erase i, (∑ b : Bool, F k b) = 1 :=
+      Finset.prod_eq_one fun k hk => by
+        simp only [F, (Finset.mem_erase.mp hk).1, ↓reduceIte]
+        exact hw_sum
+    rw [hrest, mul_one]
+    simp only [F, ↓reduceIte]
+    exact hw_var
+  have hoff : ∀ i j : Fin d, i ≠ j →
+      (∑ v : Fin d → Bool, P.prob v * (cx (v i) * cx (v j))) = 0 := by
+    intro i j hij
+    let G : Fin d → Bool → ℝ :=
+      fun k b => if k = i then w b * cx b else if k = j then w b * cx b else w b
+    have hterm : ∀ v : Fin d → Bool,
+        P.prob v * (cx (v i) * cx (v j)) = ∏ k : Fin d, G k (v k) := by
+      intro v
+      change (∏ k : Fin d, w (v k)) * (cx (v i) * cx (v j)) = ∏ k : Fin d, G k (v k)
+      have hj_mem : j ∈ Finset.univ.erase i := Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩
+      rw [← Finset.mul_prod_erase Finset.univ (fun k => G k (v k)) (Finset.mem_univ i),
+          ← Finset.mul_prod_erase (Finset.univ.erase i) (fun k => G k (v k)) hj_mem,
+          ← Finset.mul_prod_erase Finset.univ (fun k => w (v k)) (Finset.mem_univ i),
+          ← Finset.mul_prod_erase (Finset.univ.erase i) (fun k => w (v k)) hj_mem]
+      have hrest : ∏ k ∈ (Finset.univ.erase i).erase j, G k (v k) =
+          ∏ k ∈ (Finset.univ.erase i).erase j, w (v k) :=
+        Finset.prod_congr rfl fun k hk => by
+          have hkj : k ≠ j := (Finset.mem_erase.mp hk).1
+          have hki : k ≠ i := (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).1
+          simp [G, hki, hkj]
+      rw [hrest]
+      simp only [G, ↓reduceIte, hij.symm]
+      ring
+    simp_rw [hterm]
+    rw [← Fintype.prod_sum G]
+    exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp only [G, ↓reduceIte]; exact hw_mean)
+  calc ∑ v : Fin d → Bool, P.prob v * (((voteCount v).1 : ℝ) - (d : ℝ) * p) ^ 2
+      = ∑ v : Fin d → Bool, ∑ i : Fin d, ∑ j : Fin d, P.prob v * (cx (v i) * cx (v j)) := by
+        refine Finset.sum_congr rfl fun v _ => ?_
+        rw [hdiff v, sq, Finset.sum_mul_sum, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [Finset.mul_sum]
+    _ = ∑ i : Fin d, ∑ j : Fin d, ∑ v : Fin d → Bool, P.prob v * (cx (v i) * cx (v j)) := by
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun i _ => Finset.sum_comm
+    _ = ∑ i : Fin d, (p * (1 - p)) := by
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [Finset.sum_eq_single i (fun j _ hji => hoff i j hji.symm)
+          (fun h => absurd (Finset.mem_univ i) h)]
+        exact hdiag i
+    _ = (d : ℝ) * (p * (1 - p)) := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+
+private theorem indepBernoulli_chebyshev (d : ℕ) (hd : 0 < d) (p δ : ℝ)
+    (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hδ : 0 < δ) :
+    let P := indepBernoulli d (fun _ => p) (fun _ => hp0) (fun _ => hp1)
+    (∑ v : Fin d → Bool,
+      if δ * (d : ℝ) ≤ |((voteCount v).1 : ℝ) - (d : ℝ) * p| then P.prob v else 0) ≤
+      (p * (1 - p)) / (δ ^ 2 * (d : ℝ)) := by
+  dsimp only
+  let P := indepBernoulli d (fun _ => p) (fun _ => hp0) (fun _ => hp1)
+  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
+  have hδd_pos : 0 < δ * (d : ℝ) := mul_pos hδ hd_pos
+  have hmul :
+      (δ * (d : ℝ)) ^ 2 *
+        (∑ v : Fin d → Bool,
+          if δ * (d : ℝ) ≤ |((voteCount v).1 : ℝ) - (d : ℝ) * p| then P.prob v else 0) ≤
+        (d : ℝ) * (p * (1 - p)) := by
+    rw [← indepBernoulli_voteCount_var d p hp0 hp1, Finset.mul_sum]
+    refine Finset.sum_le_sum fun v _ => ?_
+    split_ifs with h
+    · have hsq : (δ * (d : ℝ)) ^ 2 ≤ (((voteCount v).1 : ℝ) - (d : ℝ) * p) ^ 2 := by
+        rw [← sq_abs (((voteCount v).1 : ℝ) - (d : ℝ) * p)]
+        exact pow_le_pow_left₀ hδd_pos.le h 2
+      rw [mul_comm]
+      exact mul_le_mul_of_nonneg_left hsq (P.nonneg v)
+    · rw [mul_zero]
+      exact mul_nonneg (P.nonneg v) (sq_nonneg _)
+  have hden_pos : 0 < δ ^ 2 * (d : ℝ) := mul_pos (sq_pos_of_pos hδ) hd_pos
+  rw [le_div_iff₀ hden_pos]
+  have hkey :
+      (∑ v : Fin d → Bool,
+        if δ * (d : ℝ) ≤ |((voteCount v).1 : ℝ) - (d : ℝ) * p| then P.prob v else 0) *
+      (δ ^ 2 * (d : ℝ)) * (d : ℝ) ≤ (p * (1 - p)) * (d : ℝ) := by
+    calc (∑ v : Fin d → Bool,
+            if δ * (d : ℝ) ≤ |((voteCount v).1 : ℝ) - (d : ℝ) * p| then P.prob v else 0) *
+          (δ ^ 2 * (d : ℝ)) * (d : ℝ)
+        = (δ * (d : ℝ)) ^ 2 *
+            (∑ v : Fin d → Bool,
+              if δ * (d : ℝ) ≤ |((voteCount v).1 : ℝ) - (d : ℝ) * p| then P.prob v else 0) := by
+          ring
+      _ ≤ (d : ℝ) * (p * (1 - p)) := hmul
+      _ = (p * (1 - p)) * (d : ℝ) := by ring
+  exact le_of_mul_le_mul_right hkey hd_pos
+
+/-- **C24c — Scope-Honesty Witness: Proportional Quorum Escapes Paralysis Under Honest I.I.D. Noise:**
+    when the incumbent is sound (`α_mono = 0`) and challengers are *honest i.i.d.* with
+    known rates `0 ≤ α < c < q ≤ 1`, the proportional quorum `k_d = ⌈c · d⌉₊` drives error
+    to `0` as `d → ∞` (by Chebyshev's inequality). Thus `C23`–`C24b` characterize unilateral
+    and fixed-`k` veto rules; what forces `α = 0` against arbitrary open challengers is
+    adversarial/Sybil injection (`sybil_injection_trips_count_quorum`) or unknown `α`. -/
+theorem proportional_quorum_risk_tendsto_zero (p₀ p_mono α q c : ℝ)
+    (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
+    (hαc : α < c) (hcq : c < q) :
+    Tendsto (fun d : ℕ =>
+        p₀ * quorumFireProb ⌈c * (d : ℝ)⌉₊ α hα0 hα1 d +
+        (1 - p₀) * p_mono * (1 - quorumFireProb ⌈c * (d : ℝ)⌉₊ q hq0 hq1 d))
+      atTop (𝓝 0) := by
+  have hinv_lim : Tendsto (fun d : ℕ => (d : ℝ)⁻¹) atTop (𝓝 0) :=
+    tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop
+  have hα_lim : Tendsto (fun d : ℕ => quorumFireProb ⌈c * (d : ℝ)⌉₊ α hα0 hα1 d) atTop (𝓝 0) := by
+    let δ : ℝ := c - α
+    have hδ : 0 < δ := by simp only [δ]; linarith
+    have hupper_lim : Tendsto (fun d : ℕ => (α * (1 - α)) / (δ ^ 2 * (d : ℝ))) atTop (𝓝 0) := by
+      have hrew : (fun d : ℕ => (α * (1 - α)) / (δ ^ 2 * (d : ℝ))) =
+          fun d : ℕ => ((α * (1 - α)) / δ ^ 2) * (d : ℝ)⁻¹ := by
+        funext d
+        rw [div_mul_eq_div_div, div_eq_mul_inv]
+      rw [hrew]
+      simpa using hinv_lim.const_mul ((α * (1 - α)) / δ ^ 2)
+    refine squeeze_zero' ?_ ?_ hupper_lim
+    · refine Eventually.of_forall fun d => Finset.sum_nonneg fun v _ => ?_
+      split_ifs
+      · exact FinDist.nonneg _ _
+      · exact le_rfl
+    · refine Filter.eventually_atTop.mpr ⟨1, fun d hd => ?_⟩
+      refine le_trans ?_ (indepBernoulli_chebyshev d hd α δ hα0 hα1 hδ)
+      refine Finset.sum_le_sum fun v _ => ?_
+      split_ifs with h1 h2
+      · exact le_rfl
+      · exfalso
+        apply h2
+        have hceil : c * (d : ℝ) ≤ (⌈c * (d : ℝ)⌉₊ : ℝ) := Nat.le_ceil _
+        have hcast : (⌈c * (d : ℝ)⌉₊ : ℝ) ≤ ((voteCount v).1 : ℝ) := Nat.cast_le.mpr h1
+        have hdiff : δ * (d : ℝ) ≤ ((voteCount v).1 : ℝ) - (d : ℝ) * α := by
+          simp only [δ]
+          linarith
+        exact le_trans hdiff (le_abs_self _)
+      · exact FinDist.nonneg _ _
+      · exact le_rfl
+  have hq_lim :
+      Tendsto (fun d : ℕ => 1 - quorumFireProb ⌈c * (d : ℝ)⌉₊ q hq0 hq1 d) atTop (𝓝 0) := by
+    let δ : ℝ := (q - c) / 2
+    have hδ : 0 < δ := by simp only [δ]; linarith
+    have hc0 : 0 ≤ c := by linarith
+    have hupper_lim : Tendsto (fun d : ℕ => (q * (1 - q)) / (δ ^ 2 * (d : ℝ))) atTop (𝓝 0) := by
+      have hrew : (fun d : ℕ => (q * (1 - q)) / (δ ^ 2 * (d : ℝ))) =
+          fun d : ℕ => ((q * (1 - q)) / δ ^ 2) * (d : ℝ)⁻¹ := by
+        funext d
+        rw [div_mul_eq_div_div, div_eq_mul_inv]
+      rw [hrew]
+      simpa using hinv_lim.const_mul ((q * (1 - q)) / δ ^ 2)
+    refine squeeze_zero' ?_ ?_ hupper_lim
+    · refine Eventually.of_forall fun d => ?_
+      rw [one_sub_quorumFireProb]
+      refine Finset.sum_nonneg fun v _ => ?_
+      split_ifs
+      · exact FinDist.nonneg _ _
+      · exact le_rfl
+    · refine Filter.eventually_atTop.mpr ⟨max 1 ⌈δ⁻¹⌉₊, fun d hd => ?_⟩
+      have hd1 : 1 ≤ d := le_trans (le_max_left _ _) hd
+      have hd_inv : δ⁻¹ ≤ (d : ℝ) :=
+        le_trans (Nat.le_ceil δ⁻¹) (Nat.cast_le.mpr (le_trans (le_max_right _ _) hd))
+      have h1_le : (1 : ℝ) ≤ δ * (d : ℝ) := by
+        calc (1 : ℝ) = δ * δ⁻¹ := (mul_inv_cancel₀ hδ.ne').symm
+          _ ≤ δ * (d : ℝ) := mul_le_mul_of_nonneg_left hd_inv hδ.le
+      rw [one_sub_quorumFireProb]
+      refine le_trans ?_ (indepBernoulli_chebyshev d hd1 q δ hq0 hq1 hδ)
+      refine Finset.sum_le_sum fun v _ => ?_
+      split_ifs with h1 h2
+      · exact le_rfl
+      · exfalso
+        apply h2
+        have hlt_cast : ((voteCount v).1 : ℝ) < (⌈c * (d : ℝ)⌉₊ : ℝ) := Nat.cast_lt.mpr h1
+        have hceil_lt : (⌈c * (d : ℝ)⌉₊ : ℝ) < c * (d : ℝ) + 1 :=
+          Nat.ceil_lt_add_one (mul_nonneg hc0 (Nat.cast_nonneg d))
+        have hneg : δ * (d : ℝ) ≤ -(((voteCount v).1 : ℝ) - (d : ℝ) * q) := by
+          have hqc : q - c = 2 * δ := by simp only [δ]; ring
+          nlinarith
+        exact le_trans hneg (neg_le_abs _)
+      · exact FinDist.nonneg _ _
+      · exact le_rfl
+  have h1 : Tendsto (fun d : ℕ => p₀ * quorumFireProb ⌈c * (d : ℝ)⌉₊ α hα0 hα1 d)
+      atTop (𝓝 (p₀ * 0)) := hα_lim.const_mul p₀
+  have h2 : Tendsto (fun d : ℕ =>
+      (1 - p₀) * p_mono * (1 - quorumFireProb ⌈c * (d : ℝ)⌉₊ q hq0 hq1 d))
+      atTop (𝓝 ((1 - p₀) * p_mono * 0)) := hq_lim.const_mul ((1 - p₀) * p_mono)
+  simpa using h1.add h2
+
 /-- **C25 — Exact Improvement Threshold & Least Finite Optimal Challenger Horizon:**
-    1. Adding a first challenger reduces risk iff `p₀ · α < (1 - p₀) · p_mono · q`.
-    2. Whenever `0 < α < q ≤ 1` and `p₀ · α < (1 - p₀) · p_mono · q`, there exists a
-       finite optimal horizon `D ≥ 1` (the least global minimizer) such that risk
-       strictly decreases up to `D`, attains its global minimum at `D`, and is
+    for incumbent false-rejection rate `α_mono ∈ [0, 1)`:
+    1. Adding a first challenger reduces error probability iff
+       `p₀ · (1 - α_mono) · α < (1 - p₀) · p_mono · q`.
+    2. Whenever `0 < α < q ≤ 1` and `p₀ · (1 - α_mono) · α < (1 - p₀) · p_mono · q`, there
+       exists a finite optimal horizon `D ≥ 1` (the least global minimizer) such that error
+       probability strictly decreases up to `D`, attains its global minimum at `D`, and is
        non-decreasing for all `d ≥ D`. -/
-theorem unsound_veto_threshold_and_turning_point (p₀ p_mono α q : ℝ)
-    (hp₀0 : 0 < p₀) (hα0 : 0 < α) (hαq : α < q) (hq1 : q ≤ 1) :
-    (noisyVetoRisk p₀ p_mono α q 1 < noisyVetoRisk p₀ p_mono α q 0 ↔
-        p₀ * α < (1 - p₀) * p_mono * q) ∧
-    (p₀ * α < (1 - p₀) * p_mono * q →
+theorem unsound_veto_threshold_and_turning_point (p₀ α_mono p_mono α q : ℝ)
+    (hp₀0 : 0 < p₀) (hαm0 : 0 ≤ α_mono) (hαm1 : α_mono < 1)
+    (hα0 : 0 < α) (hαq : α < q) (hq1 : q ≤ 1) :
+    (noisyVetoRisk p₀ α_mono p_mono α q 1 < noisyVetoRisk p₀ α_mono p_mono α q 0 ↔
+        p₀ * (1 - α_mono) * α < (1 - p₀) * p_mono * q) ∧
+    (p₀ * (1 - α_mono) * α < (1 - p₀) * p_mono * q →
       ∃ D : ℕ, 1 ≤ D ∧
-        (∀ d < D, noisyVetoRisk p₀ p_mono α q (d + 1) < noisyVetoRisk p₀ p_mono α q d) ∧
-        (∀ d ≥ D, noisyVetoRisk p₀ p_mono α q d ≤ noisyVetoRisk p₀ p_mono α q (d + 1)) ∧
-        (∀ d : ℕ, noisyVetoRisk p₀ p_mono α q D ≤ noisyVetoRisk p₀ p_mono α q d)) := by
-  let R : ℕ → ℝ := noisyVetoRisk p₀ p_mono α q
-  let A : ℝ := p₀ * α
+        (∀ d < D, noisyVetoRisk p₀ α_mono p_mono α q (d + 1) <
+            noisyVetoRisk p₀ α_mono p_mono α q d) ∧
+        (∀ d ≥ D, noisyVetoRisk p₀ α_mono p_mono α q d ≤
+            noisyVetoRisk p₀ α_mono p_mono α q (d + 1)) ∧
+        (∀ d : ℕ, noisyVetoRisk p₀ α_mono p_mono α q D ≤
+            noisyVetoRisk p₀ α_mono p_mono α q d)) := by
+  have _ := hαm0
+  let R : ℕ → ℝ := noisyVetoRisk p₀ α_mono p_mono α q
+  let A : ℝ := p₀ * (1 - α_mono) * α
   let B : ℝ := (1 - p₀) * p_mono * q
   have hdiff : ∀ d : ℕ, R (d + 1) - R d = A * (1 - α) ^ d - B * (1 - q) ^ d := by
     intro d
@@ -835,7 +1296,7 @@ theorem unsound_veto_threshold_and_turning_point (p₀ p_mono α q : ℝ)
     constructor <;> intro h <;> linarith
   refine ⟨h1, fun himp => ?_⟩
   classical
-  have hApos : 0 < A := mul_pos hp₀0 hα0
+  have hApos : 0 < A := mul_pos (mul_pos hp₀0 (by linarith)) hα0
   have hBpos : 0 < B := lt_trans hApos himp
   have h1α_pos : 0 < 1 - α := by linarith
   have h1q_nonneg : 0 ≤ 1 - q := by linarith
@@ -908,14 +1369,15 @@ theorem unsound_veto_threshold_and_turning_point (p₀ p_mono α q : ℝ)
         exact le_trans ih (hinc (D + n) (Nat.le_add_right D n))
   exact ⟨D, hD_pos, hdec, hinc, hmin⟩
 
-/-- **C26a — Route-Then-Verify Budget Ceiling (`pGuess` & `|E|` Triage Multiplier):**
+/-- **C26a — Route-Then-Verify Budget Ceiling (`pGuess` & `|E|` Upper-Bound Multiplier):**
     for any hidden witness index `S : ι`, triage clue `E`, and `r`-budget router
     `A : E → Finset ι` (`∀ e, (A e).card ≤ r`):
     1. Detection probability obeys `P(S ∈ A E) ≤ min 1 (r · P_guess(S | E))`.
-    2. Whenever `∀ s, P_S(s) ≤ M`, `P(S ∈ A E) ≤ min 1 (r · |E| · M)`, exposing the exact
-       `|E| = 2^{log₂ |E|}` multiplicative boost on sound-verifier budget.
-    (By `C20`, pairing any such noisy router with an `α = 0` sound gate keeps false
-    rejections identically `0`.) -/
+    2. Whenever `∀ s, P_S(s) ≤ M`, `P(S ∈ A E) ≤ min 1 (r · |E| · M)`, where `|E| = 2^{log₂ |E|}`
+       is an upper-bound multiplier on the sound-verifier budget.
+    By convexity over mixtures of deterministic `r`-budget routers, both ceilings extend
+    directly to randomized `r`-budget routers; and by `C20`, pairing any such noisy router
+    with an `α = 0` sound gate keeps false rejections identically `0`. -/
 theorem route_then_verify_asymmetry [Nonempty ι] (r : ℕ)
     (P_SE : FinDist (ι × E)) (A : E → Finset ι)
     (hA : ∀ e : E, (A e).card ≤ r) :
@@ -955,8 +1417,8 @@ theorem route_then_verify_asymmetry [Nonempty ι] (r : ℕ)
     (mul_le_mul_of_nonneg_left (pGuess_le_card_mul_bound P_SE M hM) (Nat.cast_nonneg r))
 
 /-- **C26b — Unrouted Verifier-Budget Flooding Floor (Brandolini's Law / Sybil DoS):**
-    `E = Unit` specialization of `C26a`: an unrouted `r`-slot verifier facing `1` valid
-    witness among `K ≥ 1` uniform submissions detects it with probability at most `r / K`. -/
+    direct counting proof that an unrouted `r`-slot verifier facing `1` valid witness
+    among `K ≥ 1` uniform submissions detects it with probability at most `r / K`. -/
 theorem verifier_budget_flooding_floor {K : ℕ} (hK : 0 < K) (r : ℕ)
     (A : Finset (Fin K)) (hA : A.card ≤ r) :
     letI : NeZero K := ⟨hK.ne'⟩
@@ -968,27 +1430,15 @@ theorem verifier_budget_flooding_floor {K : ℕ} (hK : 0 < K) (r : ℕ)
   rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv]
   exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hA) (inv_nonneg.mpr (Nat.cast_nonneg K))
 
-/-- **C26c — Bucket-Triage Tightness & Dominance Witness:**
-    over `K = m · b` (`m, b ≥ 1`) submissions with uniform hidden witness `S` and bucket
-    triage signal `E : Fin m`, an `E`-routed `r`-budget router achieves exact detection
-    probability `min 1 (r / b)` — saturating the `C26a` upper bound `min 1 (r · P_guess)`
-    with an `m×` multiplicative gain over unrouted `r / (m · b)` flooding (while `C20`
-    preserves `α = 0` false rejections). -/
-theorem bucket_triage_dominance_witness (m b r : ℕ) (hm : 0 < m) (hb : 0 < b) :
-    letI : NeZero m := ⟨hm.ne'⟩
-    letI : NeZero b := ⟨hb.ne'⟩
-    let P_SE : FinDist ((Fin m × Fin b) × Fin m) :=
-      (FinDist.uniformOn (Finset.univ : Finset (Fin m × Fin b)) Finset.univ_nonempty).map
-        (fun p => (p, p.1))
-    ∃ A : Fin m → Finset (Fin m × Fin b),
-      (∀ e : Fin m, (A e).card ≤ r) ∧
-      (∑ p : (Fin m × Fin b) × Fin m, if p.1 ∈ A p.2 then P_SE.prob p else 0) =
-        min 1 ((r : ℝ) / (b : ℝ)) := by
-  letI : NeZero m := ⟨hm.ne'⟩
-  letI : NeZero b := ⟨hb.ne'⟩
-  dsimp only
-  let A : Fin m → Finset (Fin m × Fin b) :=
-    fun e => (Finset.univ.filter fun j : Fin b => j.1 < min r b).image (fun j => (e, j))
+private def bucketP_SE (m b : ℕ) [NeZero m] [NeZero b] : FinDist ((Fin m × Fin b) × Fin m) :=
+  (FinDist.uniformOn (Finset.univ : Finset (Fin m × Fin b)) Finset.univ_nonempty).map
+    (fun p => (p, p.1))
+
+private def bucketRouter (m b r : ℕ) : Fin m → Finset (Fin m × Fin b) :=
+  fun e => (Finset.univ.filter fun j : Fin b => j.1 < min r b).image (fun j => (e, j))
+
+private theorem bucketRouter_card (m b r : ℕ) (e : Fin m) :
+    (bucketRouter m b r e).card = min r b := by
   have hcard_filter : (Finset.univ.filter fun j : Fin b => j.1 < min r b).card = min r b := by
     have himg : (Finset.univ.filter fun j : Fin b => j.1 < min r b).image Fin.val =
         Finset.range (min r b) := by
@@ -1003,38 +1453,68 @@ theorem bucket_triage_dominance_witness (m b r : ℕ) (hm : 0 < m) (hb : 0 < b) 
           (Finset.card_image_of_injective _ Fin.val_injective).symm
       _ = (Finset.range (min r b)).card := by rw [himg]
       _ = min r b := Finset.card_range (min r b)
-  have hcardA : ∀ e : Fin m, (A e).card = min r b := fun e => by
-    simp only [A]
-    rw [Finset.card_image_of_injective _ (fun _ _ h => (Prod.mk.inj h).2), hcard_filter]
-  refine ⟨A, fun e => (hcardA e).le.trans (min_le_left r b), ?_⟩
-  have hprob : ∀ (s : Fin m × Fin b) (e : Fin m),
-      ((FinDist.uniformOn (Finset.univ : Finset (Fin m × Fin b)) Finset.univ_nonempty).map
-        (fun p => (p, p.1))).prob (s, e) =
-      if s.1 = e then ((m : ℝ) * (b : ℝ))⁻¹ else 0 := by
-    intro s e
-    classical
-    simp only [FinDist.map, FinDist.uniformOn, Finset.mem_univ, ↓reduceIte,
-      Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, Prod.mk.injEq]
-    trans ∑ p : Fin m × Fin b, if p = s then (if p.1 = e then ((m : ℝ) * (b : ℝ))⁻¹ else 0) else 0
-    · refine Finset.sum_congr rfl fun p _ => ?_
-      by_cases h1 : p = s <;> by_cases h2 : p.1 = e <;> simp [h1, h2]
-    · simp
+  simp only [bucketRouter]
+  rw [Finset.card_image_of_injective _ (fun _ _ h => (Prod.mk.inj h).2), hcard_filter]
+
+private theorem bucketP_SE_prob (m b : ℕ) [NeZero m] [NeZero b]
+    (s : Fin m × Fin b) (e : Fin m) :
+    (bucketP_SE m b).prob (s, e) = if s.1 = e then ((m : ℝ) * (b : ℝ))⁻¹ else 0 := by
+  classical
+  simp only [bucketP_SE, FinDist.map, FinDist.uniformOn, Finset.mem_univ, ↓reduceIte,
+    Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, Prod.mk.injEq]
+  trans ∑ p : Fin m × Fin b, if p = s then (if p.1 = e then ((m : ℝ) * (b : ℝ))⁻¹ else 0) else 0
+  · refine Finset.sum_congr rfl fun p _ => ?_
+    by_cases h1 : p = s <;> by_cases h2 : p.1 = e <;> simp [h1, h2]
+  · simp
+
+private theorem bucketP_SE_pGuess (m b : ℕ) (hm : 0 < m) (hb : 0 < b) :
+    letI : NeZero m := ⟨hm.ne'⟩
+    letI : NeZero b := ⟨hb.ne'⟩
+    pGuess (bucketP_SE m b) = 1 / (b : ℝ) := by
+  letI : NeZero m := ⟨hm.ne'⟩
+  letI : NeZero b := ⟨hb.ne'⟩
+  unfold pGuess
+  have hsup : ∀ e : Fin m,
+      Finset.univ.sup' Finset.univ_nonempty (fun s : Fin m × Fin b => (bucketP_SE m b).prob (s, e)) =
+        ((m : ℝ) * (b : ℝ))⁻¹ := by
+    intro e
+    apply le_antisymm
+    · refine Finset.sup'_le _ _ fun s _ => ?_
+      rw [bucketP_SE_prob]
+      split_ifs
+      · exact le_rfl
+      · exact inv_nonneg.mpr (mul_nonneg (Nat.cast_nonneg m) (Nat.cast_nonneg b))
+    · have hle := Finset.le_sup'
+        (f := fun s : Fin m × Fin b => (bucketP_SE m b).prob (s, e))
+        (Finset.mem_univ (e, ⟨0, hb⟩))
+      simpa [bucketP_SE_prob] using hle
+  simp_rw [hsup, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+  have hb_ne : (b : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hb.ne'
+  field_simp [hm_ne, hb_ne]
+
+private theorem bucketRouter_hit_prob (m b r : ℕ) (hm : 0 < m) (hb : 0 < b) :
+    letI : NeZero m := ⟨hm.ne'⟩
+    letI : NeZero b := ⟨hb.ne'⟩
+    (∑ p : (Fin m × Fin b) × Fin m,
+      if p.1 ∈ bucketRouter m b r p.2 then (bucketP_SE m b).prob p else 0) =
+      min 1 ((r : ℝ) / (b : ℝ)) := by
+  letI : NeZero m := ⟨hm.ne'⟩
+  letI : NeZero b := ⟨hb.ne'⟩
   rw [Fintype.sum_prod_type, Finset.sum_comm]
   have hinner : ∀ e : Fin m,
       (∑ s : Fin m × Fin b,
-        if s ∈ A e
-        then ((FinDist.uniformOn (Finset.univ : Finset (Fin m × Fin b)) Finset.univ_nonempty).map
-          (fun p => (p, p.1))).prob (s, e)
-        else 0) = ((min r b : ℕ) : ℝ) * ((m : ℝ) * (b : ℝ))⁻¹ := by
+        if s ∈ bucketRouter m b r e then (bucketP_SE m b).prob (s, e) else 0) =
+        ((min r b : ℕ) : ℝ) * ((m : ℝ) * (b : ℝ))⁻¹ := by
     intro e
-    simp_rw [hprob]
+    simp_rw [bucketP_SE_prob]
     rw [Finset.sum_ite_mem, Finset.univ_inter]
-    have hcongr : ∀ s ∈ A e, (if s.1 = e then ((m : ℝ) * (b : ℝ))⁻¹ else 0) =
-        ((m : ℝ) * (b : ℝ))⁻¹ := by
+    have hcongr : ∀ s ∈ bucketRouter m b r e,
+        (if s.1 = e then ((m : ℝ) * (b : ℝ))⁻¹ else 0) = ((m : ℝ) * (b : ℝ))⁻¹ := by
       intro s hs
       rcases Finset.mem_image.mp hs with ⟨j, _, rfl⟩
       simp
-    rw [Finset.sum_congr rfl hcongr, Finset.sum_const, nsmul_eq_mul, hcardA e]
+    rw [Finset.sum_congr rfl hcongr, Finset.sum_const, nsmul_eq_mul, bucketRouter_card]
   simp_rw [hinner, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
   have hb_pos : (0 : ℝ) < (b : ℝ) := Nat.cast_pos.mpr hb
@@ -1050,6 +1530,217 @@ theorem bucket_triage_dominance_witness (m b r : ℕ) (hm : 0 < m) (hb : 0 < b) 
     rw [min_eq_right hbr, div_self hb_pos.ne']
     have hge1 : 1 ≤ (r : ℝ) / (b : ℝ) := (one_le_div hb_pos).mpr (Nat.cast_le.mpr hbr)
     exact (min_eq_left hge1).symm
+
+/-- **C26c — Bucket-Triage Tightness & Dominance Witness:**
+    over `K = m · b` (`m, b ≥ 1`) submissions with uniform hidden witness `S` and noiseless
+    bucket clue `E = S.1 : Fin m`, `P_guess(S | E) = 1 / b` and an `E`-routed `r`-budget
+    router achieves exact detection probability `min 1 (r / b)` — saturating the `C26a`
+    upper bound `min 1 (r · P_guess)` with an `m×` multiplicative gain over unrouted
+    `r / (m · b)` flooding (while `C20` preserves `α = 0` false rejections). -/
+theorem bucket_triage_dominance_witness (m b r : ℕ) (hm : 0 < m) (hb : 0 < b) :
+    letI : NeZero m := ⟨hm.ne'⟩
+    letI : NeZero b := ⟨hb.ne'⟩
+    let P_SE : FinDist ((Fin m × Fin b) × Fin m) :=
+      (FinDist.uniformOn (Finset.univ : Finset (Fin m × Fin b)) Finset.univ_nonempty).map
+        (fun p => (p, p.1))
+    ∃ A : Fin m → Finset (Fin m × Fin b),
+      (∀ e : Fin m, (A e).card ≤ r) ∧
+      pGuess P_SE = 1 / (b : ℝ) ∧
+      (∑ p : (Fin m × Fin b) × Fin m, if p.1 ∈ A p.2 then P_SE.prob p else 0) =
+        min 1 ((r : ℝ) / (b : ℝ)) := by
+  letI : NeZero m := ⟨hm.ne'⟩
+  letI : NeZero b := ⟨hb.ne'⟩
+  exact ⟨bucketRouter m b r,
+    fun e => (bucketRouter_card m b r e).le.trans (min_le_left r b),
+    bucketP_SE_pGuess m b hm hb,
+    bucketRouter_hit_prob m b r hm hb⟩
+
+private theorem sum_ite_map {α β : Type*} [Fintype α] [Fintype β]
+    (D : FinDist α) (f : α → β) (q : β → Prop) [DecidablePred q] :
+    (∑ b : β, if q b then (D.map f).prob b else 0) =
+      ∑ a : α, if q (f a) then D.prob a else 0 := by
+  classical
+  simp only [FinDist.map]
+  trans ∑ b : β, ∑ a : α, if q b then (if f a = b then D.prob a else 0) else 0
+  · refine Finset.sum_congr rfl fun b _ => ?_
+    split_ifs <;> simp
+  · rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    trans ∑ b : β, if f a = b then (if q b then D.prob a else 0) else 0
+    · refine Finset.sum_congr rfl fun b _ => ?_
+      by_cases h1 : q b <;> by_cases h2 : f a = b <;> simp [h1, h2]
+    · simp
+
+private theorem map_comp_dist {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
+    (D : FinDist α) (f : α → β) (g : β → γ) :
+    (D.map f).map g = D.map (g ∘ f) := by
+  classical
+  ext c
+  simp only [FinDist.map, Function.comp_apply]
+  trans ∑ b : β, ∑ a : α, if g b = c then (if f a = b then D.prob a else 0) else 0
+  · refine Finset.sum_congr rfl fun b _ => ?_
+    split_ifs <;> simp
+  · rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    trans ∑ b : β, if f a = b then (if g b = c then D.prob a else 0) else 0
+    · refine Finset.sum_congr rfl fun b _ => ?_
+      by_cases h1 : g b = c <;> by_cases h2 : f a = b <;> simp [h1, h2]
+    · simp
+
+private theorem map_fst_eq {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
+    (D : FinDist α) (f : α → β × γ) :
+    (D.map f).fst = D.map (fun a => (f a).1) := by
+  classical
+  ext b
+  simp only [FinDist.fst, FinDist.map]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  trans ∑ c : γ, if (f a).1 = b then (if (f a).2 = c then D.prob a else 0) else 0
+  · refine Finset.sum_congr rfl fun c _ => ?_
+    by_cases h1 : (f a).1 = b <;> by_cases h2 : (f a).2 = c <;>
+      simp [Prod.ext_iff, h1, h2]
+  · by_cases h1 : (f a).1 = b <;> simp [h1]
+
+/-- **C26d — Coupled Routed Sound-Witness Dominance Witness:**
+    instantiates `C20b` on balanced valid/defective records `R = Bool` (`1/2` valid, `1/2`
+    defective), `X = Unit`, `W = Bool`, `φ r _ = r`, `V r w = (!r) && w`, `ι = Fin m × Fin b`,
+    and noiseless bucket clue `E = Fin m`, placing a witness `true` at uniform hidden slot
+    `s : Fin m × Fin b` with `e = s.1` (and `false` at all other slots). Proves simultaneously
+    on ONE coupled `(P, Q, φ, V, A)` that:
+    1. `IsSoundRefuter P φ V` with `Q.fst = P` and balanced `1/2`-mass valid/defective records,
+    2. `∀ e, (A e).card ≤ r`,
+    3. `pGuess (Q.map (fun p => (p.2.2.1, p.2.1))) = 1 / b`,
+    4. false-rejection mass on the `1/2`-mass valid records equals `0`, AND
+    5. defective detection mass via `joinWitnessOn V (A e) r_rec z` equals
+       `(1 / 2) * min 1 (r / b)` (exact conditional detection probability `min 1 (r / b)`
+       on defective records, strictly ruling out vacuous `V ≡ false` whenever `r ≥ 1`). -/
+theorem routed_bucket_sound_witness_dominance (m b r : ℕ) (hm : 0 < m) (hb : 0 < b) :
+    letI : NeZero m := ⟨hm.ne'⟩
+    letI : NeZero b := ⟨hb.ne'⟩
+    ∃ (P : FinDist (Bool × Unit))
+      (Q : FinDist ((Bool × Unit) × Fin m × (Fin m × Fin b) × ((Fin m × Fin b) → Bool)))
+      (φ : Bool → Unit → Bool)
+      (V : Bool → Bool → Bool)
+      (A : Fin m → Finset (Fin m × Fin b)),
+      Q.fst = P ∧
+      P.prob (true, ()) = 1 / 2 ∧
+      P.prob (false, ()) = 1 / 2 ∧
+      (∀ r_rec x, φ r_rec x = r_rec) ∧
+      IsSoundRefuter P φ V ∧
+      (∀ e : Fin m, (A e).card ≤ r) ∧
+      pGuess (Q.map (fun p => (p.2.2.1, p.2.1))) = 1 / (b : ℝ) ∧
+      (∑ p : (Bool × Unit) × Fin m × (Fin m × Fin b) × ((Fin m × Fin b) → Bool),
+        if φ p.1.1 p.1.2 = true ∧ joinWitnessOn V (A p.2.1) p.1.1 p.2.2.2 = true
+        then Q.prob p else 0) = 0 ∧
+      (∑ p : (Bool × Unit) × Fin m × (Fin m × Fin b) × ((Fin m × Fin b) → Bool),
+        if φ p.1.1 p.1.2 = false ∧ joinWitnessOn V (A p.2.1) p.1.1 p.2.2.2 = true
+        then Q.prob p else 0) = (1 / 2 : ℝ) * min 1 ((r : ℝ) / (b : ℝ)) := by
+  letI : NeZero m := ⟨hm.ne'⟩
+  letI : NeZero b := ⟨hb.ne'⟩
+  let P : FinDist (Bool × Unit) :=
+    { prob := fun _ => (1 / 2 : ℝ)
+      nonneg := fun _ => by norm_num
+      sum_eq_one := by
+        rw [Fintype.sum_prod_type]
+        simp }
+  let U_r : FinDist Bool :=
+    { prob := fun _ => (1 / 2 : ℝ)
+      nonneg := fun _ => by norm_num
+      sum_eq_one := by simp }
+  let U_s : FinDist (Fin m × Fin b) := FinDist.uniformOn Finset.univ Finset.univ_nonempty
+  let f : Bool × (Fin m × Fin b) →
+      (Bool × Unit) × Fin m × (Fin m × Fin b) × ((Fin m × Fin b) → Bool) :=
+    fun (r_rec, s) => ((r_rec, ()), s.1, s, fun i => decide (i = s))
+  let Q := (U_r.prod U_s).map f
+  let φ : Bool → Unit → Bool := fun r_rec _ => r_rec
+  let V : Bool → Bool → Bool := fun r_rec w => (!r_rec) && w
+  let A : Fin m → Finset (Fin m × Fin b) := bucketRouter m b r
+  have hmarg : Q.fst = P := by
+    classical
+    rw [show Q.fst = (U_r.prod U_s).map (fun a => (f a).1) from map_fst_eq (U_r.prod U_s) f]
+    ext ⟨r_rec, u⟩
+    cases u
+    simp only [FinDist.map, FinDist.prod, f, P, U_r, Prod.mk.injEq, and_true]
+    rw [Fintype.sum_prod_type]
+    have hinner : ∀ r' : Bool,
+        (∑ s : Fin m × Fin b, if r' = r_rec then (1 / 2 : ℝ) * U_s.prob s else 0) =
+          if r' = r_rec then (1 / 2 : ℝ) else 0 := by
+      intro r'
+      by_cases hr' : r' = r_rec
+      · simp [hr', ← Finset.mul_sum, U_s.sum_eq_one]
+      · simp [hr']
+    simp_rw [hinner]
+    simp
+  have hV : IsSoundRefuter P φ V := by
+    intro r_rec w hw x _
+    simp only [V, Bool.and_eq_true, Bool.not_eq_true'] at hw
+    exact hw.1
+  have hcomp : ∀ r_rec x e s z, 0 < Q.prob ((r_rec, x), e, s, z) → φ r_rec x = false →
+      V r_rec (z s) = true := by
+    classical
+    intro r_rec x e s z hpos hφ
+    have hrec : r_rec = false := hφ
+    have hex : ∃ a : Bool × (Fin m × Fin b), f a = ((r_rec, x), e, s, z) := by
+      by_contra hno
+      have h0 : Q.prob ((r_rec, x), e, s, z) = 0 := by
+        simp only [Q, FinDist.map]
+        exact Finset.sum_eq_zero fun a _ => if_neg (fun ha => hno ⟨a, ha⟩)
+      linarith
+    rcases hex with ⟨⟨r', s'⟩, hf⟩
+    simp only [f, Prod.mk.injEq] at hf
+    rcases hf with ⟨_, _, hs, hz⟩
+    subst hs
+    subst hz
+    simp [V, hrec]
+  have hSE : Q.map (fun p => (p.2.2.1, p.2.1)) = bucketP_SE m b := by
+    classical
+    rw [show Q.map (fun p => (p.2.2.1, p.2.1)) =
+        (U_r.prod U_s).map ((fun p => (p.2.2.1, p.2.1)) ∘ f)
+        from map_comp_dist (U_r.prod U_s) f (fun p => (p.2.2.1, p.2.1))]
+    ext ⟨s, e⟩
+    simp only [FinDist.map, FinDist.prod, Function.comp_apply, f, bucketP_SE, U_r, U_s]
+    rw [Fintype.sum_prod_type, Fintype.sum_bool, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun s' _ => ?_
+    split_ifs <;> ring
+  have hsafe := (routed_sound_join_safety_and_detection false P φ V hV Q hmarg hcomp
+    (fun _ e _ => A e)).1
+  have hdet :
+      (∑ p : (Bool × Unit) × Fin m × (Fin m × Fin b) × ((Fin m × Fin b) → Bool),
+        if φ p.1.1 p.1.2 = false ∧ joinWitnessOn V (A p.2.1) p.1.1 p.2.2.2 = true
+        then Q.prob p else 0) = (1 / 2 : ℝ) * min 1 ((r : ℝ) / (b : ℝ)) := by
+    rw [show Q = (U_r.prod U_s).map f from rfl,
+      sum_ite_map (U_r.prod U_s) f
+        (fun p => φ p.1.1 p.1.2 = false ∧ joinWitnessOn V (A p.2.1) p.1.1 p.2.2.2 = true)]
+    rw [Fintype.sum_prod_type, Fintype.sum_bool]
+    simp only [f, φ, Bool.true_eq_false, false_and, ↓reduceIte, Finset.sum_const_zero, zero_add,
+      true_and, FinDist.prod, U_r]
+    have hjoin_iff : ∀ s : Fin m × Fin b,
+        joinWitnessOn V (A s.1) false (fun i => decide (i = s)) = true ↔ s ∈ A s.1 := by
+      intro s
+      simp only [joinWitnessOn, V, Bool.not_false, Bool.true_and, decide_eq_true_eq]
+      constructor
+      · rintro ⟨j, hj, rfl⟩; exact hj
+      · intro hs; exact ⟨s, hs, rfl⟩
+    have hsum_eq :
+        (∑ s : Fin m × Fin b,
+          if joinWitnessOn V (A s.1) false (fun i => decide (i = s)) = true
+          then (1 / 2 : ℝ) * U_s.prob s else 0) =
+        (1 / 2 : ℝ) * (∑ s : Fin m × Fin b, if s ∈ A s.1 then U_s.prob s else 0) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun s _ => ?_
+      by_cases hs : s ∈ A s.1
+      · simp [hjoin_iff s, hs]
+      · simp [hjoin_iff s, hs]
+    rw [hsum_eq]
+    have hhit : (∑ s : Fin m × Fin b, if s ∈ A s.1 then U_s.prob s else 0) =
+        min 1 ((r : ℝ) / (b : ℝ)) := by
+      rw [← sum_ite_map U_s (fun s => (s, s.1)) (fun p => p.1 ∈ A p.2)]
+      exact bucketRouter_hit_prob m b r hm hb
+    rw [hhit]
+  refine ⟨P, Q, φ, V, A, hmarg, rfl, rfl, fun _ _ => rfl, hV,
+    fun e => (bucketRouter_card m b r e).le.trans (min_le_left r b),
+    by rw [hSE]; exact bucketP_SE_pGuess m b hm hb,
+    by simpa using hsafe, hdet⟩
 
 end
 

@@ -11,30 +11,41 @@ The arrow-dual of `Complementarity.TotalCorrelation` over `[Fintype]` and `ℝ`:
   `∑ i, I(A_i; B | C) - I(A; B | C) = TC(A | C) - TC(A | C, B)`, specializing at
   `C = Unit` to Paper 2's `Complementarity.sum_I_eq` and at `(A, B, C) = (Z^m, X, R)`
   to Paper 3's fan-out identity `dual_watanabe_eq` (`C2`).
-* `fanin_fanout_conservation` (`C3`) — simultaneous `k × m` bilinear conservation law
-  eliminating `I(X^k; Z^m | R)` to unify Paper 2 (fan-in) and Paper 3 (fan-out).
+* `fanin_fanout_conservation` (`C3`) — simultaneous `k × m` bi-indexed (two-way)
+  conservation law (a linear corollary of `C1` and `C2`) eliminating `I(X^k; Z^m | R)`
+  to unify unconditional Paper 2 (fan-in, recovered at `ι₂ = Unit, ρ = Unit`) and
+  Paper 3 (fan-out).
 * `substrate_signal_ceiling` (`C4`) — conditional cloning ceiling: under
   `X → (R, W) → Z`, `I(X; Z | R) ≤ I(X; W | R)` (unconditional `I(X; Z) ≤ I(X; W)`
   is directly `Grounding.mi_dpi`).
-* `upstream_pipeline_monoculture` (`C5`) — any ensemble `W` trained/distilled from
-  one shared upstream source `U` (either one closed lab's data lake or one closed
-  teacher distilling open-weight models, `X → U → W`, `X → (U, W) → Z`) obeys
-  `I(X; Z) ≤ I(X; U)` and `H(X | U) ≤ H(X | Z)`.
+* `upstream_pipeline_monoculture` (`C5`) & `upstream_pipeline_monoculture_cond` (`C5b`) —
+  any ensemble `W` trained/distilled from one shared upstream source `U` (bundling all
+  shared upstream empirical inputs, `X → U → W`, `X → (U, W) → Z`) obeys
+  `I(X; Z) ≤ I(X; U)` and `H(X | U) ≤ H(X | Z)` (a 2-lemma corollary of
+  `synthetic_augmentation_zero_gain` + `mi_dpi`); `C5b` closes the test-time prompt/RAG
+  conditioning loophole by establishing `I(X; Z | R) ≤ I(X; U | R)` under
+  `X → (R, U) → W` and `X → ((R, U), W) → Z`.
 * `substrate_error_coupling_eq` & `substrate_coupling_linear_growth` (`C6`) — exact
-  conditional error-coupling decomposition and unconditional `Θ(m)` linear growth
-  `TC(Z | R, X) ≥ |ι| · β₀ - H(W | R, X)` (requiring no conditional independence among draws).
+  conditional error-coupling decomposition and unconditional `Ω(m)` lower / `∑ H(Z_j | R, X)`
+  upper bounds `|ι| · β₀ - H(W | R, X) ≤ TC(Z | R, X) ≤ ∑ j, H(Z_j | R, X)` (requiring
+  no conditional independence among draws; non-vacuity `|ι| · β₀ > H(W | R, X)` applies
+  to bounded-entropy per-query latent bottlenecks `W`, not high-dimensional raw weight
+  tensors).
 * `naive_pooling_excess_log_loss_eq` (`C7`) — exact excess log-loss identity for naive
   conditional-independence pooling (`Supports`, `AbsCont`, `excess ≤ TC(Z | R, X)`,
   and exact zero-excess characterization).
-* `convergence_trap_noisy_draws` & `convergence_trap_log_loss_divergence` (`C8`) —
-  linear `Ω(m)` cross-entropy blowup under a shared error-rate `η ∈ (0, 1/2)` substrate,
-  both for arbitrary noisy correlated draws (`Z_j` disagreeing with `W` at rate `≤ ε < 1/2`
-  on the substrate error fiber, with zero independence assumption) and for `m ≥ 1` identical
-  clones (where true Bayes error remains pinned at `η` and Bayes log-loss at `h₂(η)`).
+* `convergence_trap_noisy_draws`, `convergence_trap_symmetric_linear`, &
+  `convergence_trap_log_loss_divergence` (`C8`) — linear `Ω(m)` cross-entropy blowup
+  under an arbitrary prior `p₀ ∈ (0, 1)`, arbitrary auxiliary binary event `W`, and
+  asymmetric per-judge error rates `(α_j, β_j)` with `α_j + β_j < 1` (requiring no
+  Markov or conditional-independence assumption), specializing to uniform symmetric
+  judges (`convergence_trap_symmetric_linear`) and `m ≥ 1` identical clones (where true
+  Bayes error remains pinned at `η` and Bayes log-loss at `h₂(η)`).
 * `proxy_simulator_saturation` (`C9`) — Information-Theoretic Goodhart Law over an
-  explicit `n`-round adaptive `IsProxyRLVRLoop` (`Grounding.Transcript δ ω n`): uniform
-  in `n`, `I(X_real; Z) - I(X_real; Y) ≤ I(X_real; X_sim | Y)` and
-  `H(X_real | Y, X_sim) ≤ H(X_real | Z)`.
+  explicit `n`-round adaptive `IsProxyRLVRLoop` (`Grounding.Transcript δ ω n`) against a
+  static finite proxy state `X_sim`: uniform in `n`, `I(X_real; Z) - I(X_real; Y) ≤ I(X_real; X_sim | Y)`
+  and `H(X_real | Y, X_sim) ≤ H(X_real | Z)` (allowing `A_t` and `Z` white-box access to
+  `X_sim`, strictly subsuming black-box RLVR kernels).
 * `refinery_vs_substrate_separation_witness` (`C10`) — finite witness with two
   conditionally i.i.d. draws `(Z₁, Z₂)` from a single stochastic kernel on `W₁`,
   separating intra-substrate multi-sample recovery (`I(X; Z₁) < I(X; Z₁, Z₂) ≤ I(X; W₁)`)
@@ -372,8 +383,9 @@ theorem dual_watanabe_eq (P : FinDist (α × ρ × (ι → β))) :
   linarith
 
 /-- **C3 — Simultaneous `k × m` Fan-In / Fan-Out Conservation Law:**
-    eliminating `I(X^k; Z^m | R)` via `conditional_watanabe_eq` on both sides yields
-    a single bilinear identity unifying Paper 2 (`ι₂ = Unit, ρ = Unit`) and
+    a linear corollary of `C1` (`conditional_watanabe_eq`) and `C2` (`dual_watanabe_eq`)
+    eliminating `I(X^k; Z^m | R)` to yield a single bi-indexed (two-way) identity
+    unifying unconditional Paper 2 (recovered at `ι₂ = Unit, ρ = Unit`) and
     Paper 3 (`ι₁ = Unit`). -/
 theorem fanin_fanout_conservation (P : FinDist ((ι₁ → α) × ρ × (ι₂ → β))) :
     (∑ i : ι₁, I_cond (P.map (fun (x, r, z) => (x i, r, z)))) -
@@ -430,11 +442,13 @@ theorem substrate_signal_ceiling (P : FinDist (α × (ρ × ω) × γ)) (hM : P.
   have hQ2nn : 0 ≤ I_cond Q2 := I_cond_nonneg Q2
   linarith
 
-/-- **C5 — Upstream-Pipeline / Distillation Monoculture:** if downstream models `W`
-    (instantiable at `W : ι → ω₀`, whether multiple architectures trained on one closed
-    lab data lake or open-weight models distilled from one teacher `U`) satisfy
-    `X → U → W` and outputs satisfy `X → (U, W) → Z`, then empirical signal stays
-    capped at `I(X; U)` and residual uncertainty stays floored at `H(X | U)`. -/
+/-- **C5 — Upstream-Pipeline / Distillation Monoculture:** a 2-lemma corollary of
+    `Grounding.synthetic_augmentation_zero_gain` and `Grounding.mi_dpi` bundling all
+    shared upstream empirical inputs in `U`. If downstream models `W` (instantiable at
+    `W : ι → ω₀`, whether multiple architectures trained on one closed lab data lake or
+    open-weight models distilled from one teacher `U`) satisfy `X → U → W` and outputs
+    satisfy `X → (U, W) → Z`, then empirical signal stays capped at `I(X; U)` and
+    residual uncertainty stays floored at `H(X | U)`. -/
 theorem upstream_pipeline_monoculture
     (P : FinDist (α × (υ × ω) × γ))
     (hUW : P.margXY.IsMarkov) (hWZ : P.IsMarkov) :
@@ -443,6 +457,65 @@ theorem upstream_pipeline_monoculture
   have hmi := mi_dpi P hWZ
   have hcond := cond_entropy_dpi P hWZ
   exact ⟨by linarith [haug.1], by linarith [haug.2]⟩
+
+/-- **C5b — Conditional Upstream-Pipeline / Distillation Monoculture:** closes the
+    test-time prompt/RAG conditioning loophole in `C5` by conditioning on shared
+    context `R`. Under `X → (R, U) → W` and `X → ((R, U), W) → Z`, downstream
+    conditional mutual information cannot exceed the upstream ceiling:
+    `I(X; Z | R) ≤ I(X; U | R)`. -/
+theorem upstream_pipeline_monoculture_cond
+    (P : FinDist (α × ((ρ × υ) × ω) × γ))
+    (hUW : P.margXY.IsMarkov) (hWZ : P.IsMarkov) :
+    I_cond (P.map (fun (x, ((r, _), _), z) => (x, r, z))) ≤
+      I_cond (P.map (fun (x, ((r, u), _), _) => (x, r, u))) := by
+  let eMid : (ρ × υ) × ω ≃ ρ × (υ × ω) := Equiv.prodAssoc ρ υ ω
+  let P' : FinDist (α × (ρ × (υ × ω)) × γ) :=
+    P.map (fun (x, ((r, u), w), z) => (x, (r, (u, w)), z))
+  have hP' : H P' = H P :=
+    H_map_of_equiv P (Equiv.prodCongr (Equiv.refl α) (Equiv.prodCongr eMid (Equiv.refl γ)))
+      (fun ⟨_, ⟨⟨_, _⟩, _⟩, _⟩ => rfl)
+  have hP'XY : H P'.margXY = H P.margXY := by
+    rw [margXY_eq_map, map_comp, margXY_eq_map]
+    exact H_map_equiv P (Equiv.prodCongr (Equiv.refl α) eMid) (fun ⟨_, ⟨⟨_, _⟩, _⟩, _⟩ => rfl)
+  have hP'YZ : H P'.margYZ = H P.margYZ := by
+    rw [margYZ_eq_map, map_comp, margYZ_eq_map]
+    exact H_map_equiv P (Equiv.prodCongr eMid (Equiv.refl γ)) (fun ⟨_, ⟨⟨_, _⟩, _⟩, _⟩ => rfl)
+  have hP'Y : H P'.margY = H P.margY := by
+    rw [margY_eq_map, map_comp, margY_eq_map]
+    exact H_map_equiv P eMid (fun ⟨_, ⟨⟨_, _⟩, _⟩, _⟩ => rfl)
+  have hM' : P'.IsMarkov := by
+    rw [← I_cond_eq_zero_iff_isMarkov]
+    have hP0 : I_cond P = 0 := I_cond_eq_zero_of_isMarkov hWZ
+    unfold I_cond at *
+    linarith
+  have hceil := substrate_signal_ceiling P' hM'
+  have hXZ : P'.map (fun (x, (r, _), z) => (x, r, z)) =
+      P.map (fun (x, ((r, _), _), z) => (x, r, z)) := by
+    rw [map_comp]
+    rfl
+  rw [hXZ] at hceil
+  let Q_RU : FinDist (α × ρ × υ) := P.map (fun (x, ((r, u), _), _) => (x, r, u))
+  have hXY_eq : P'.margXY.margXY = Q_RU.margXY := by
+    rw [margXY_eq_map, margXY_eq_map, margXY_eq_map, map_comp, map_comp, map_comp]
+    rfl
+  have hY_eq : P'.margXY.margY = Q_RU.margY := by
+    rw [margY_eq_map, margXY_eq_map, margY_eq_map, map_comp, map_comp, map_comp]
+    rfl
+  have hQRU_eq : Q_RU = P.margXY.margXY := by
+    rw [margXY_eq_map, margXY_eq_map, map_comp]
+    rfl
+  have hQRU_YZ : Q_RU.margYZ = P.margXY.margY := by
+    rw [margYZ_eq_map, margY_eq_map, margXY_eq_map, map_comp, map_comp]
+    rfl
+  have hP'XY_YZ : H P'.margXY.margYZ = H P.margXY.margYZ := by
+    rw [margYZ_eq_map, margXY_eq_map, map_comp, map_comp, margYZ_eq_map, margXY_eq_map, map_comp]
+    exact H_map_equiv P eMid (fun ⟨_, ⟨⟨_, _⟩, _⟩, _⟩ => rfl)
+  have hUW0 : I_cond P.margXY = 0 := I_cond_eq_zero_of_isMarkov hUW
+  have hchain : I_cond P'.margXY = I_cond Q_RU := by
+    unfold I_cond at *
+    rw [hXY_eq, hY_eq, hP'XY_YZ, hP'XY, hQRU_YZ, hQRU_eq]
+    linarith
+  linarith
 
 private theorem H_cond_drop_markov {α₁ ρ₁ ω₁ γ₁ : Type*}
     [Fintype α₁] [Fintype ρ₁] [Fintype ω₁] [Fintype γ₁]
@@ -533,15 +606,20 @@ theorem substrate_error_coupling_eq
   rw [hQXY, hIQ, hTC_Q] at hw
   linarith
 
-/-- **C6b — Unconditional Linear Error-Coupling Growth (`Θ(m)`):** under `X → (R, W) → Z`
+/-- **C6b — Unconditional Linear Error-Coupling Growth (`Ω(m)`):** under `X → (R, W) → Z`
     (with *no* conditional-independence assumption among draws), if each agent carries
     per-agent substrate artifact `I(W; Z_j | R, X) ≥ β₀`, then conditional error coupling
-    grows linearly in agent count: `TC(Z | R, X) ≥ |ι| · β₀ - H(W | R, X)`. -/
+    satisfies both the `Ω(m)` lower bound `|ι| · β₀ - H(W | R, X) ≤ TC(Z | R, X)` and
+    the matching upper bound `TC(Z | R, X) ≤ ∑ j, H(Z_j | R, X)`.
+    Non-vacuity (`|ι| · β₀ > H(W | R, X)`) applies to bounded-entropy per-query latent
+    bottlenecks `W`, not high-dimensional raw weight tensors. -/
 theorem substrate_coupling_linear_growth
     (P : FinDist (α × (ρ × ω) × (ι → β))) (hM : P.IsMarkov) (β₀ : ℝ)
     (hβ : ∀ j : ι, β₀ ≤ I_cond (P.map (fun (x, (r, w), z) => (w, (r, x), z j)))) :
     (Fintype.card ι : ℝ) * β₀ - H_cond (P.map (fun (x, (r, w), _) => (w, (r, x)))) ≤
-      TC_cond (P.map (fun (x, (r, _), z) => (z, (r, x)))) := by
+      TC_cond (P.map (fun (x, (r, _), z) => (z, (r, x)))) ∧
+    TC_cond (P.map (fun (x, (r, _), z) => (z, (r, x)))) ≤
+      ∑ j : ι, H_cond (P.map (fun (x, (r, _), z) => (z j, (r, x)))) := by
   have heq := substrate_error_coupling_eq P hM
   have hTCnn : 0 ≤ TC_cond (P.map (fun (_, (r, w), z) => (z, (r, w)))) := TC_cond_nonneg _
   have hsum : (Fintype.card ι : ℝ) * β₀ ≤
@@ -562,7 +640,16 @@ theorem substrate_coupling_linear_growth
     dsimp only [FinDist.margYZ]
     linarith
   rw [hQXY] at hIle
-  linarith
+  have hub : TC_cond (P.map (fun (x, (r, _), z) => (z, (r, x)))) ≤
+      ∑ j : ι, H_cond (P.map (fun (x, (r, _), z) => (z j, (r, x)))) := by
+    have hnn : 0 ≤ H_cond (P.map (fun (x, (r, _), z) => (z, (r, x)))) := H_cond_nonneg _
+    have hcoord : ∀ j : ι,
+        (P.map (fun (x, (r, _), z) => (z, (r, x)))).map (fun (z, rx) => (z j, rx)) =
+          P.map (fun (x, (r, _), z) => (z j, (r, x))) := fun j => by rw [map_comp]; rfl
+    unfold TC_cond
+    simp_rw [hcoord]
+    linarith
+  exact ⟨by linarith, hub⟩
 
 /-- Naive conditionally-independent joint model `Q_naive(x, r, z) = P(x, r) · ∏ j P(z_j | r, x)`
     constructed from the true marginals of `P : FinDist (α × ρ × (ι → β))`. -/
@@ -856,46 +943,78 @@ theorem naive_pooling_excess_log_loss_eq (P : FinDist (α × ρ × (ι → β)))
   exact ⟨hCov, hAC_YZ, hId, by linarith, by constructor <;> intro h <;> linarith⟩
 
 /-- **C8a — General Convergence-Trap Divergence for Noisy Correlated Draws:**
-    for uniform `X : Bool`, shared binary substrate `W : Bool` with error probability
-    `η = P(W ≠ X) ∈ (0, 1/2)`, and arbitrary `m` binary judges `Z : ι → Bool`
-    (with *no* conditional-independence assumption among `Z_j`!) whose marginals have
-    symmetric error rates `P(Z_j = !b | X = b) = η_j ∈ (0, 1/2)` and conditional
-    substrate disagreement `P(Z_j ≠ W, W ≠ X) ≤ ε · η` (`ε < 1/2`):
+    for an arbitrary binary prior `p₀ = P(X = true) ∈ (0, 1)`, any auxiliary binary
+    event variable `W : Bool` (no Markov condition needed) with disagreement mass
+    `η = P(W ≠ X)`, and arbitrary `m` binary judges `Z : ι → Bool` (with *no*
+    conditional-independence assumption among `Z_j`) having asymmetric per-judge
+    error rates `α_j = P(Z_j = false | X = true)` and `β_j = P(Z_j = true | X = false)`
+    with `α_j + β_j < 1` and conditional disagreement `P(Z_j ≠ W, W ≠ X) ≤ ε · η`:
     naive conditional-independence pooling suffers expected log-loss at least
-    `η · (1 - 2 ε) · ∑ j, ln((1 - η_j) / η_j)` (diverging linearly as `Ω(m)`). -/
+    `η · ∑ j, ((1 - ε) L_min(j) - ε L_max(j)) - η · |ln(p₀ / (1 - p₀))|`,
+    where `L_min(j) = min(ln((1 - β_j)/α_j), ln((1 - α_j)/β_j))` and
+    `L_max(j) = max(ln((1 - β_j)/α_j), ln((1 - α_j)/β_j))`.
+    Non-trivial linear `Ω(m)` growth requires `η > 0` and `(1 - ε) L_min > ε L_max`. -/
 theorem convergence_trap_noisy_draws
     (P : FinDist (Bool × Bool × (ι → Bool)))
-    (η ε : ℝ) (η_j : ι → ℝ)
-    (hX : ∀ b : Bool, P.margX.prob b = 1 / 2)
+    (p₀ η ε : ℝ) (α_j β_j : ι → ℝ)
+    (hp₀0 : 0 < p₀) (hp₀1 : p₀ < 1)
+    (hX : P.margX.prob true = p₀)
     (hη_eq : (∑ p : Bool × Bool × (ι → Bool), if p.1 ≠ p.2.1 then P.prob p else 0) = η)
-    (hη_j_bounds : ∀ j : ι, 0 < η_j j ∧ η_j j < 1 / 2)
-    (hη_j_sym : ∀ (j : ι) (b : Bool),
-      (P.map (fun (x, _, z) => (x, z j))).prob (b, !b) = η_j j / 2)
+    (hαβ : ∀ j : ι, 0 < α_j j ∧ 0 < β_j j ∧ α_j j + β_j j < 1)
+    (hα_marg : ∀ j : ι,
+      (P.map (fun (x, _, z) => (x, z j))).prob (true, false) = p₀ * α_j j)
+    (hβ_marg : ∀ j : ι,
+      (P.map (fun (x, _, z) => (x, z j))).prob (false, true) = (1 - p₀) * β_j j)
     (hε : ∀ j : ι,
       (∑ p : Bool × Bool × (ι → Bool),
         if p.1 ≠ p.2.1 ∧ p.2.2 j ≠ p.2.1 then P.prob p else 0) ≤ ε * η) :
     let P_XZ : FinDist (Bool × Unit × (ι → Bool)) := P.map (fun (x, _, z) => (x, (), z))
-    η * (1 - 2 * ε) * (∑ j : ι, Real.log ((1 - η_j j) / η_j j)) ≤
+    let L_min := fun j => min (Real.log ((1 - β_j j) / α_j j)) (Real.log ((1 - α_j j) / β_j j))
+    let L_max := fun j => max (Real.log ((1 - β_j j) / α_j j)) (Real.log ((1 - α_j j) / β_j j))
+    η * (∑ j : ι, ((1 - ε) * L_min j - ε * L_max j)) - η * |Real.log (p₀ / (1 - p₀))| ≤
       expectedLogLoss P_XZ (naivePoolKernel P_XZ) := by
-  intro P_XZ
-  have hPXZ_XY : ∀ b : Bool, P_XZ.margXY.prob (b, ()) = 1 / 2 := by
-    intro b
-    have h1 : P_XZ.margXY.prob (b, ()) = P_XZ.margX.prob b := by
+  intro P_XZ L_min L_max
+  have hX_false : P.margX.prob false = 1 - p₀ := by
+    have hsum := P.margX.sum_eq_one
+    rw [Fintype.sum_bool, hX] at hsum
+    linarith
+  let px : Bool → ℝ := fun x =>
+    match x with
+    | true => p₀
+    | false => 1 - p₀
+  have hpx_pos : ∀ x : Bool, 0 < px x := by
+    intro x
+    cases x <;> dsimp only [px] <;> linarith
+  have hX_all : ∀ x : Bool, P.margX.prob x = px x := by
+    intro x
+    cases x <;> simp [px, hX, hX_false]
+  have hPXZ_XY : ∀ x : Bool, P_XZ.margXY.prob (x, ()) = px x := by
+    intro x
+    have h1 : P_XZ.margXY.prob (x, ()) = P_XZ.margX.prob x := by
       rw [← P_XZ.margXY_fst]
-      change P_XZ.margXY.prob (b, ()) = ∑ u : Unit, P_XZ.margXY.prob (b, u)
+      change P_XZ.margXY.prob (x, ()) = ∑ u : Unit, P_XZ.margXY.prob (x, u)
       simp
     have h2 : P_XZ.margX = P.margX := by
       change P_XZ.fst = P.fst
       rw [fst_eq_map, fst_eq_map, map_comp]
       rfl
-    rw [h1, h2, hX b]
-  have hPXZ_j : ∀ (j : ι) (b c : Bool),
-      (P_XZ.map (fun (x', r', z') => (x', r', z' j))).prob (b, (), c) =
-        if c = b then (1 - η_j j) / 2 else η_j j / 2 := by
-    intro j b c
+    rw [h1, h2, hX_all x]
+  let qFac : Bool → ι → Bool → ℝ := fun x j c =>
+    match x, c with
+    | true, true => 1 - α_j j
+    | true, false => α_j j
+    | false, true => β_j j
+    | false, false => 1 - β_j j
+  have hqFac_pos : ∀ (x : Bool) (j : ι) (c : Bool), 0 < qFac x j c := by
+    intro x j c
+    have ⟨hα, hβ, hsum⟩ := hαβ j
+    cases x <;> cases c <;> dsimp only [qFac] <;> linarith
+  have hPXZ_j : ∀ (j : ι) (x c : Bool),
+      (P_XZ.map (fun (x', r', z') => (x', r', z' j))).prob (x, (), c) = px x * qFac x j c := by
+    intro j x c
     let P2j := P.map (fun (x, _, z) => (x, z j))
-    have hEq_prob : (P_XZ.map (fun (x', r', z') => (x', r', z' j))).prob (b, (), c) =
-        P2j.prob (b, c) := by
+    have hEq_prob : (P_XZ.map (fun (x', r', z') => (x', r', z' j))).prob (x, (), c) =
+        P2j.prob (x, c) := by
       let e : Bool × Bool ≃ Bool × Unit × Bool :=
         { toFun := fun (x, y) => (x, (), y)
           invFun := fun (x, _, y) => (x, y)
@@ -907,42 +1026,37 @@ theorem convergence_trap_noisy_draws
       rw [hmap]
       rfl
     rw [hEq_prob]
-    have hsum_b : P2j.prob (b, b) + P2j.prob (b, !b) = 1 / 2 := by
+    have hsum_x : P2j.prob (x, true) + P2j.prob (x, false) = px x := by
       have hfst : P2j.fst = P.margX := by
         change P2j.fst = P.fst
         rw [fst_eq_map, fst_eq_map, map_comp]
         rfl
-      have h1 : P2j.fst.prob b = 1 / 2 := by rw [hfst, hX b]
-      change (∑ c' : Bool, P2j.prob (b, c')) = 1 / 2 at h1
+      have h1 : P2j.fst.prob x = px x := by rw [hfst, hX_all x]
+      change (∑ c' : Bool, P2j.prob (x, c')) = px x at h1
       rw [Fintype.sum_bool] at h1
-      cases b <;> simp only [Bool.not_true, Bool.not_false] <;> linarith
-    have hnot : P2j.prob (b, !b) = η_j j / 2 := hη_j_sym j b
-    by_cases hcb : c = b
-    · subst hcb
-      simp only [↓reduceIte]
+      exact h1
+    cases x <;> cases c
+    · have hβ := hβ_marg j
+      dsimp only [P2j, px, qFac] at hsum_x ⊢
       linarith
-    · have hc_eq : c = !b := by cases b <;> cases c <;> simp at hcb ⊢
-      subst hc_eq
-      simp only [hcb, ↓reduceIte]
-      exact hnot
+    · simpa [P2j, px, qFac] using hβ_marg j
+    · simpa [P2j, px, qFac] using hα_marg j
+    · have hα := hα_marg j
+      dsimp only [P2j, px, qFac] at hsum_x ⊢
+      linarith
   let Q := naiveIndepJoint P_XZ
   have hQ_prob : ∀ (x : Bool) (z : ι → Bool),
-      Q.prob (x, (), z) = (1 / 2) * ∏ j : ι, (if z j = x then 1 - η_j j else η_j j) := by
+      Q.prob (x, (), z) = px x * ∏ j : ι, qFac x j (z j) := by
     intro x z
     dsimp only [Q, naiveIndepJoint]
-    rw [hPXZ_XY x]
-    have hne : (1 / 2 : ℝ) ≠ 0 := by norm_num
-    rw [if_neg hne]
+    rw [hPXZ_XY x, if_neg (hpx_pos x).ne']
     congr 1
     refine Finset.prod_congr rfl fun j _ => ?_
-    rw [hPXZ_j j x (z j)]
-    split_ifs <;> ring
+    rw [hPXZ_j j x (z j), mul_div_cancel_left₀ _ (hpx_pos x).ne']
   have hQ_pos : ∀ (x : Bool) (z : ι → Bool), 0 < Q.prob (x, (), z) := by
     intro x z
     rw [hQ_prob]
-    refine mul_pos (by norm_num) (Finset.prod_pos fun j _ => ?_)
-    have ⟨h0, h1⟩ := hη_j_bounds j
-    split_ifs <;> linarith
+    exact mul_pos (hpx_pos x) (Finset.prod_pos fun j _ => hqFac_pos x j (z j))
   have hQ_YZ : ∀ (x : Bool) (z : ι → Bool),
       Q.margYZ.prob ((), z) = Q.prob (x, (), z) + Q.prob (!x, (), z) := by
     intro x z
@@ -972,41 +1086,66 @@ theorem convergence_trap_noisy_draws
     refine Real.log_nonneg ?_
     rw [one_le_div (hQ_pos x z)]
     linarith [hQ_pos (!x) z]
-  let ℓ : ι → ℝ := fun j => Real.log ((1 - η_j j) / η_j j)
-  have hℓ_pos : ∀ j : ι, 0 < ℓ j := by
+  have hla_pos : ∀ j : ι, 0 < Real.log ((1 - β_j j) / α_j j) := by
     intro j
-    have ⟨h0, h1⟩ := hη_j_bounds j
+    have ⟨hα, _, hsum⟩ := hαβ j
     refine Real.log_pos ?_
-    rw [one_lt_div h0]
+    rw [one_lt_div hα]
+    linarith
+  have hlb_pos : ∀ j : ι, 0 < Real.log ((1 - α_j j) / β_j j) := by
+    intro j
+    have ⟨_, hβ, hsum⟩ := hαβ j
+    refine Real.log_pos ?_
+    rw [one_lt_div hβ]
+    linarith
+  have hLsum_nonneg : ∀ j : ι, 0 ≤ L_min j + L_max j := by
+    intro j
+    have hmin : 0 < L_min j := lt_min (hla_pos j) (hlb_pos j)
+    have hmax : 0 < L_max j := lt_max_of_lt_left (hla_pos j)
     linarith
   have hL_ge : ∀ (x : Bool) (z : ι → Bool),
-      (∑ j : ι, if z j ≠ x then ℓ j else -ℓ j) ≤ L x z := by
+      -|Real.log (p₀ / (1 - p₀))| + (∑ j : ι, if z j ≠ x then L_min j else -L_max j) ≤ L x z := by
     intro x z
     have hq1 := hQ_pos x z
     have hq2 := hQ_pos (!x) z
     have hratio : Q.prob (!x, (), z) / Q.prob (x, (), z) =
-        ∏ j : ι, ((if z j = !x then 1 - η_j j else η_j j) /
-          (if z j = x then 1 - η_j j else η_j j)) := by
-      rw [hQ_prob (!x) z, hQ_prob x z, mul_div_mul_left _ _ (by norm_num), Finset.prod_div_distrib]
-    have hfac_ne : ∀ j ∈ Finset.univ,
-        (if z j = !x then 1 - η_j j else η_j j) / (if z j = x then 1 - η_j j else η_j j) ≠ 0 := by
-      intro j _
-      have ⟨h0, h1⟩ := hη_j_bounds j
-      refine div_ne_zero ?_ ?_ <;> (split_ifs <;> linarith)
+        (px (!x) / px x) * ∏ j : ι, (qFac (!x) j (z j) / qFac x j (z j)) := by
+      rw [hQ_prob (!x) z, hQ_prob x z, mul_div_mul_comm, Finset.prod_div_distrib]
+    have hfac_ne : ∀ j ∈ Finset.univ, qFac (!x) j (z j) / qFac x j (z j) ≠ 0 :=
+      fun j _ => div_ne_zero (hqFac_pos (!x) j (z j)).ne' (hqFac_pos x j (z j)).ne'
+    have hprod_ne : (∏ j : ι, qFac (!x) j (z j) / qFac x j (z j)) ≠ 0 :=
+      Finset.prod_ne_zero_iff.mpr hfac_ne
     have hlog_ratio : Real.log (Q.prob (!x, (), z) / Q.prob (x, (), z)) =
-        ∑ j : ι, if z j ≠ x then ℓ j else -ℓ j := by
-      rw [hratio, Real.log_prod hfac_ne]
-      refine Finset.sum_congr rfl fun j _ => ?_
+        Real.log (px (!x) / px x) + ∑ j : ι, Real.log (qFac (!x) j (z j) / qFac x j (z j)) := by
+      rw [hratio, Real.log_mul (div_ne_zero (hpx_pos (!x)).ne' (hpx_pos x).ne') hprod_ne,
+        Real.log_prod hfac_ne]
+    have hprior : -|Real.log (p₀ / (1 - p₀))| ≤ Real.log (px (!x) / px x) := by
+      cases x
+      · exact neg_abs_le _
+      · change -|Real.log (p₀ / (1 - p₀))| ≤ Real.log ((1 - p₀) / p₀)
+        have hinv : Real.log ((1 - p₀) / p₀) = -Real.log (p₀ / (1 - p₀)) := by
+          rw [← inv_div, Real.log_inv]
+        rw [hinv]
+        linarith [le_abs_self (Real.log (p₀ / (1 - p₀)))]
+    have hterms : (∑ j : ι, if z j ≠ x then L_min j else -L_max j) ≤
+        ∑ j : ι, Real.log (qFac (!x) j (z j) / qFac x j (z j)) := by
+      refine Finset.sum_le_sum fun j _ => ?_
       cases x <;> cases z j
-      · simp only [Bool.not_false, Bool.false_eq_true, ↓reduceIte, ne_eq, not_true_eq_false]
+      · simp only [ne_eq, not_true_eq_false, ↓reduceIte, Bool.not_false, qFac]
         rw [← inv_div, Real.log_inv]
-      · simp only [Bool.not_false, Bool.true_eq_false, ↓reduceIte, ne_eq, not_false_eq_true, ℓ]
-      · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, ne_eq, not_false_eq_true, ℓ]
-      · simp only [Bool.not_true, Bool.true_eq_false, ↓reduceIte, ne_eq, not_true_eq_false]
+        exact neg_le_neg (le_max_left _ _)
+      · simp only [ne_eq, Bool.true_eq_false, not_false_eq_true, ↓reduceIte, Bool.not_false, qFac]
+        exact min_le_right _ _
+      · simp only [ne_eq, Bool.false_eq_true, not_false_eq_true, ↓reduceIte, Bool.not_true, qFac]
+        exact min_le_left _ _
+      · simp only [ne_eq, not_true_eq_false, ↓reduceIte, Bool.not_true, qFac]
         rw [← inv_div, Real.log_inv]
-    rw [← hlog_ratio, hL_eq]
-    refine Real.log_le_log (div_pos hq2 hq1) ?_
-    exact div_le_div_of_nonneg_right (by linarith) hq1.le
+        exact neg_le_neg (le_max_right _ _)
+    have hlog_le : Real.log (Q.prob (!x, (), z) / Q.prob (x, (), z)) ≤ L x z := by
+      rw [hL_eq]
+      refine Real.log_le_log (div_pos hq2 hq1) ?_
+      exact div_le_div_of_nonneg_right (by linarith) hq1.le
+    linarith
   have hloss_eq : expectedLogLoss P_XZ (naivePoolKernel P_XZ) =
       ∑ p : Bool × Bool × (ι → Bool), P.prob p * L p.1 p.2.2 := by
     unfold expectedLogLoss
@@ -1026,7 +1165,10 @@ theorem convergence_trap_noisy_draws
     exact sum_map_mul P (fun p => (p.1, (), p.2.2)) (fun q => L q.1 q.2.2)
   have hstep1 :
       (∑ p : Bool × Bool × (ι → Bool),
-        if p.1 ≠ p.2.1 then P.prob p * (∑ j : ι, if p.2.2 j ≠ p.1 then ℓ j else -ℓ j) else 0) ≤
+        if p.1 ≠ p.2.1 then
+          P.prob p * (-|Real.log (p₀ / (1 - p₀))| +
+            ∑ j : ι, if p.2.2 j ≠ p.1 then L_min j else -L_max j)
+        else 0) ≤
       expectedLogLoss P_XZ (naivePoolKernel P_XZ) := by
     rw [hloss_eq]
     refine Finset.sum_le_sum fun p _ => ?_
@@ -1035,50 +1177,125 @@ theorem convergence_trap_noisy_draws
     · exact mul_nonneg (P.nonneg p) (hL_nonneg p.1 p.2.2)
   have hrewrite :
       (∑ p : Bool × Bool × (ι → Bool),
-        if p.1 ≠ p.2.1 then P.prob p * (∑ j : ι, if p.2.2 j ≠ p.1 then ℓ j else -ℓ j) else 0) =
-      ∑ j : ι, ℓ j * ((∑ p : Bool × Bool × (ι → Bool), if p.1 ≠ p.2.1 then P.prob p else 0) -
-        2 * (∑ p : Bool × Bool × (ι → Bool),
-          if p.1 ≠ p.2.1 ∧ p.2.2 j ≠ p.2.1 then P.prob p else 0)) := by
+        if p.1 ≠ p.2.1 then
+          P.prob p * (-|Real.log (p₀ / (1 - p₀))| +
+            ∑ j : ι, if p.2.2 j ≠ p.1 then L_min j else -L_max j)
+        else 0) =
+      (∑ j : ι, (L_min j * (∑ p : Bool × Bool × (ι → Bool), if p.1 ≠ p.2.1 then P.prob p else 0) -
+        (L_min j + L_max j) * (∑ p : Bool × Bool × (ι → Bool),
+          if p.1 ≠ p.2.1 ∧ p.2.2 j ≠ p.2.1 then P.prob p else 0))) -
+      (∑ p : Bool × Bool × (ι → Bool), if p.1 ≠ p.2.1 then P.prob p else 0) *
+        |Real.log (p₀ / (1 - p₀))| := by
     have hpt : ∀ p : Bool × Bool × (ι → Bool),
-        (if p.1 ≠ p.2.1 then P.prob p * (∑ j : ι, if p.2.2 j ≠ p.1 then ℓ j else -ℓ j) else 0) =
-        ∑ j : ι, (ℓ j * (if p.1 ≠ p.2.1 then P.prob p else 0) -
-          ℓ j * (2 * (if p.1 ≠ p.2.1 ∧ p.2.2 j ≠ p.2.1 then P.prob p else 0))) := by
+        (if p.1 ≠ p.2.1 then
+          P.prob p * (-|Real.log (p₀ / (1 - p₀))| +
+            ∑ j : ι, if p.2.2 j ≠ p.1 then L_min j else -L_max j)
+        else 0) =
+        (∑ j : ι, (L_min j * (if p.1 ≠ p.2.1 then P.prob p else 0) -
+          (L_min j + L_max j) * (if p.1 ≠ p.2.1 ∧ p.2.2 j ≠ p.2.1 then P.prob p else 0))) -
+        (if p.1 ≠ p.2.1 then P.prob p else 0) * |Real.log (p₀ / (1 - p₀))| := by
       rintro ⟨x, w, z⟩
       cases x <;> cases w
       · simp
       · simp only [ne_eq, Bool.false_eq_true, not_false_eq_true, ↓reduceIte, true_and,
-          Finset.mul_sum]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        rcases Bool.eq_false_or_eq_true (z j) with hzj | hzj <;>
-          simp only [hzj, Bool.false_eq_true, Bool.true_eq_false, not_true_eq_false,
-            not_false_eq_true, ↓reduceIte] <;>
-          ring
+          mul_add, Finset.mul_sum]
+        have hsum_eq :
+            (∑ j : ι, P.prob (false, true, z) * (if z j ≠ false then L_min j else -L_max j)) =
+            ∑ j : ι, (L_min j * P.prob (false, true, z) -
+              (L_min j + L_max j) * (if z j ≠ true then P.prob (false, true, z) else 0)) := by
+          refine Finset.sum_congr rfl fun j _ => ?_
+          rcases Bool.eq_false_or_eq_true (z j) with hzj | hzj <;> simp [hzj] <;> ring
+        rw [hsum_eq]
+        ring
       · simp only [ne_eq, Bool.true_eq_false, not_false_eq_true, ↓reduceIte, true_and,
-          Finset.mul_sum]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        rcases Bool.eq_false_or_eq_true (z j) with hzj | hzj <;>
-          simp only [hzj, Bool.false_eq_true, Bool.true_eq_false, not_true_eq_false,
-            not_false_eq_true, ↓reduceIte] <;>
-          ring
+          mul_add, Finset.mul_sum]
+        have hsum_eq :
+            (∑ j : ι, P.prob (true, false, z) * (if z j ≠ true then L_min j else -L_max j)) =
+            ∑ j : ι, (L_min j * P.prob (true, false, z) -
+              (L_min j + L_max j) * (if z j ≠ false then P.prob (true, false, z) else 0)) := by
+          refine Finset.sum_congr rfl fun j _ => ?_
+          rcases Bool.eq_false_or_eq_true (z j) with hzj | hzj <;> simp [hzj] <;> ring
+        rw [hsum_eq]
+        ring
       · simp
     simp_rw [hpt]
-    rw [Finset.sum_comm]
+    rw [Finset.sum_sub_distrib, Finset.sum_comm, ← Finset.sum_mul]
+    congr 1
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum]
-    ring
+    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
   calc
-    η * (1 - 2 * ε) * (∑ j : ι, ℓ j)
-      = ∑ j : ι, ℓ j * (η - 2 * (ε * η)) := by
+    η * (∑ j : ι, ((1 - ε) * L_min j - ε * L_max j)) - η * |Real.log (p₀ / (1 - p₀))|
+      = (∑ j : ι, (L_min j * η - (L_min j + L_max j) * (ε * η))) -
+          η * |Real.log (p₀ / (1 - p₀))| := by
         rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        ring
-    _ ≤ ∑ j : ι, ℓ j * ((∑ p : Bool × Bool × (ι → Bool), if p.1 ≠ p.2.1 then P.prob p else 0) -
-          2 * (∑ p : Bool × Bool × (ι → Bool),
-            if p.1 ≠ p.2.1 ∧ p.2.2 j ≠ p.2.1 then P.prob p else 0)) := by
-        refine Finset.sum_le_sum fun j _ => ?_
+        congr 1
+        refine Finset.sum_congr rfl fun j _ => by ring
+    _ ≤ (∑ j : ι, (L_min j * (∑ p : Bool × Bool × (ι → Bool), if p.1 ≠ p.2.1 then P.prob p else 0) -
+          (L_min j + L_max j) * (∑ p : Bool × Bool × (ι → Bool),
+            if p.1 ≠ p.2.1 ∧ p.2.2 j ≠ p.2.1 then P.prob p else 0))) -
+          (∑ p : Bool × Bool × (ι → Bool), if p.1 ≠ p.2.1 then P.prob p else 0) *
+            |Real.log (p₀ / (1 - p₀))| := by
         rw [hη_eq]
-        exact mul_le_mul_of_nonneg_left (by linarith [hε j]) (hℓ_pos j).le
+        have hsum_le :
+            (∑ j : ι, (L_min j * η - (L_min j + L_max j) * (ε * η))) ≤
+            ∑ j : ι, (L_min j * η - (L_min j + L_max j) *
+              (∑ p : Bool × Bool × (ι → Bool),
+                if p.1 ≠ p.2.1 ∧ p.2.2 j ≠ p.2.1 then P.prob p else 0)) := by
+          refine Finset.sum_le_sum fun j _ => ?_
+          have hmul := mul_le_mul_of_nonneg_left (hε j) (hLsum_nonneg j)
+          linarith
+        linarith
     _ ≤ expectedLogLoss P_XZ (naivePoolKernel P_XZ) := by rw [← hrewrite]; exact hstep1
+
+/-- **C8a (Symmetric Linear Corollary):** specializing `convergence_trap_noisy_draws`
+    to a uniform prior `p₀ = 1/2`, symmetric per-judge error rates `α_j = β_j = η_j ≤ η̄ < 1/2`,
+    and `ε < 1/2` yields the explicit linear `Ω(m)` lower bound
+    `η · (1 - 2 ε) · |ι| · ln((1 - η̄) / η̄) ≤ expectedLogLoss`. -/
+theorem convergence_trap_symmetric_linear
+    (P : FinDist (Bool × Bool × (ι → Bool)))
+    (η ε ηbar : ℝ) (η_j : ι → ℝ)
+    (hX : P.margX.prob true = 1 / 2)
+    (hη_eq : (∑ p : Bool × Bool × (ι → Bool), if p.1 ≠ p.2.1 then P.prob p else 0) = η)
+    (hη_j : ∀ j : ι, 0 < η_j j ∧ η_j j ≤ ηbar)
+    (hηbar : ηbar < 1 / 2)
+    (hε_lt : ε < 1 / 2)
+    (hη_j_sym : ∀ (j : ι) (b : Bool),
+      (P.map (fun (x, _, z) => (x, z j))).prob (b, !b) = η_j j / 2)
+    (hε : ∀ j : ι,
+      (∑ p : Bool × Bool × (ι → Bool),
+        if p.1 ≠ p.2.1 ∧ p.2.2 j ≠ p.2.1 then P.prob p else 0) ≤ ε * η) :
+    let P_XZ : FinDist (Bool × Unit × (ι → Bool)) := P.map (fun (x, _, z) => (x, (), z))
+    η * (1 - 2 * ε) * (Fintype.card ι : ℝ) * Real.log ((1 - ηbar) / ηbar) ≤
+      expectedLogLoss P_XZ (naivePoolKernel P_XZ) := by
+  intro P_XZ
+  have hbound := convergence_trap_noisy_draws P (1 / 2) η ε η_j η_j
+    (by norm_num) (by norm_num) hX hη_eq
+    (fun j => ⟨(hη_j j).1, (hη_j j).1, by linarith [(hη_j j).2]⟩)
+    (fun j => by simpa [mul_comm, div_eq_mul_inv] using hη_j_sym j true)
+    (fun j => by norm_num; simpa [mul_comm, div_eq_mul_inv] using hη_j_sym j false)
+    hε
+  have hη_nn : 0 ≤ η := hη_eq ▸ Finset.sum_nonneg fun p _ => by
+    split_ifs; exact P.nonneg p; exact le_rfl
+  have hsum_le : (Fintype.card ι : ℝ) * Real.log ((1 - ηbar) / ηbar) ≤
+      ∑ j : ι, Real.log ((1 - η_j j) / η_j j) := by
+    rw [← nsmul_eq_mul, ← Finset.card_univ, ← Finset.sum_const]
+    refine Finset.sum_le_sum fun j _ => ?_
+    have ⟨h0, hle⟩ := hη_j j
+    have hbar0 : 0 < ηbar := lt_of_lt_of_le h0 hle
+    refine Real.log_le_log (div_pos (by linarith) hbar0) ?_
+    rw [div_le_div_iff₀ hbar0 h0]
+    nlinarith
+  have hmul := mul_le_mul_of_nonneg_left hsum_le (mul_nonneg hη_nn (by linarith : 0 ≤ 1 - 2 * ε))
+  have hsimp : η * (∑ j : ι, ((1 - ε) * min (Real.log ((1 - η_j j) / η_j j)) (Real.log ((1 - η_j j) / η_j j)) -
+      ε * max (Real.log ((1 - η_j j) / η_j j)) (Real.log ((1 - η_j j) / η_j j)))) -
+      η * |Real.log ((1 / 2 : ℝ) / (1 - 1 / 2))| =
+      η * (1 - 2 * ε) * ∑ j : ι, Real.log ((1 - η_j j) / η_j j) := by
+    simp only [min_self, max_self, show ((1 / 2 : ℝ) / (1 - 1 / 2)) = 1 by norm_num,
+      Real.log_one, abs_zero, mul_zero, sub_zero, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => by ring
+  dsimp only at hbound
+  rw [hsimp] at hbound
+  linarith
 
 private theorem const_ne_const_not {m : ℕ} (hm : 1 ≤ m) (x : Bool) :
     (fun _ : Fin m => x) ≠ (fun _ : Fin m => !x) := by
@@ -1326,17 +1543,27 @@ theorem convergence_trap_log_loss_divergence
         · subst hz; simp
         · simp [hz]
       rw [h0, zero_mul]
-    have hbound := convergence_trap_noisy_draws P3 η 0 (fun _ => η) hX hη_eq
-      (fun _ => ⟨hη0, hη1⟩) hη_j_sym hε
+    have hbound := convergence_trap_noisy_draws P3 (1 / 2) η 0 (fun _ => η) (fun _ => η)
+      (by norm_num) (by norm_num) (hX true) hη_eq
+      (fun _ => ⟨hη0, hη0, by linarith⟩)
+      (fun j => by simpa [mul_comm, div_eq_mul_inv] using hη_j_sym j true)
+      (fun j => by norm_num; simpa [mul_comm, div_eq_mul_inv] using hη_j_sym j false)
+      hε
     dsimp only at hbound
     rw [hmap] at hbound
-    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hbound
+    simp only [min_self, max_self, sub_zero, zero_mul, one_mul,
+      show ((1 / 2 : ℝ) / (1 - 1 / 2)) = 1 by norm_num, Real.log_one, abs_zero, mul_zero,
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hbound
     linarith
 
-/-- Recursive `n`-round proxy-RLVR loop condition on `(X_real, (Y, X_sim), T_n)`:
-    at every round `t`, both the outgoing policy action `A_t` and the incoming proxy
-    verifier/simulator observation `O_t` are conditionally independent of `X_real`
-    given `(Y, X_sim)` and prior transcript `T_{t-1}`. -/
+/-- Recursive `n`-round proxy-RLVR loop condition on `(X_real, (Y, X_sim), T_n)`,
+    where `X_sim : σ` is a static finite random variable encoding the full proxy
+    verifier/simulator state: at every round `t`, the outgoing policy action `A_t`
+    is conditionally independent of `X_real` given `(Y, X_sim, T_{t-1})`, and the
+    incoming proxy verifier/simulator observation `O_t` is conditionally independent
+    of `X_real` given `(Y, X_sim, T_{t-1}, A_t)`. Allowing `A_t` (and the final
+    output `Z` in `proxy_simulator_saturation`) white-box access to `X_sim` strictly
+    subsumes black-box RLVR kernels. -/
 def IsProxyRLVRLoop : ∀ {n : ℕ}, FinDist (α × (β × σ) × Transcript δ ω n) → Prop
   | 0, _ => True
   | n + 1, P =>
@@ -1380,11 +1607,14 @@ private theorem proxy_loop_conservation :
     linarith
 
 /-- **C9 — Multi-Round Proxy / Simulator Saturation (Information-Theoretic Goodhart Law):**
-    across *any* `n : ℕ` adaptive RLVR / search rounds querying a proxy oracle/simulator
-    `X_sim` (`IsProxyRLVRLoop P.margXY`, `P.IsMarkov`), total empirical mutual information
-    gain about `X_real` beyond `Y` is uniformly capped by `I(X_real; X_sim | Y)` —
-    eliminating the `O(n)` growth of Paper 1's `multi_round_action_observation_conservation` —
-    and residual uncertainty stays floored at `H(X_real | Y, X_sim)`. -/
+    for a static finite random variable `X_sim : σ` encoding the full proxy
+    verifier/simulator state, across *any* `n : ℕ` adaptive RLVR / search rounds
+    querying `X_sim` (`IsProxyRLVRLoop P.margXY`, `P.IsMarkov` — note that allowing
+    both `A_t` and the final output `Z` white-box access to `X_sim` strictly subsumes
+    black-box RLVR kernels), total empirical mutual information gain about `X_real`
+    beyond `Y` is uniformly capped by `I(X_real; X_sim | Y)` — eliminating the `O(n)`
+    growth of Paper 1's `multi_round_action_observation_conservation` — and residual
+    uncertainty stays floored at `H(X_real | Y, X_sim)`. -/
 theorem proxy_simulator_saturation {n : ℕ}
     (P : FinDist (α × ((β × σ) × Transcript δ ω n) × γ))
     (hProxy : IsProxyRLVRLoop P.margXY) (hZ : P.IsMarkov) :
