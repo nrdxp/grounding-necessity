@@ -180,8 +180,8 @@ def build_tex(
 ]
 \addplot[black!55, densely dotted, line width=0.85pt, forget plot]
   coordinates {{(0, {h_u1:.4f}) (17.0, {h_u1:.4f})}};
-\node[black!70, font=\tiny, fill=white, inner sep=1pt, anchor=east]
-  at (axis cs:16.5, {h_u1 + 0.20:.4f}) {{$H(X\mid U_1)={h_u1:.2f}$}};
+\node[black!70, font=\tiny, fill=white, inner sep=0.6pt, anchor=east]
+  at (axis cs:15.6, {h_u1 + 0.14:.4f}) {{$H(X\mid U_1)={h_u1:.2f}$}};
 
 \addplot[CRed, line width=1.15pt, mark=*, mark size=1.6pt]
   coordinates {{

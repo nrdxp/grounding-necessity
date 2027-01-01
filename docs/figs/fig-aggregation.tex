@@ -51,7 +51,7 @@
 \node[note, anchor=center] (boundA) at (7.10, -2.35)
   {$\bm{I(X; Z \mid R) \le I(X; U \mid R) = O(1)}$ \;\textbullet\;
    $\gamma_0, \eta > 0$: $\bm{\mathrm{TC}(Z \mid R, X) = \Omega(m)}$, naive log-loss $\bm{\Omega(m) \to \infty}$\\
-   anonymous bare votes: Le Cam floor $\bm{P_1(\hat{X}\!=\!0) + P_2(\hat{X}\!=\!1) \ge 1 - \varepsilon}$};
+   anonymous bare votes: Le Cam floor $\bm{(A P_1)(\mathrm{false}) + (A P_2)(\mathrm{true}) \ge 1 - \varepsilon}$};
 
 \begin{scope}[on background layer]
   \path (-0.85, 1.80) coordinate (Aul) (15.05, -2.98) coordinate (Alr);
@@ -66,7 +66,7 @@
   {(b) Routed Sound Witness Semilattice: Pre-Verify Triage Ahead of $\alpha = 0$ Gate};
 
 \node[world] (Xb) at (1.05, -4.96) {\textbf{Challengers}\\{\scriptsize $Z_1, \dots, Z_K$}\\{\scriptsize (indep.\ + spam)}};
-\node[proc]  (Eb) at (4.75, -4.96) {\textbf{Router} $E$\\{\scriptsize noisy heuristic}\\{\scriptsize $|\mathcal{E}| = 2^b$ buckets}};
+\node[proc]  (Eb) at (4.75, -4.96) {\textbf{Router} $E$\\{\scriptsize noisy heuristic}\\{\scriptsize $|\mathcal{E}| = 2^{k_{\mathrm{clue}}}$ buckets}};
 \node[good]  (Vb) at (8.90, -4.96) {\textbf{Sound Gate} $V$\\{\scriptsize $r$ checks on $R$}\\{\scriptsize $\alpha = 0$ ($\beta = 0$)}};
 \node[good]  (Jb) at (13.05, -4.96) {\textbf{Join} $\bigvee_j$\\{\scriptsize idempotent}\\{\scriptsize clone-immune}};
 \node[input, minimum width=2.25cm, minimum height=0.66cm] (Rb) at (8.90, -6.28)
