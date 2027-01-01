@@ -16,7 +16,7 @@ declaration in `Aggregation`:
 2. Declares no `axiom`, `opaque`, `partial`, `unsafe`, `@[extern]`, or
    `@[implemented_by]` trust escapes (permitting only Lean's own compiler-generated
    `._unsafe_rec` auxiliary for safe structural recursion).
-3. Prints the axiom footprint of every public theorem explicitly (51/51).
+3. Prints the axiom footprint of every public theorem explicitly (53/53).
 -/
 
 namespace Aggregation.Audit
@@ -128,6 +128,8 @@ elab "#aggregation_trust_escape_scan" : command => do
 #print axioms Aggregation.ambiguous_fiber_blocks_both_closed_gates
 #print axioms Aggregation.twoSided_soundGate_zero_selectiveErr
 #print axioms Aggregation.twoSided_soundGate_abstention_bridge
+#print axioms Aggregation.record_coarsening_determination_loss
+#print axioms Aggregation.observer_relative_defeasibility_witness
 #print axioms Aggregation.soundWitness_monotone_under_extension
 #print axioms Aggregation.provisional_unrefuted_nonmonotone_witness
 #print axioms Aggregation.joinWitnessOn_image_invariance

@@ -18,11 +18,20 @@ Connects `Grounding.Bridge` (`DeterminedOnSupport`, `selectiveErr`, `abstainProb
   `DeterminedOnSupport` when a witness fires, and together yielding `H(φ | R) = 0` via
   `Grounding.Bridge`.
 * `ambiguous_fiber_blocks_both_closed_gates` (`C17a`), `twoSided_soundGate_zero_selectiveErr`,
-  & `twoSided_soundGate_abstention_bridge` (`C17b`) — Paper 1 Grounding Honesty + direct
-  `Grounding.Bridge` selective-abstention bridge: on any undetermined fiber `r`, *neither*
-  closed sound gate can fire, every two-sided sound witness gate on `R` unconditionally has
-  `selectiveErr = 0`, and when `¬ DeterminedOnSupport P φ` there is a floor `c > 0`
-  depending only on `(P, φ)` (quantified outside `(W, V_c, V_r)`) with `c ≤ abstainProb P K`.
+  `twoSided_soundGate_abstention_bridge` (`C17b`), `record_coarsening_determination_loss`
+  (`C17c`), & `observer_relative_defeasibility_witness` (`C17d`) — Paper 1 Grounding Honesty,
+  direct `Grounding.Bridge` selective-abstention bridge, and observer-relative defeasibility:
+  coarsening a record via any stochastic or deterministic disclosure channel
+  `M : Kernel R_int R_pub` incurs exact conditional-entropy loss `I(φ(X); R_int | R_pub) ≥ 0`
+  (vanishing iff `R_pub` is a sufficient statistic for `φ(X)` relative to `R_int`), lifts
+  determination and sound witnesses one-way (strict non-invertibility witnessed by `C17d`),
+  forces uniform abstention, selective-tradeoff, and Bayes error floors on any undetermined
+  public projection (over arbitrary finite or infinite witness spaces), and exhibits for *any*
+  full-support correlated binary world `P₀` on `(E_int, X_ext)` a bilateral observer
+  separation where neither a closed lab (`E_int`) nor an excluded public (`X_ext`) can ever
+  certify composite alignment `E_int ∧ X_ext` and each is completely blind to the other's
+  isolated failure mode, while only the open shared record `(E_int, X_ext)` determines all
+  three claims (`φ_int`, `φ_ext`, `φ_both`) with zero error and zero abstention.
 * `soundWitness_monotone_under_extension` (`C18a`) — Support-Shrinking Monotonicity
   relative to fixed support (`AbsCont`, covering joint record extensions `R ↦ (R, E)` and
   conditioned posteriors), contrasted with `provisional_unrefuted_nonmonotone_witness` (`C18b`).
@@ -118,15 +127,16 @@ theorem soundWitness_implies_determined_on_fiber
       · exact (hr r π hπ x₁ hx₁).trans (hr r π hπ x₂ hx₂).symm
     exact ⟨hdet, (H_cond_claim_eq_zero_iff_determinedOnSupport P φ).mpr hdet⟩
 
-omit [Fintype W] in
 /-- **C17a — Grounding Honesty of Closed Sound Gates:** soundness is relative to the
     declared record `R`: on any record fiber `r` where `φ(r, X)` is undetermined on support
     (positive probability for both `true` and `false`), *neither* a closed sound certifier
-    *nor* a closed sound refuter on `R` can accept any witness. Evidence-bearing witnesses
-    strictly require extending the declared record `R ↦ (R, E)` with an external grounding
-    observation (`C18a`–`C18b`). -/
+    *nor* a closed sound refuter on `R` (over arbitrary finite or infinite witness spaces
+    `W_c`, `W_r`) can accept any witness. Evidence-bearing witnesses strictly require
+    extending the declared record `R ↦ (R, E)` with an external grounding observation
+    (`C18a`–`C18b`). -/
 theorem ambiguous_fiber_blocks_both_closed_gates
-    (P : FinDist (R × X)) (φ : R → X → Bool) (V_c V_r : R → W → Bool)
+    {W_c W_r : Type*} (P : FinDist (R × X)) (φ : R → X → Bool)
+    (V_c : R → W_c → Bool) (V_r : R → W_r → Bool)
     (hc : IsSoundCertifier P φ V_c) (hr : IsSoundRefuter P φ V_r)
     (r : R) (x₁ x₂ : X)
     (h1 : 0 < P.prob (r, x₁)) (h2 : 0 < P.prob (r, x₂)) (hne : φ r x₁ ≠ φ r x₂) :
@@ -157,12 +167,13 @@ private theorem claimDist_prob_eq_zero_of_soundWitness
     cases b <;> cases hφ
   · rfl
 
-omit [Fintype W] in
 /-- Unconditional zero selective error for any two-sided sound witness gate
     `K : Kernel R (Option Bool)` committing to `some true` only on records admitting a sound
-    certifier `V_c` and to `some false` only on records admitting a sound refuter `V_r`. -/
+    certifier `V_c` and to `some false` only on records admitting a sound refuter `V_r`
+    (over arbitrary finite or infinite witness spaces `W_c`, `W_r`). -/
 theorem twoSided_soundGate_zero_selectiveErr
-    (P : FinDist (R × X)) (φ : R → X → Bool) (V_c V_r : R → W → Bool)
+    {W_c W_r : Type*} (P : FinDist (R × X)) (φ : R → X → Bool)
+    (V_c : R → W_c → Bool) (V_r : R → W_r → Bool)
     (hc : IsSoundCertifier P φ V_c) (hr : IsSoundRefuter P φ V_r)
     (K : Kernel R (Option Bool))
     (hKc : ∀ r, 0 < K.trans r (some true) → ∃ π, V_c r π = true)
@@ -192,16 +203,16 @@ theorem twoSided_soundGate_zero_selectiveErr
 
 /-- **C17b — Direct Selective-Abstention Bridge (`Grounding.Bridge`):**
     whenever `¬ DeterminedOnSupport P φ`, there is a strictly positive floor `c > 0`
-    depending *only* on `(P, φ)` — syntactically quantified outside `(W, V_c, V_r, K)` —
-    such that every selective gate `K : Kernel R (Option Bool)` committing to `some true`
-    only on records admitting a sound certifying witness `V_c` and to `some false` only on
-    records admitting a sound refuting witness `V_r` achieves `selectiveErr P φ K = 0`,
-    abstains with probability `1` on every ambiguous record, and satisfies
-    `c ≤ abstainProb P K`. -/
+    depending *only* on `(P, φ)` — syntactically quantified outside `(W_c, W_r, V_c, V_r, K)`
+    and valid over arbitrary (finite or infinite) witness spaces `W_c, W_r` — such that
+    every selective gate `K : Kernel R (Option Bool)` committing to `some true` only on
+    records admitting a sound certifying witness `V_c` and to `some false` only on records
+    admitting a sound refuting witness `V_r` achieves `selectiveErr P φ K = 0`, abstains
+    with probability `1` on every ambiguous record, and satisfies `c ≤ abstainProb P K`. -/
 theorem twoSided_soundGate_abstention_bridge
     (P : FinDist (R × X)) (φ : R → X → Bool)
     (hnd : ¬ DeterminedOnSupport P φ) :
-    ∃ c > 0, ∀ {W : Type*} [Fintype W] (V_c V_r : R → W → Bool),
+    ∃ c > 0, ∀ {W_c W_r : Type*} (V_c : R → W_c → Bool) (V_r : R → W_r → Bool),
       IsSoundCertifier P φ V_c → IsSoundRefuter P φ V_r →
       ∀ K : Kernel R (Option Bool),
         (∀ r, 0 < K.trans r (some true) → ∃ π, V_c r π = true) →
@@ -211,10 +222,844 @@ theorem twoSided_soundGate_abstention_bridge
           K.trans r none = 1) ∧
         c ≤ abstainProb P K := by
   obtain ⟨c, hcpos, hbridge⟩ := undetermined_zero_error_forces_abstain P φ hnd
-  refine ⟨c, hcpos, fun {_W} _ V_c V_r hc hr K hKt hKf => ?_⟩
+  refine ⟨c, hcpos, fun {_W_c _W_r} V_c V_r hc hr K hKt hKf => ?_⟩
   have hzero := twoSided_soundGate_zero_selectiveErr P φ V_c V_r hc hr K hKt hKf
   have ⟨habst, hfloor⟩ := hbridge K hzero
   exact ⟨hzero, habst, hfloor⟩
+
+private theorem map_comp_dist {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
+    (D : FinDist α) (f : α → β) (g : β → γ) :
+    (D.map f).map g = D.map (g ∘ f) := by
+  classical
+  ext c
+  simp only [FinDist.map, Function.comp_apply]
+  trans ∑ b : β, ∑ a : α, if g b = c then (if f a = b then D.prob a else 0) else 0
+  · refine Finset.sum_congr rfl fun b _ => ?_
+    split_ifs <;> simp
+  · rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    trans ∑ b : β, if f a = b then (if g b = c then D.prob a else 0) else 0
+    · refine Finset.sum_congr rfl fun b _ => ?_
+      by_cases h1 : g b = c <;> by_cases h2 : f a = b <;> simp [h1, h2]
+    · simp
+
+private theorem claimDist_true_add_false_local {R' X' : Type*} [Fintype R'] [Fintype X']
+    (P : FinDist (R' × X')) (φ : R' → X' → Bool) (r : R') :
+    (claimDist P φ).prob (true, r) + (claimDist P φ).prob (false, r) = P.fst.prob r := by
+  classical
+  have hsnd : (claimDist P φ).prob (true, r) + (claimDist P φ).prob (false, r) =
+      ∑ b : Bool, (claimDist P φ).prob (b, r) := by
+    rw [Fintype.sum_bool, add_comm]
+  rw [hsnd]
+  simp only [claimDist, FinDist.map, FinDist.fst]
+  rw [Finset.sum_comm, Fintype.sum_prod_type]
+  trans ∑ r' : R', if r' = r then ∑ x : X', P.prob (r', x) else 0
+  · refine Finset.sum_congr rfl fun r' _ => ?_
+    by_cases hr : r' = r
+    · simp only [hr, ↓reduceIte]
+      refine Finset.sum_congr rfl fun x _ => ?_
+      rw [Fintype.sum_bool]; cases φ r x <;> simp
+    · simp only [hr, ↓reduceIte]
+      refine Finset.sum_eq_zero fun x _ => ?_
+      rw [Fintype.sum_bool]; simp [hr]
+  · simp
+
+private theorem bayesErrFloor_bounds {R' X' : Type*} [Fintype R'] [Fintype X']
+    (P : FinDist (R' × X')) (φ : R' → X' → Bool) :
+    (∀ K : Kernel R' (Option Bool),
+      (∑ r : R', min ((claimDist P φ).prob (true, r)) ((claimDist P φ).prob (false, r))) ≤
+        selectiveErr P φ K + (1 / 2 : ℝ) * abstainProb P K) ∧
+    (∀ D : Kernel R' Bool,
+      (∑ r : R', min ((claimDist P φ).prob (true, r)) ((claimDist P φ).prob (false, r))) ≤
+        Pe (D.extend (claimDist P φ)).margXZ) := by
+  set Q := claimDist P φ
+  refine ⟨fun K => ?_, fun D => ?_⟩
+  · unfold selectiveErr abstainProb
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun r _ => ?_
+    have hsumQ := claimDist_true_add_false_local P φ r
+    have hKsum : K.trans r none + K.trans r (some false) + K.trans r (some true) = 1 := by
+      have h := K.sum_eq_one r
+      rw [Fintype.sum_option, Fintype.sum_bool] at h
+      linarith
+    have hmin_half : min (Q.prob (true, r)) (Q.prob (false, r)) ≤ (1 / 2 : ℝ) * P.fst.prob r := by
+      have h1 := min_le_left (Q.prob (true, r)) (Q.prob (false, r))
+      have h2 := min_le_right (Q.prob (true, r)) (Q.prob (false, r))
+      linarith
+    have h1 := mul_le_mul_of_nonneg_right (min_le_left (Q.prob (true, r)) (Q.prob (false, r)))
+      (K.nonneg r (some false))
+    have h2 := mul_le_mul_of_nonneg_right (min_le_right (Q.prob (true, r)) (Q.prob (false, r)))
+      (K.nonneg r (some true))
+    have h3 := mul_le_mul_of_nonneg_right hmin_half (K.nonneg r none)
+    have h4 : min (Q.prob (true, r)) (Q.prob (false, r)) =
+        min (Q.prob (true, r)) (Q.prob (false, r)) *
+          (K.trans r none + K.trans r (some false) + K.trans r (some true)) := by
+      rw [hKsum, mul_one]
+    linarith
+  · have hPe : Pe (D.extend Q).margXZ =
+        ∑ r : R', (Q.prob (true, r) * D.trans r false + Q.prob (false, r) * D.trans r true) := by
+      unfold Pe FinDist.margXZ Kernel.extend
+      simp [Fintype.sum_prod_type, Finset.sum_add_distrib, add_comm]
+    rw [hPe]
+    refine Finset.sum_le_sum fun r _ => ?_
+    have hDsum : D.trans r false + D.trans r true = 1 := by
+      simpa [Fintype.sum_bool, add_comm] using D.sum_eq_one r
+    have h1 := mul_le_mul_of_nonneg_right (min_le_left (Q.prob (true, r)) (Q.prob (false, r)))
+      (D.nonneg r false)
+    have h2 := mul_le_mul_of_nonneg_right (min_le_right (Q.prob (true, r)) (Q.prob (false, r)))
+      (D.nonneg r true)
+    have h3 : min (Q.prob (true, r)) (Q.prob (false, r)) =
+        min (Q.prob (true, r)) (Q.prob (false, r)) * (D.trans r false + D.trans r true) := by
+      rw [hDsum, mul_one]
+    linarith
+
+private theorem disclose_prob {R₁ R₂ X' : Type*} [Fintype R₁] [Fintype R₂] [Fintype X']
+    (P : FinDist (R₁ × X')) (M : Kernel R₁ R₂) (r₂ : R₂) (x : X') :
+    ((M.extend (P.equivMap (Equiv.prodComm R₁ X'))).margXZ.equivMap
+      (Equiv.prodComm X' R₂)).prob (r₂, x) =
+    ∑ r₁ : R₁, P.prob (r₁, x) * M.trans r₁ r₂ := by
+  simp [FinDist.equivMap, FinDist.margXZ, Kernel.extend]
+
+private theorem disclose_prob_pos_of_pos {R₁ R₂ X' : Type*} [Fintype R₁] [Fintype R₂] [Fintype X']
+    (P : FinDist (R₁ × X')) (M : Kernel R₁ R₂) (r₁ : R₁) (r₂ : R₂) (x : X')
+    (hP : 0 < P.prob (r₁, x)) (hM : 0 < M.trans r₁ r₂) :
+    0 < ((M.extend (P.equivMap (Equiv.prodComm R₁ X'))).margXZ.equivMap
+      (Equiv.prodComm X' R₂)).prob (r₂, x) := by
+  rw [disclose_prob]
+  exact lt_of_lt_of_le (mul_pos hP hM)
+    (Finset.single_le_sum (fun r _ => mul_nonneg (P.nonneg (r, x)) (M.nonneg r r₂))
+      (Finset.mem_univ r₁))
+
+private theorem kernel_exists_pos {α β : Type*} [Fintype α] [Fintype β] (M : Kernel α β) (a : α) :
+    ∃ b : β, 0 < M.trans a b := by
+  have hpos : (0 : ℝ) < ∑ b : β, M.trans a b := by rw [M.sum_eq_one a]; norm_num
+  rcases (Finset.sum_pos_iff_of_nonneg (fun b _ => M.nonneg a b)).mp hpos with ⟨b, _, hb⟩
+  exact ⟨b, hb⟩
+
+/-- **C17c — Record Coarsening & Observer-Relative Determination Loss:**
+    soundness and determination are strictly relative to the observer's visible record.
+    For any insider distribution `P : FinDist (R_int × X)`, arbitrary stochastic or
+    deterministic disclosure/redaction kernel `M : Kernel R_int R_pub` inducing the
+    publicly observed distribution `P_pub` under `X → R_int → R_pub` (subsuming
+    deterministic projections `π : R_int → R_pub` via `Kernel.deterministic π`, randomized
+    redaction, and noisy/DP audit summaries), and world-state claim `φ : X → Bool`
+    (with any insider-dependent provenance embedded in the full latent state `X`, as in
+    `C17d`):
+    1. **Exact Sufficiency-Gap Identity:** coarsening incurs exact conditional-entropy loss
+       `H(φ(X) | R_pub) - H(φ(X) | R_int) = I(φ(X); R_int | R_pub) ≥ 0`, which vanishes
+       if and only if `R_pub` is a sufficient statistic for `φ(X)` relative to `R_int`
+       (`φ(X) → R_pub → R_int`).
+    2. **One-Way Determination Lift:** `DeterminedOnSupport` lifts from `R_pub` to `R_int`
+       (with strict failure of the converse witnessed by `C17d`).
+    3. **One-Way Sound Witness Lift:** every sound witness gate `V_pub : R_pub → W → Bool`
+       (over arbitrary finite or infinite `W`) lifts to a sound witness gate `V_int` on
+       `R_int` accepting every witness accepted on any reachable disclosure `r_pub`.
+    4. **Undetermined Public Projection Floors:** whenever `¬ DeterminedOnSupport P_pub φ`,
+       there exist strictly positive floors `c_abst > 0` and `c_err > 0` depending only on
+       `(P_pub, φ)` such that every two-sided sound witness gate on `R_pub` (over arbitrary
+       `W_c, W_r`) has `selectiveErr = 0`, abstains with probability `1` on every ambiguous
+       public record, and satisfies `c_abst ≤ abstainProb P_pub K`; every selective rule
+       `K` obeys `c_err ≤ selectiveErr + (1 / 2) * abstainProb`; and every forced-choice
+       rule `D` suffers Bayes error at least `c_err`. -/
+theorem record_coarsening_determination_loss
+    {R_int R_pub X : Type*} [Fintype R_int] [Fintype R_pub] [Fintype X]
+    (P : FinDist (R_int × X)) (M : Kernel R_int R_pub) (φ : X → Bool) :
+    let P_pub : FinDist (R_pub × X) :=
+      (M.extend (P.equivMap (Equiv.prodComm R_int X))).margXZ.equivMap (Equiv.prodComm X R_pub)
+    let φ_int : R_int → X → Bool := fun _ x => φ x
+    let φ_pub : R_pub → X → Bool := fun _ x => φ x
+    let T_fwd : FinDist (Bool × R_int × R_pub) := M.extend (claimDist P φ_int)
+    (H_cond (claimDist P_pub φ_pub) - H_cond (claimDist P φ_int) = I_cond T_fwd.swapLast ∧
+      H_cond (claimDist P φ_int) ≤ H_cond (claimDist P_pub φ_pub) ∧
+      (H_cond (claimDist P_pub φ_pub) = H_cond (claimDist P φ_int) ↔
+        T_fwd.swapLast.IsMarkov)) ∧
+    (DeterminedOnSupport P_pub φ_pub → DeterminedOnSupport P φ_int) ∧
+    (∀ (b : Bool) {W : Type*} (V_pub : R_pub → W → Bool),
+      IsSoundWitness b P_pub φ_pub V_pub →
+      ∃ V_int : R_int → W → Bool, IsSoundWitness b P φ_int V_int ∧
+        ∀ r_int r_pub w, 0 < M.trans r_int r_pub → V_pub r_pub w = true →
+          V_int r_int w = true) ∧
+    (¬ DeterminedOnSupport P_pub φ_pub →
+      (∃ c_abst > 0, ∀ {W_c W_r : Type*} (V_c : R_pub → W_c → Bool) (V_r : R_pub → W_r → Bool),
+        IsSoundCertifier P_pub φ_pub V_c → IsSoundRefuter P_pub φ_pub V_r →
+        ∀ K : Kernel R_pub (Option Bool),
+          (∀ r, 0 < K.trans r (some true) → ∃ w, V_c r w = true) →
+          (∀ r, 0 < K.trans r (some false) → ∃ w, V_r r w = true) →
+          selectiveErr P_pub φ_pub K = 0 ∧
+          (∀ r, 0 < (claimDist P_pub φ_pub).prob (true, r) →
+            0 < (claimDist P_pub φ_pub).prob (false, r) → K.trans r none = 1) ∧
+          c_abst ≤ abstainProb P_pub K) ∧
+      (∃ c_err > 0,
+        (∀ K : Kernel R_pub (Option Bool),
+          c_err ≤ selectiveErr P_pub φ_pub K + (1 / 2 : ℝ) * abstainProb P_pub K) ∧
+        (∀ D : Kernel R_pub Bool,
+          c_err ≤ Pe (D.extend (claimDist P_pub φ_pub)).margXZ))) := by
+  classical
+  dsimp only
+  set P_pub : FinDist (R_pub × X) :=
+    (M.extend (P.equivMap (Equiv.prodComm R_int X))).margXZ.equivMap (Equiv.prodComm X R_pub)
+  set φ_int : R_int → X → Bool := fun _ x => φ x
+  set φ_pub : R_pub → X → Bool := fun _ x => φ x
+  set T_fwd : FinDist (Bool × R_int × R_pub) := M.extend (claimDist P φ_int)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have hM : T_fwd.IsMarkov := Kernel.extend_isMarkov M (claimDist P φ_int)
+    have hXY : T_fwd.margXY = claimDist P φ_int := Kernel.extend_margXY M (claimDist P φ_int)
+    have hXZ : T_fwd.margXZ = claimDist P_pub φ_pub := by
+      ext ⟨b, rp⟩
+      have hLHS : ∀ r₁ : R_int,
+          (claimDist P φ_int).prob (b, r₁) =
+          ∑ x : X, if φ x = b then P.prob (r₁, x) else 0 := by
+        intro r₁
+        simp only [claimDist, FinDist.map, Fintype.sum_prod_type, φ_int]
+        rw [Finset.sum_eq_single r₁]
+        · refine Finset.sum_congr rfl fun x _ => ?_
+          simp
+        · intro r' _ hne
+          refine Finset.sum_eq_zero fun x _ => ?_
+          simp [hne]
+        · intro h; exact absurd (Finset.mem_univ r₁) h
+      have hRHS :
+          (claimDist P_pub φ_pub).prob (b, rp) =
+          ∑ x : X, if φ x = b then P_pub.prob (rp, x) else 0 := by
+        simp only [claimDist, FinDist.map, Fintype.sum_prod_type, φ_pub]
+        rw [Finset.sum_eq_single rp]
+        · refine Finset.sum_congr rfl fun x _ => ?_
+          simp
+        · intro rp' _ hne
+          refine Finset.sum_eq_zero fun x _ => ?_
+          simp [hne]
+        · intro h; exact absurd (Finset.mem_univ rp) h
+      have hP_pub : ∀ rp' x, P_pub.prob (rp', x) =
+          ∑ r₁ : R_int, P.prob (r₁, x) * M.trans r₁ rp' := disclose_prob P M
+      simp only [T_fwd, FinDist.margXZ, Kernel.extend]
+      simp_rw [hLHS, hRHS, hP_pub, Finset.sum_mul]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun x _ => ?_
+      by_cases hφ : φ x = b
+      · simp [hφ]
+      · simp [hφ]
+    have h1 := I_chain_rule T_fwd
+    have h2 := I_chain_rule_swap T_fwd
+    have h0 := I_cond_eq_zero_of_isMarkov hM
+    have hE1 := I_eq_H_sub_H_cond T_fwd.margXY
+    have hE2 := I_eq_H_sub_H_cond T_fwd.margXZ
+    rw [T_fwd.margXY_fst] at hE1
+    rw [T_fwd.margXZ_fst] at hE2
+    rw [hXY] at h1 hE1
+    rw [hXZ] at h2 hE2
+    have hgap : H_cond (claimDist P_pub φ_pub) - H_cond (claimDist P φ_int) =
+        I_cond T_fwd.swapLast := by linarith
+    have hnn := I_cond_nonneg T_fwd.swapLast
+    refine ⟨hgap, by linarith, ?_⟩
+    rw [← I_cond_eq_zero_iff_isMarkov T_fwd.swapLast, ← hgap]
+    exact sub_eq_zero.symm
+  · intro hdet r₁ x₁ x₂ hx₁ hx₂
+    obtain ⟨r₂, hMpos⟩ := kernel_exists_pos M r₁
+    exact hdet r₂ x₁ x₂
+      (disclose_prob_pos_of_pos P M r₁ r₂ x₁ hx₁ hMpos)
+      (disclose_prob_pos_of_pos P M r₁ r₂ x₂ hx₂ hMpos)
+  · intro b _ V_pub hV
+    refine ⟨fun r₁ w => decide (∃ r₂, 0 < M.trans r₁ r₂ ∧ V_pub r₂ w = true), ?_, ?_⟩
+    · intro r₁ w hw x hx
+      rw [decide_eq_true_eq] at hw
+      obtain ⟨r₂, hMpos, hVp⟩ := hw
+      exact hV r₂ w hVp x (disclose_prob_pos_of_pos P M r₁ r₂ x hx hMpos)
+    · intro r₁ r₂ w hMpos hVp
+      rw [decide_eq_true_eq]
+      exact ⟨r₂, hMpos, hVp⟩
+  · intro hnd
+    refine ⟨twoSided_soundGate_abstention_bridge P_pub φ_pub hnd, ?_⟩
+    set Q := claimDist P_pub φ_pub
+    set c_err := ∑ r : R_pub, min (Q.prob (true, r)) (Q.prob (false, r))
+    have hcpos : 0 < c_err := by
+      simp only [DeterminedOnSupport, not_forall] at hnd
+      rcases hnd with ⟨r₀, x₁, x₂, hx₁, hx₂, hne⟩
+      have hpos_of : ∀ x, 0 < P_pub.prob (r₀, x) → 0 < Q.prob (φ_pub r₀ x, r₀) := by
+        intro x hx
+        simp only [Q, claimDist, FinDist.map]
+        refine lt_of_lt_of_le hx ?_
+        have hle := Finset.single_le_sum
+          (f := fun p : R_pub × X => if (φ_pub p.1 p.2, p.1) = (φ_pub r₀ x, r₀) then P_pub.prob p else 0)
+          (fun p _ => by dsimp only; split_ifs; exact P_pub.nonneg p; exact le_rfl)
+          (Finset.mem_univ (r₀, x))
+        simpa using hle
+      have hq1 := hpos_of x₁ hx₁
+      have hq2 := hpos_of x₂ hx₂
+      have hboth : 0 < Q.prob (true, r₀) ∧ 0 < Q.prob (false, r₀) := by
+        cases h1 : φ_pub r₀ x₁ <;> cases h2 : φ_pub r₀ x₂
+        · exact absurd (h1.trans h2.symm) hne
+        · rw [h1] at hq1; rw [h2] at hq2; exact ⟨hq2, hq1⟩
+        · rw [h1] at hq1; rw [h2] at hq2; exact ⟨hq1, hq2⟩
+        · exact absurd (h1.trans h2.symm) hne
+      exact lt_of_lt_of_le (lt_min hboth.1 hboth.2)
+        (Finset.single_le_sum (fun r _ => le_min (Q.nonneg (true, r)) (Q.nonneg (false, r)))
+          (Finset.mem_univ r₀))
+    exact ⟨c_err, hcpos, bayesErrFloor_bounds P_pub φ_pub⟩
+
+private theorem bilateralOpen_prob (P₀ : FinDist (Bool × Bool)) (r x : Bool × Bool) :
+    (P₀.map (fun y => (y, y))).prob (r, x) = if r = x then P₀.prob x else 0 := by
+  classical
+  simp only [FinDist.map]
+  rw [Finset.sum_eq_single x]
+  · by_cases h : r = x
+    · subst h; simp
+    · have hne : (x, x) ≠ (r, x) := fun heq => h (Prod.mk.inj heq).1.symm
+      simp [h, hne]
+  · intro y _ hne
+    have hne' : (y, y) ≠ (r, x) := fun heq => hne (Prod.mk.inj heq).2
+    simp [hne']
+  · intro h; exact absurd (Finset.mem_univ x) h
+
+private theorem bilateralLab_prob (P₀ : FinDist (Bool × Bool)) (e : Bool) (x : Bool × Bool) :
+    (((Kernel.deterministic Prod.fst).extend
+      ((P₀.map (fun y => (y, y))).equivMap (Equiv.prodComm _ _))).margXZ.equivMap
+        (Equiv.prodComm _ _)).prob (e, x) =
+    if e = x.1 then P₀.prob x else 0 := by
+  rw [disclose_prob]
+  simp only [bilateralOpen_prob, Kernel.deterministic]
+  rw [Finset.sum_eq_single x]
+  · by_cases h : e = x.1
+    · subst h; simp
+    · have hne : x.1 ≠ e := Ne.symm h
+      simp [h, hne]
+  · intro r _ hne
+    simp [hne]
+  · intro h; exact absurd (Finset.mem_univ x) h
+
+private theorem bilateralPub_prob (P₀ : FinDist (Bool × Bool)) (e : Bool) (x : Bool × Bool) :
+    (((Kernel.deterministic Prod.snd).extend
+      ((P₀.map (fun y => (y, y))).equivMap (Equiv.prodComm _ _))).margXZ.equivMap
+        (Equiv.prodComm _ _)).prob (e, x) =
+    if e = x.2 then P₀.prob x else 0 := by
+  rw [disclose_prob]
+  simp only [bilateralOpen_prob, Kernel.deterministic]
+  rw [Finset.sum_eq_single x]
+  · by_cases h : e = x.2
+    · subst h; simp
+    · have hne : x.2 ≠ e := Ne.symm h
+      simp [h, hne]
+  · intro r _ hne
+    simp [hne]
+  · intro h; exact absurd (Finset.mem_univ x) h
+
+private theorem soundWitness_false_of_ambig {R' X' W' : Type*} [Fintype R'] [Fintype X']
+    (b : Bool) (P : FinDist (R' × X')) (φ : R' → X' → Bool) (V : R' → W' → Bool)
+    (hV : IsSoundWitness b P φ V) (r : R') (x₁ x₂ : X')
+    (h1 : 0 < P.prob (r, x₁)) (h2 : 0 < P.prob (r, x₂)) (hne : φ r x₁ ≠ φ r x₂) (w : W') :
+    V r w = false := by
+  cases h : V r w with
+  | false => rfl
+  | true => exact absurd ((hV r w h x₁ h1).trans (hV r w h x₂ h2).symm) hne
+
+private theorem soundWitness_false_of_opposite {R' X' W' : Type*} [Fintype R'] [Fintype X']
+    (b : Bool) (P : FinDist (R' × X')) (φ : R' → X' → Bool) (V : R' → W' → Bool)
+    (hV : IsSoundWitness b P φ V) (r : R') (x : X')
+    (hx : 0 < P.prob (r, x)) (hne : φ r x ≠ b) (w : W') :
+    V r w = false := by
+  cases h : V r w with
+  | false => rfl
+  | true => exact absurd (hV r w h x hx) hne
+
+private theorem kernel_some_eq_zero_of_all_false {W' : Type*}
+    (V : Bool → W' → Bool) (K : Kernel Bool (Option Bool)) (r b : Bool)
+    (hVf : ∀ w, V r w = false) (hK : 0 < K.trans r (some b) → ∃ w, V r w = true) :
+    K.trans r (some b) = 0 := by
+  by_contra hne
+  have hpos : 0 < K.trans r (some b) := lt_of_le_of_ne (K.nonneg r (some b)) (Ne.symm hne)
+  obtain ⟨w, hw⟩ := hK hpos
+  rw [hVf w] at hw
+  cases hw
+
+private theorem bilateral_exact_gate {R' : Type*} [Fintype R']
+    (P : FinDist (R' × (Bool × Bool))) (f : R' → Bool) (φ : R' → (Bool × Bool) → Bool)
+    (hagree : ∀ r x, 0 < P.prob (r, x) → φ r x = f r) :
+    DeterminedOnSupport P φ ∧ H_cond (claimDist P φ) = 0 ∧
+    ∃ (V_c V_r : R' → Unit → Bool) (K : Kernel R' (Option Bool)),
+      IsSoundCertifier P φ V_c ∧ IsSoundRefuter P φ V_r ∧
+      (∀ r, 0 < K.trans r (some true) → ∃ w, V_c r w = true) ∧
+      (∀ r, 0 < K.trans r (some false) → ∃ w, V_r r w = true) ∧
+      selectiveErr P φ K = 0 ∧ abstainProb P K = 0 := by
+  have hdet : DeterminedOnSupport P φ := fun r x₁ x₂ h1 h2 =>
+    (hagree r x₁ h1).trans (hagree r x₂ h2).symm
+  have hH0 : H_cond (claimDist P φ) = 0 :=
+    (H_cond_claim_eq_zero_iff_determinedOnSupport P φ).mpr hdet
+  let V_c : R' → Unit → Bool := fun r _ => f r
+  let V_r : R' → Unit → Bool := fun r _ => !(f r)
+  let K : Kernel R' (Option Bool) := Kernel.deterministic (fun r => some (f r))
+  have hc : IsSoundCertifier P φ V_c := fun r _ hV x hx => by
+    rw [hagree r x hx]; exact hV
+  have hr : IsSoundRefuter P φ V_r := fun r _ hV x hx => by
+    rw [hagree r x hx]
+    cases hf : f r with
+    | false => rfl
+    | true => simp [V_r, hf] at hV
+  have hKt : ∀ r, 0 < K.trans r (some true) → ∃ w : Unit, V_c r w = true := by
+    intro r hpos
+    refine ⟨(), ?_⟩
+    simp only [K, Kernel.deterministic] at hpos
+    split_ifs at hpos with heq
+    · exact Option.some.inj heq
+    · exact absurd hpos (lt_irrefl 0)
+  have hKf : ∀ r, 0 < K.trans r (some false) → ∃ w : Unit, V_r r w = true := by
+    intro r hpos
+    refine ⟨(), ?_⟩
+    simp only [K, Kernel.deterministic] at hpos
+    split_ifs at hpos with heq
+    · simp [V_r, Option.some.inj heq]
+    · exact absurd hpos (lt_irrefl 0)
+  have herr : selectiveErr P φ K = 0 :=
+    twoSided_soundGate_zero_selectiveErr P φ V_c V_r hc hr K hKt hKf
+  have habst : abstainProb P K = 0 := by
+    unfold abstainProb
+    refine Finset.sum_eq_zero fun r _ => ?_
+    simp [K, Kernel.deterministic]
+  exact ⟨hdet, hH0, V_c, V_r, K, hc, hr, hKt, hKf, herr, habst⟩
+
+/-- **C17d — Bilateral Observer-Relative Defeasibility Witness (Arbitrary Full-Support Correlation):**
+    for *any* full-support binary joint distribution `P₀ : FinDist (Bool × Bool)` on
+    `X = (E_int, X_ext)` — allowing arbitrarily strong correlation between internal lab
+    checks `E_int` and external deployment safety `X_ext` so long as neither side is
+    omniscient (`∀ x, 0 < P₀.prob x`) — observed through the open shared record
+    `R_open = (E_int, X_ext)` and its two `C17c` deterministic coarsenings `R_lab = E_int`
+    (`Prod.fst`) and `R_pub = X_ext` (`Prod.snd`), evaluating internal provenance
+    `φ_int(x) = x.1`, external real-world safety `φ_ext(x) = x.2`, and composite alignment
+    `φ_both(x) = x.1 ∧ x.2` (over arbitrary finite or infinite witness spaces `W_c, W_r`):
+    0. **Open Shared Record Completeness:** `R_open` determines all three claims (`φ_int`,
+       `φ_ext`, `φ_both`) with `H = 0` and exact zero-error, zero-abstention sound gates.
+    1. **Private-vs.-Public Asymmetry on `φ_int`:** `R_lab` determines `φ_int` (`H = 0`,
+       zero-error/zero-abstention gate); relative to `R_pub`, `φ_int` is undetermined
+       (`0 < H`), every sound certifier and every sound refuter is identically `false`
+       (independently), every two-sided sound gate has `abstainProb = 1` (exact 100%,
+       regardless of correlation), and every selective/forced-choice rule satisfies the tight
+       Bayes floor `c_int = min(P₀(T,F), P₀(F,F)) + min(P₀(T,T), P₀(F,T)) > 0` (`= 1/2` at
+       uniform `P₀`).
+    2. **Public-vs.-Private Asymmetry on `φ_ext`:** exact mirror image (`R_pub` determines
+       `φ_ext`; `R_lab` has `0 < H`, decoupled `V_c ≡ false` and `V_r ≡ false`, exact
+       `abstainProb = 1`, and tight Bayes floor
+       `c_ext = min(P₀(F,T), P₀(F,F)) + min(P₀(T,T), P₀(T,F)) > 0`, `= 1/2` at uniform `P₀`).
+    3. **Composite Alignment `φ_both = E_int ∧ X_ext` (Bilateral Blindness & Uncertifiability):**
+       neither `R_lab` alone nor `R_pub` alone determines `φ_both` (`0 < H`, strictly
+       witnessing non-invertibility of `C17c` Part 2). On *each* closed side:
+       - every sound certifier is identically `false` (`∀ r w, V_c r w = false`, 0%
+         certification);
+       - every sound refuter is completely blind on every local-check pass
+         (`∀ w, V_r true w = false`, missing the cross-party failure `(T, F)` or `(F, T)`),
+         even though unilateral local refutation exists on local failure (`r = false`);
+       - every two-sided sound gate has `∀ r, K.trans r (some true) = 0`,
+         `K.trans true none = 1`, and forced abstention at least the local pass rate
+         (`P₀(E_int = true)` for the lab, `P₀(X_ext = true)` for the public — approaching `1`
+         as local pass rates approach `1`, and `= 1/2` at uniform `P₀`);
+       - every selective and forced-choice rule obeys the tight Bayes error floor
+         `c_lab = min(P₀(T,T), P₀(T,F)) > 0` (lab) / `c_pub = min(P₀(T,T), P₀(F,T)) > 0`
+         (public), each `= 1/4` at uniform `P₀`. -/
+theorem observer_relative_defeasibility_witness
+    (P₀ : FinDist (Bool × Bool)) (hfull : ∀ x, 0 < P₀.prob x) :
+    let P_open : FinDist ((Bool × Bool) × (Bool × Bool)) := P₀.map (fun x => (x, x))
+    let P_lab : FinDist (Bool × (Bool × Bool)) :=
+      ((Kernel.deterministic Prod.fst).extend
+        (P_open.equivMap (Equiv.prodComm _ _))).margXZ.equivMap (Equiv.prodComm _ _)
+    let P_pub : FinDist (Bool × (Bool × Bool)) :=
+      ((Kernel.deterministic Prod.snd).extend
+        (P_open.equivMap (Equiv.prodComm _ _))).margXZ.equivMap (Equiv.prodComm _ _)
+    let φ_int : (Bool × Bool) → Bool := fun x => x.1
+    let φ_ext : (Bool × Bool) → Bool := fun x => x.2
+    let φ_both : (Bool × Bool) → Bool := fun x => x.1 && x.2
+    let c_int : ℝ := min (P₀.prob (true, false)) (P₀.prob (false, false)) +
+      min (P₀.prob (true, true)) (P₀.prob (false, true))
+    let c_ext : ℝ := min (P₀.prob (false, true)) (P₀.prob (false, false)) +
+      min (P₀.prob (true, true)) (P₀.prob (true, false))
+    let c_lab : ℝ := min (P₀.prob (true, true)) (P₀.prob (true, false))
+    let c_pub : ℝ := min (P₀.prob (true, true)) (P₀.prob (false, true))
+    -- 0. Open shared record R_open determines all three claims (φ_int, φ_ext, φ_both)
+    (∀ φ ∈ ([φ_int, φ_ext, φ_both] : List ((Bool × Bool) → Bool)),
+      DeterminedOnSupport P_open (fun _ x => φ x) ∧
+      H_cond (claimDist P_open (fun _ x => φ x)) = 0 ∧
+      ∃ (V_c V_r : (Bool × Bool) → Unit → Bool) (K : Kernel (Bool × Bool) (Option Bool)),
+        IsSoundCertifier P_open (fun _ x => φ x) V_c ∧
+        IsSoundRefuter P_open (fun _ x => φ x) V_r ∧
+        (∀ r, 0 < K.trans r (some true) → ∃ w, V_c r w = true) ∧
+        (∀ r, 0 < K.trans r (some false) → ∃ w, V_r r w = true) ∧
+        selectiveErr P_open (fun _ x => φ x) K = 0 ∧ abstainProb P_open K = 0) ∧
+    -- 1. φ_int: Lab determines; Excluded Public is completely blocked
+    (DeterminedOnSupport P_lab (fun _ x => φ_int x) ∧
+      H_cond (claimDist P_lab (fun _ x => φ_int x)) = 0 ∧
+      ∃ (V_c V_r : Bool → Unit → Bool) (K : Kernel Bool (Option Bool)),
+        IsSoundCertifier P_lab (fun _ x => φ_int x) V_c ∧
+        IsSoundRefuter P_lab (fun _ x => φ_int x) V_r ∧
+        (∀ r, 0 < K.trans r (some true) → ∃ w, V_c r w = true) ∧
+        (∀ r, 0 < K.trans r (some false) → ∃ w, V_r r w = true) ∧
+        selectiveErr P_lab (fun _ x => φ_int x) K = 0 ∧ abstainProb P_lab K = 0) ∧
+    (¬ DeterminedOnSupport P_pub (fun _ x => φ_int x) ∧
+      0 < H_cond (claimDist P_pub (fun _ x => φ_int x)) ∧
+      (∀ {W_c : Type*} (V_c : Bool → W_c → Bool),
+        IsSoundCertifier P_pub (fun _ x => φ_int x) V_c → ∀ r w, V_c r w = false) ∧
+      (∀ {W_r : Type*} (V_r : Bool → W_r → Bool),
+        IsSoundRefuter P_pub (fun _ x => φ_int x) V_r → ∀ r w, V_r r w = false) ∧
+      (∀ {W_c W_r : Type*} (V_c : Bool → W_c → Bool) (V_r : Bool → W_r → Bool),
+        IsSoundCertifier P_pub (fun _ x => φ_int x) V_c →
+        IsSoundRefuter P_pub (fun _ x => φ_int x) V_r →
+        ∀ K : Kernel Bool (Option Bool),
+          (∀ r, 0 < K.trans r (some true) → ∃ w, V_c r w = true) →
+          (∀ r, 0 < K.trans r (some false) → ∃ w, V_r r w = true) →
+          abstainProb P_pub K = 1) ∧
+      0 < c_int ∧
+      (∀ K : Kernel Bool (Option Bool),
+        c_int ≤ selectiveErr P_pub (fun _ x => φ_int x) K + (1 / 2 : ℝ) * abstainProb P_pub K) ∧
+      (∀ D : Kernel Bool Bool,
+        c_int ≤ Pe (D.extend (claimDist P_pub (fun _ x => φ_int x))).margXZ)) ∧
+    -- 2. φ_ext: Public determines; Closed Lab is completely blocked
+    (DeterminedOnSupport P_pub (fun _ x => φ_ext x) ∧
+      H_cond (claimDist P_pub (fun _ x => φ_ext x)) = 0 ∧
+      ∃ (V_c V_r : Bool → Unit → Bool) (K : Kernel Bool (Option Bool)),
+        IsSoundCertifier P_pub (fun _ x => φ_ext x) V_c ∧
+        IsSoundRefuter P_pub (fun _ x => φ_ext x) V_r ∧
+        (∀ r, 0 < K.trans r (some true) → ∃ w, V_c r w = true) ∧
+        (∀ r, 0 < K.trans r (some false) → ∃ w, V_r r w = true) ∧
+        selectiveErr P_pub (fun _ x => φ_ext x) K = 0 ∧ abstainProb P_pub K = 0) ∧
+    (¬ DeterminedOnSupport P_lab (fun _ x => φ_ext x) ∧
+      0 < H_cond (claimDist P_lab (fun _ x => φ_ext x)) ∧
+      (∀ {W_c : Type*} (V_c : Bool → W_c → Bool),
+        IsSoundCertifier P_lab (fun _ x => φ_ext x) V_c → ∀ r w, V_c r w = false) ∧
+      (∀ {W_r : Type*} (V_r : Bool → W_r → Bool),
+        IsSoundRefuter P_lab (fun _ x => φ_ext x) V_r → ∀ r w, V_r r w = false) ∧
+      (∀ {W_c W_r : Type*} (V_c : Bool → W_c → Bool) (V_r : Bool → W_r → Bool),
+        IsSoundCertifier P_lab (fun _ x => φ_ext x) V_c →
+        IsSoundRefuter P_lab (fun _ x => φ_ext x) V_r →
+        ∀ K : Kernel Bool (Option Bool),
+          (∀ r, 0 < K.trans r (some true) → ∃ w, V_c r w = true) →
+          (∀ r, 0 < K.trans r (some false) → ∃ w, V_r r w = true) →
+          abstainProb P_lab K = 1) ∧
+      0 < c_ext ∧
+      (∀ K : Kernel Bool (Option Bool),
+        c_ext ≤ selectiveErr P_lab (fun _ x => φ_ext x) K + (1 / 2 : ℝ) * abstainProb P_lab K) ∧
+      (∀ D : Kernel Bool Bool,
+        c_ext ≤ Pe (D.extend (claimDist P_lab (fun _ x => φ_ext x))).margXZ)) ∧
+    -- 3a. φ_both on Closed Lab: zero certification, cross-party refuter blindness,
+    --     forced abstention ≥ P₀(E_int = true), tight Bayes floor c_lab
+    (¬ DeterminedOnSupport P_lab (fun _ x => φ_both x) ∧
+      0 < H_cond (claimDist P_lab (fun _ x => φ_both x)) ∧
+      (∀ {W_c : Type*} (V_c : Bool → W_c → Bool),
+        IsSoundCertifier P_lab (fun _ x => φ_both x) V_c → ∀ r w, V_c r w = false) ∧
+      (∀ {W_r : Type*} (V_r : Bool → W_r → Bool),
+        IsSoundRefuter P_lab (fun _ x => φ_both x) V_r → ∀ w, V_r true w = false) ∧
+      (∃ V_r : Bool → Unit → Bool,
+        IsSoundRefuter P_lab (fun _ x => φ_both x) V_r ∧ V_r false () = true) ∧
+      (∀ {W_c W_r : Type*} (V_c : Bool → W_c → Bool) (V_r : Bool → W_r → Bool),
+        IsSoundCertifier P_lab (fun _ x => φ_both x) V_c →
+        IsSoundRefuter P_lab (fun _ x => φ_both x) V_r →
+        ∀ K : Kernel Bool (Option Bool),
+          (∀ r, 0 < K.trans r (some true) → ∃ w, V_c r w = true) →
+          (∀ r, 0 < K.trans r (some false) → ∃ w, V_r r w = true) →
+          (∀ r, K.trans r (some true) = 0) ∧ K.trans true none = 1 ∧
+          P₀.fst.prob true ≤ abstainProb P_lab K) ∧
+      0 < c_lab ∧
+      (∀ K : Kernel Bool (Option Bool),
+        c_lab ≤ selectiveErr P_lab (fun _ x => φ_both x) K + (1 / 2 : ℝ) * abstainProb P_lab K) ∧
+      (∀ D : Kernel Bool Bool,
+        c_lab ≤ Pe (D.extend (claimDist P_lab (fun _ x => φ_both x))).margXZ)) ∧
+    -- 3b. φ_both on Excluded Public: exact mirror image
+    (¬ DeterminedOnSupport P_pub (fun _ x => φ_both x) ∧
+      0 < H_cond (claimDist P_pub (fun _ x => φ_both x)) ∧
+      (∀ {W_c : Type*} (V_c : Bool → W_c → Bool),
+        IsSoundCertifier P_pub (fun _ x => φ_both x) V_c → ∀ r w, V_c r w = false) ∧
+      (∀ {W_r : Type*} (V_r : Bool → W_r → Bool),
+        IsSoundRefuter P_pub (fun _ x => φ_both x) V_r → ∀ w, V_r true w = false) ∧
+      (∃ V_r : Bool → Unit → Bool,
+        IsSoundRefuter P_pub (fun _ x => φ_both x) V_r ∧ V_r false () = true) ∧
+      (∀ {W_c W_r : Type*} (V_c : Bool → W_c → Bool) (V_r : Bool → W_r → Bool),
+        IsSoundCertifier P_pub (fun _ x => φ_both x) V_c →
+        IsSoundRefuter P_pub (fun _ x => φ_both x) V_r →
+        ∀ K : Kernel Bool (Option Bool),
+          (∀ r, 0 < K.trans r (some true) → ∃ w, V_c r w = true) →
+          (∀ r, 0 < K.trans r (some false) → ∃ w, V_r r w = true) →
+          (∀ r, K.trans r (some true) = 0) ∧ K.trans true none = 1 ∧
+          P₀.snd.prob true ≤ abstainProb P_pub K) ∧
+      0 < c_pub ∧
+      (∀ K : Kernel Bool (Option Bool),
+        c_pub ≤ selectiveErr P_pub (fun _ x => φ_both x) K + (1 / 2 : ℝ) * abstainProb P_pub K) ∧
+      (∀ D : Kernel Bool Bool,
+        c_pub ≤ Pe (D.extend (claimDist P_pub (fun _ x => φ_both x))).margXZ)) := by
+  classical
+  dsimp only
+  set P_open : FinDist ((Bool × Bool) × (Bool × Bool)) := P₀.map (fun x => (x, x))
+  set P_lab : FinDist (Bool × (Bool × Bool)) :=
+    ((Kernel.deterministic Prod.fst).extend
+      (P_open.equivMap (Equiv.prodComm _ _))).margXZ.equivMap (Equiv.prodComm _ _)
+  set P_pub : FinDist (Bool × (Bool × Bool)) :=
+    ((Kernel.deterministic Prod.snd).extend
+      (P_open.equivMap (Equiv.prodComm _ _))).margXZ.equivMap (Equiv.prodComm _ _)
+  have hOpen_prob : ∀ r x, P_open.prob (r, x) = if r = x then P₀.prob x else 0 :=
+    bilateralOpen_prob P₀
+  have hLab_prob : ∀ e x, P_lab.prob (e, x) = if e = x.1 then P₀.prob x else 0 :=
+    bilateralLab_prob P₀
+  have hPub_prob : ∀ e x, P_pub.prob (e, x) = if e = x.2 then P₀.prob x else 0 :=
+    bilateralPub_prob P₀
+  have hLab_pos : ∀ r b : Bool, 0 < P_lab.prob (r, (r, b)) := by
+    intro r b; rw [hLab_prob]; simp [hfull (r, b)]
+  have hPub_pos : ∀ r b : Bool, 0 < P_pub.prob (r, (b, r)) := by
+    intro r b; rw [hPub_prob]; simp [hfull (b, r)]
+  have hLab_fst : ∀ r : Bool, P_lab.fst.prob r = P₀.fst.prob r := by
+    intro r
+    simp only [FinDist.fst, Fintype.sum_prod_type, hLab_prob, Fintype.sum_bool]
+    cases r <;> simp
+  have hPub_fst : ∀ r : Bool, P_pub.fst.prob r = P₀.snd.prob r := by
+    intro r
+    simp only [FinDist.fst, FinDist.snd, Fintype.sum_prod_type, hPub_prob, Fintype.sum_bool]
+    cases r <;> simp
+  have hK_none_one : ∀ (K : Kernel Bool (Option Bool)) (r : Bool),
+      K.trans r (some true) = 0 → K.trans r (some false) = 0 → K.trans r none = 1 := by
+    intro K r ht hf
+    have hsum := K.sum_eq_one r
+    rw [Fintype.sum_option, Fintype.sum_bool, ht, hf] at hsum
+    linarith
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · -- 0. Open shared record determines all three claims
+    intro φ _
+    exact bilateral_exact_gate P_open φ (fun _ x => φ x) fun r x hx => by
+      rw [hOpen_prob] at hx
+      split_ifs at hx with h
+      · rw [h]
+      · exact absurd hx (lt_irrefl 0)
+  · -- 1a. Lab determines φ_int
+    exact bilateral_exact_gate P_lab id (fun _ x => x.1) fun r x hx => by
+      rw [hLab_prob] at hx
+      split_ifs at hx with h
+      · exact h.symm
+      · exact absurd hx (lt_irrefl 0)
+  · -- 1b. Excluded Public completely blocked on φ_int
+    have hnd : ¬ DeterminedOnSupport P_pub (fun _ x => x.1) := by
+      intro hdet
+      have := hdet true (true, true) (false, true) (hPub_pos true true) (hPub_pos true false)
+      cases this
+    have hHpos : 0 < H_cond (claimDist P_pub (fun _ x => x.1)) :=
+      lt_of_le_of_ne (H_cond_nonneg _)
+        (Ne.symm (mt (H_cond_claim_eq_zero_iff_determinedOnSupport _ _).mp hnd))
+    have hQ : ∀ b r : Bool, (claimDist P_pub (fun _ x => x.1)).prob (b, r) = P₀.prob (b, r) := by
+      intro b r
+      simp only [claimDist, FinDist.map, Fintype.sum_prod_type, hPub_prob, Fintype.sum_bool]
+      cases b <;> cases r <;> simp
+    have hc_eq :
+        (∑ r : Bool, min ((claimDist P_pub (fun _ x => x.1)).prob (true, r))
+          ((claimDist P_pub (fun _ x => x.1)).prob (false, r))) =
+        min (P₀.prob (true, false)) (P₀.prob (false, false)) +
+          min (P₀.prob (true, true)) (P₀.prob (false, true)) := by
+      rw [Fintype.sum_bool, add_comm, hQ, hQ, hQ, hQ]
+    have hbounds := bayesErrFloor_bounds P_pub (fun _ x => x.1)
+    rw [hc_eq] at hbounds
+    refine ⟨hnd, hHpos, ?_, ?_, ?_,
+      add_pos (lt_min (hfull (true, false)) (hfull (false, false)))
+        (lt_min (hfull (true, true)) (hfull (false, true))),
+      hbounds.1, hbounds.2⟩
+    · intro W_c V_c hc r w
+      exact soundWitness_false_of_ambig true P_pub (fun _ x => x.1) V_c hc
+        r (true, r) (false, r) (hPub_pos r true) (hPub_pos r false) (by simp) w
+    · intro W_r V_r hr r w
+      exact soundWitness_false_of_ambig false P_pub (fun _ x => x.1) V_r hr
+        r (true, r) (false, r) (hPub_pos r true) (hPub_pos r false) (by simp) w
+    · intro W_c W_r V_c V_r hc hr K hKt hKf
+      unfold abstainProb
+      have h1 : ∀ r : Bool, K.trans r none = 1 := fun r =>
+        hK_none_one K r
+          (kernel_some_eq_zero_of_all_false V_c K r true
+            (fun w => soundWitness_false_of_ambig true P_pub (fun _ x => x.1) V_c hc
+              r (true, r) (false, r) (hPub_pos r true) (hPub_pos r false) (by simp) w) (hKt r))
+          (kernel_some_eq_zero_of_all_false V_r K r false
+            (fun w => soundWitness_false_of_ambig false P_pub (fun _ x => x.1) V_r hr
+              r (true, r) (false, r) (hPub_pos r true) (hPub_pos r false) (by simp) w) (hKf r))
+      simp only [h1, mul_one, hPub_fst]
+      exact P₀.snd.sum_eq_one
+  · -- 2a. Public determines φ_ext
+    exact bilateral_exact_gate P_pub id (fun _ x => x.2) fun r x hx => by
+      rw [hPub_prob] at hx
+      split_ifs at hx with h
+      · exact h.symm
+      · exact absurd hx (lt_irrefl 0)
+  · -- 2b. Closed Lab completely blocked on φ_ext
+    have hnd : ¬ DeterminedOnSupport P_lab (fun _ x => x.2) := by
+      intro hdet
+      have := hdet true (true, true) (true, false) (hLab_pos true true) (hLab_pos true false)
+      cases this
+    have hHpos : 0 < H_cond (claimDist P_lab (fun _ x => x.2)) :=
+      lt_of_le_of_ne (H_cond_nonneg _)
+        (Ne.symm (mt (H_cond_claim_eq_zero_iff_determinedOnSupport _ _).mp hnd))
+    have hQ : ∀ b r : Bool, (claimDist P_lab (fun _ x => x.2)).prob (b, r) = P₀.prob (r, b) := by
+      intro b r
+      simp only [claimDist, FinDist.map, Fintype.sum_prod_type, hLab_prob, Fintype.sum_bool]
+      cases b <;> cases r <;> simp
+    have hc_eq :
+        (∑ r : Bool, min ((claimDist P_lab (fun _ x => x.2)).prob (true, r))
+          ((claimDist P_lab (fun _ x => x.2)).prob (false, r))) =
+        min (P₀.prob (false, true)) (P₀.prob (false, false)) +
+          min (P₀.prob (true, true)) (P₀.prob (true, false)) := by
+      rw [Fintype.sum_bool, add_comm, hQ, hQ, hQ, hQ]
+    have hbounds := bayesErrFloor_bounds P_lab (fun _ x => x.2)
+    rw [hc_eq] at hbounds
+    refine ⟨hnd, hHpos, ?_, ?_, ?_,
+      add_pos (lt_min (hfull (false, true)) (hfull (false, false)))
+        (lt_min (hfull (true, true)) (hfull (true, false))),
+      hbounds.1, hbounds.2⟩
+    · intro W_c V_c hc r w
+      exact soundWitness_false_of_ambig true P_lab (fun _ x => x.2) V_c hc
+        r (r, true) (r, false) (hLab_pos r true) (hLab_pos r false) (by simp) w
+    · intro W_r V_r hr r w
+      exact soundWitness_false_of_ambig false P_lab (fun _ x => x.2) V_r hr
+        r (r, true) (r, false) (hLab_pos r true) (hLab_pos r false) (by simp) w
+    · intro W_c W_r V_c V_r hc hr K hKt hKf
+      unfold abstainProb
+      have h1 : ∀ r : Bool, K.trans r none = 1 := fun r =>
+        hK_none_one K r
+          (kernel_some_eq_zero_of_all_false V_c K r true
+            (fun w => soundWitness_false_of_ambig true P_lab (fun _ x => x.2) V_c hc
+              r (r, true) (r, false) (hLab_pos r true) (hLab_pos r false) (by simp) w) (hKt r))
+          (kernel_some_eq_zero_of_all_false V_r K r false
+            (fun w => soundWitness_false_of_ambig false P_lab (fun _ x => x.2) V_r hr
+              r (r, true) (r, false) (hLab_pos r true) (hLab_pos r false) (by simp) w) (hKf r))
+      simp only [h1, mul_one, hLab_fst]
+      exact P₀.fst.sum_eq_one
+  · -- 3a. Closed Lab on φ_both
+    have hnd : ¬ DeterminedOnSupport P_lab (fun _ x => x.1 && x.2) := by
+      intro hdet
+      have := hdet true (true, true) (true, false) (hLab_pos true true) (hLab_pos true false)
+      cases this
+    have hHpos : 0 < H_cond (claimDist P_lab (fun _ x => x.1 && x.2)) :=
+      lt_of_le_of_ne (H_cond_nonneg _)
+        (Ne.symm (mt (H_cond_claim_eq_zero_iff_determinedOnSupport _ _).mp hnd))
+    have hVr_local : ∃ V_r : Bool → Unit → Bool,
+        IsSoundRefuter P_lab (fun _ x => x.1 && x.2) V_r ∧ V_r false () = true := by
+      refine ⟨fun r _ => !r, ?_, rfl⟩
+      intro r _ hV x hx
+      rw [hLab_prob] at hx
+      split_ifs at hx with h
+      · cases r with
+        | false => dsimp only; rw [← h]; rfl
+        | true => cases hV
+      · exact absurd hx (lt_irrefl 0)
+    have hQ_tf : (claimDist P_lab (fun _ x => x.1 && x.2)).prob (true, false) = 0 := by
+      simp only [claimDist, FinDist.map, Fintype.sum_prod_type, hLab_prob, Fintype.sum_bool]
+      simp
+    have hQ_tt : (claimDist P_lab (fun _ x => x.1 && x.2)).prob (true, true) =
+        P₀.prob (true, true) := by
+      simp only [claimDist, FinDist.map, Fintype.sum_prod_type, hLab_prob, Fintype.sum_bool]
+      simp
+    have hQ_ft : (claimDist P_lab (fun _ x => x.1 && x.2)).prob (false, true) =
+        P₀.prob (true, false) := by
+      simp only [claimDist, FinDist.map, Fintype.sum_prod_type, hLab_prob, Fintype.sum_bool]
+      simp
+    have hc_eq :
+        (∑ r : Bool, min ((claimDist P_lab (fun _ x => x.1 && x.2)).prob (true, r))
+          ((claimDist P_lab (fun _ x => x.1 && x.2)).prob (false, r))) =
+        min (P₀.prob (true, true)) (P₀.prob (true, false)) := by
+      rw [Fintype.sum_bool, hQ_tf, hQ_tt, hQ_ft,
+        min_eq_left ((claimDist P_lab (fun _ x => x.1 && x.2)).nonneg (false, false)), add_zero]
+    have hbounds := bayesErrFloor_bounds P_lab (fun _ x => x.1 && x.2)
+    rw [hc_eq] at hbounds
+    refine ⟨hnd, hHpos, ?_, ?_, hVr_local, ?_,
+      lt_min (hfull (true, true)) (hfull (true, false)), hbounds.1, hbounds.2⟩
+    · intro W_c V_c hc r w
+      cases r with
+      | true =>
+        exact soundWitness_false_of_ambig true P_lab (fun _ x => x.1 && x.2) V_c hc
+          true (true, true) (true, false) (hLab_pos true true) (hLab_pos true false) (by decide) w
+      | false =>
+        exact soundWitness_false_of_opposite true P_lab (fun _ x => x.1 && x.2) V_c hc
+          false (false, false) (hLab_pos false false) (by decide) w
+    · intro W_r V_r hr w
+      exact soundWitness_false_of_ambig false P_lab (fun _ x => x.1 && x.2) V_r hr
+        true (true, true) (true, false) (hLab_pos true true) (hLab_pos true false) (by decide) w
+    · intro W_c W_r V_c V_r hc hr K hKt hKf
+      have hno_cert : ∀ r, K.trans r (some true) = 0 := fun r =>
+        kernel_some_eq_zero_of_all_false V_c K r true (fun w => by
+          cases r with
+          | true =>
+            exact soundWitness_false_of_ambig true P_lab (fun _ x => x.1 && x.2) V_c hc
+              true (true, true) (true, false) (hLab_pos true true) (hLab_pos true false)
+              (by decide) w
+          | false =>
+            exact soundWitness_false_of_opposite true P_lab (fun _ x => x.1 && x.2) V_c hc
+              false (false, false) (hLab_pos false false) (by decide) w) (hKt r)
+      have hnone_true : K.trans true none = 1 :=
+        hK_none_one K true (hno_cert true)
+          (kernel_some_eq_zero_of_all_false V_r K true false
+            (fun w => soundWitness_false_of_ambig false P_lab (fun _ x => x.1 && x.2) V_r hr
+              true (true, true) (true, false) (hLab_pos true true) (hLab_pos true false)
+              (by decide) w) (hKf true))
+      refine ⟨hno_cert, hnone_true, ?_⟩
+      unfold abstainProb
+      rw [Fintype.sum_bool, hLab_fst true, hLab_fst false, hnone_true, mul_one]
+      have hnn := mul_nonneg (P₀.fst.nonneg false) (K.nonneg false none)
+      linarith
+  · -- 3b. Excluded Public on φ_both
+    have hnd : ¬ DeterminedOnSupport P_pub (fun _ x => x.1 && x.2) := by
+      intro hdet
+      have := hdet true (true, true) (false, true) (hPub_pos true true) (hPub_pos true false)
+      cases this
+    have hHpos : 0 < H_cond (claimDist P_pub (fun _ x => x.1 && x.2)) :=
+      lt_of_le_of_ne (H_cond_nonneg _)
+        (Ne.symm (mt (H_cond_claim_eq_zero_iff_determinedOnSupport _ _).mp hnd))
+    have hVr_local : ∃ V_r : Bool → Unit → Bool,
+        IsSoundRefuter P_pub (fun _ x => x.1 && x.2) V_r ∧ V_r false () = true := by
+      refine ⟨fun r _ => !r, ?_, rfl⟩
+      intro r _ hV x hx
+      rw [hPub_prob] at hx
+      split_ifs at hx with h
+      · cases r with
+        | false => dsimp only; rw [← h]; simp
+        | true => cases hV
+      · exact absurd hx (lt_irrefl 0)
+    have hQ_tf : (claimDist P_pub (fun _ x => x.1 && x.2)).prob (true, false) = 0 := by
+      simp only [claimDist, FinDist.map, Fintype.sum_prod_type, hPub_prob, Fintype.sum_bool]
+      simp
+    have hQ_tt : (claimDist P_pub (fun _ x => x.1 && x.2)).prob (true, true) =
+        P₀.prob (true, true) := by
+      simp only [claimDist, FinDist.map, Fintype.sum_prod_type, hPub_prob, Fintype.sum_bool]
+      simp
+    have hQ_ft : (claimDist P_pub (fun _ x => x.1 && x.2)).prob (false, true) =
+        P₀.prob (false, true) := by
+      simp only [claimDist, FinDist.map, Fintype.sum_prod_type, hPub_prob, Fintype.sum_bool]
+      simp
+    have hc_eq :
+        (∑ r : Bool, min ((claimDist P_pub (fun _ x => x.1 && x.2)).prob (true, r))
+          ((claimDist P_pub (fun _ x => x.1 && x.2)).prob (false, r))) =
+        min (P₀.prob (true, true)) (P₀.prob (false, true)) := by
+      rw [Fintype.sum_bool, hQ_tf, hQ_tt, hQ_ft,
+        min_eq_left ((claimDist P_pub (fun _ x => x.1 && x.2)).nonneg (false, false)), add_zero]
+    have hbounds := bayesErrFloor_bounds P_pub (fun _ x => x.1 && x.2)
+    rw [hc_eq] at hbounds
+    refine ⟨hnd, hHpos, ?_, ?_, hVr_local, ?_,
+      lt_min (hfull (true, true)) (hfull (false, true)), hbounds.1, hbounds.2⟩
+    · intro W_c V_c hc r w
+      cases r with
+      | true =>
+        exact soundWitness_false_of_ambig true P_pub (fun _ x => x.1 && x.2) V_c hc
+          true (true, true) (false, true) (hPub_pos true true) (hPub_pos true false) (by decide) w
+      | false =>
+        exact soundWitness_false_of_opposite true P_pub (fun _ x => x.1 && x.2) V_c hc
+          false (false, false) (hPub_pos false false) (by decide) w
+    · intro W_r V_r hr w
+      exact soundWitness_false_of_ambig false P_pub (fun _ x => x.1 && x.2) V_r hr
+        true (true, true) (false, true) (hPub_pos true true) (hPub_pos true false) (by decide) w
+    · intro W_c W_r V_c V_r hc hr K hKt hKf
+      have hno_cert : ∀ r, K.trans r (some true) = 0 := fun r =>
+        kernel_some_eq_zero_of_all_false V_c K r true (fun w => by
+          cases r with
+          | true =>
+            exact soundWitness_false_of_ambig true P_pub (fun _ x => x.1 && x.2) V_c hc
+              true (true, true) (false, true) (hPub_pos true true) (hPub_pos true false)
+              (by decide) w
+          | false =>
+            exact soundWitness_false_of_opposite true P_pub (fun _ x => x.1 && x.2) V_c hc
+              false (false, false) (hPub_pos false false) (by decide) w) (hKt r)
+      have hnone_true : K.trans true none = 1 :=
+        hK_none_one K true (hno_cert true)
+          (kernel_some_eq_zero_of_all_false V_r K true false
+            (fun w => soundWitness_false_of_ambig false P_pub (fun _ x => x.1 && x.2) V_r hr
+              true (true, true) (false, true) (hPub_pos true true) (hPub_pos true false)
+              (by decide) w) (hKf true))
+      refine ⟨hno_cert, hnone_true, ?_⟩
+      unfold abstainProb
+      rw [Fintype.sum_bool, hPub_fst true, hPub_fst false, hnone_true, mul_one]
+      have hnn := mul_nonneg (P₀.snd.nonneg false) (K.nonneg false none)
+      linarith
 
 omit [Fintype W] in
 /-- **C18a — Support-Shrinking Monotonicity Under Record Extension & Conditioning (`M`):**
@@ -1569,22 +2414,6 @@ private theorem sum_ite_map {α β : Type*} [Fintype α] [Fintype β]
     trans ∑ b : β, if f a = b then (if q b then D.prob a else 0) else 0
     · refine Finset.sum_congr rfl fun b _ => ?_
       by_cases h1 : q b <;> by_cases h2 : f a = b <;> simp [h1, h2]
-    · simp
-
-private theorem map_comp_dist {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
-    (D : FinDist α) (f : α → β) (g : β → γ) :
-    (D.map f).map g = D.map (g ∘ f) := by
-  classical
-  ext c
-  simp only [FinDist.map, Function.comp_apply]
-  trans ∑ b : β, ∑ a : α, if g b = c then (if f a = b then D.prob a else 0) else 0
-  · refine Finset.sum_congr rfl fun b _ => ?_
-    split_ifs <;> simp
-  · rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    trans ∑ b : β, if f a = b then (if g b = c then D.prob a else 0) else 0
-    · refine Finset.sum_congr rfl fun b _ => ?_
-      by_cases h1 : g b = c <;> by_cases h2 : f a = b <;> simp [h1, h2]
     · simp
 
 private theorem map_fst_eq {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
