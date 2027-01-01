@@ -1,4 +1,4 @@
-# Grounding Necessity Trilogy — project boundary
+# Grounding Necessity Series — project boundary
 
 **Maturity:** `molten` (pre-1.0; refactor and cut freely for minimality and clarity).
 
