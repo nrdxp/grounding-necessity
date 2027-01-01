@@ -16,7 +16,7 @@ verification framework of `factoring-trust`:
   on the support of `P`.
 * `H_cond_claim_eq_zero_iff_determined_of_fullSupport` mechanizes the finite,
   `Bool`-valued three-way equivalence `H(φ | R) = 0 ↔ I(φ; X | R) = 0 ↔ Determined φ`
-  under full support (finite case of `factoring-trust`, Paper 1, Prop. 4.6(1)).
+  under full support (finite case of `factoring-trust`, Paper 1, Prop. 4.7(1)).
 * `undetermined_forces_error_floor` establishes an explicit, kernel-independent
   Bayes error floor `c > 0` depending only on `(P, φ)` such that every
   ungrounded predictor `K : Kernel R Bool` suffers error at least `c`.
@@ -152,7 +152,7 @@ theorem H_cond_claim_eq_zero_iff_determinedOnSupport
 /-- **Zero-error bridge (full-support form):** under full support, vanishing
     conditional entropy `H(φ(R, X) | R) = 0` (equivalently `I(φ(R, X); X | R) = 0`
     by `H_cond_claim_eq_I_cond`) is equivalent to `Determined φ` (finite
-    `Bool`-valued case of `factoring-trust`, Paper 1, Prop. 4.6(1)). -/
+    `Bool`-valued case of `factoring-trust`, Paper 1, Prop. 4.7(1)). -/
 theorem H_cond_claim_eq_zero_iff_determined_of_fullSupport
     (P : FinDist (R × X)) (hfull : ∀ p, 0 < P.prob p) (φ : R → X → Bool) :
     H_cond (claimDist P φ) = 0 ↔ Determined φ := by
