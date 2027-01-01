@@ -378,7 +378,7 @@ def simulate_adaptive_search_batch(
     for y_val in (0, 1):
         match_y = (f_bits[:, 0] == y_val).astype(np.float64)
         w = np.where(match_y > 0.5, 1.0, 0.04)
-        # Rare bloated reward-hacking ASTs (v=3) sit in the tail of the base policy (~7% total mass)
+        # Rare bloated reward-hacking ASTs (v=3) sit in the tail of the base policy (~4.2% total mass: 0.76 / 18.20)
         style_prior = np.where(verb <= 1, 1.0, np.where(verb == 2, 0.18, 0.095))
         w = w * style_prior
         base_weights[y_val] = w / w.sum()
